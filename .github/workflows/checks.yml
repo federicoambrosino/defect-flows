@@ -1,0 +1,32 @@
+name: checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      node4:
+        description: "also run the 928-dimensional node-4 check (about 10 minutes)"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 3 * * 1"        # weekly full run, including node 4
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - name: fast checks
+        run: python -m pytest -q tests
+      - name: full run including node 4
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.node4)
+        run: python run_all.py --node4 --record recorded/results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recorded-results
+          path: recorded/
