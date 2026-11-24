@@ -179,7 +179,7 @@
 
   function makeCard(c) {
     const rec = c.recorded;
-    const runBtn = h("button", { class: "btn run", "data-live": c.live ? "1" : "0", title: c.live ? "re-run this check in your browser" : "too heavy for the browser: python run_all.py --node4" }, c.live ? "Run ▶" : "native only");
+    const runBtn = h("button", { class: "btn run", "data-live": c.live ? "1" : "0", title: c.live ? "re-run this check in your browser" : "too heavy for the browser: python run_all.py" + (c.cost === "heavy" ? " --node4" : "") }, c.live ? "Run ▶" : "native only");
     if (!c.live) runBtn.disabled = true;
     const badge = h("span", null, statusBadge("idle", rec ? rec.ok : undefined, rec ? rec.elapsed : undefined, false));
     const head = h("div", { class: "head" }, h("span", { class: "cid" }, c.id), h("span", { class: "title" }, c.title),
@@ -198,7 +198,7 @@
       outBody.append(meta, consoleBox);
     }
     if (rec) showResult(rec, false);
-    else outBody.append(h("div", { class: "meta" }, c.live ? "not recorded yet: press Run" : "not recorded: run python run_all.py --node4 --record recorded/results.json"));
+    else outBody.append(h("div", { class: "meta" }, c.live ? "not recorded yet: press Run" : "not recorded: run python run_all.py" + (c.cost === "heavy" ? " --node4" : "") + " --record recorded/results.json"));
     const outDet = h("details", { open: "" }, h("summary", null, "Output"), outBody);
     const codeDet = h("details", null, h("summary", null, "Python code", h("span", { class: "src" }, c.module)), h("div", { class: "body" }, codeBlock(c.source)));
     const card = h("div", { class: "card", id: "claim-" + c.id }, head, statement, how, outDet, codeDet);
@@ -359,6 +359,118 @@
   }
 
 
+  // ------------------------------------------------------------------ 3d plot of the asymptotic towers
+  let plotlyPromise = null;
+  function loadPlotly() {
+    if (window.Plotly) return Promise.resolve(window.Plotly);
+    if (!plotlyPromise) plotlyPromise = new Promise((resolve, reject) => {
+      const s = h("script", { src: CFG.plotly_url, async: "" });
+      s.onload = () => resolve(window.Plotly);
+      s.onerror = () => { plotlyPromise = null; reject(new Error("could not load plotly.js from " + CFG.plotly_url)); };
+      document.head.append(s);
+    });
+    return plotlyPromise;
+  }
+  const TW_PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"];
+  const TW_BLUE = "#1c2fd8", TW_RED = "#e3241b", TW_GREY = "rgba(70,70,70,0.8)";
+  const TW_NAME = { 8: "D(1+σ)", 1: "D(1+σ+ε)", 7: "D(1+2σ+ε)" };
+  const TW_SUB = { 8: "1+σ", 1: "1+σ+ε", 7: "1+2σ+ε" };
+  function towerTraces(a, d, alpha, visible) {
+    const PER = 24, step = Math.PI / 16, mi = DATA.nodes[a].mass_index;
+    const fmt = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(4);
+    const groups = {};
+    for (const [re, im, n0, n1, mult, col] of d.towers) {
+      const key = col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
+      const g = groups[key] || (groups[key] = { x: [], y: [], z: [], text: [] });
+      const label = `c/m<sub>${mi}</sub> = ${fmt(re)}${im < 0 ? "−" : "+"}${Math.abs(im).toFixed(4)}i,  ` +
+        `S<sub>${n0}</sub>–S<sub>${n1}</sub>` + (mult !== 1 ? `,  multiplicity ${mult}` : "");
+      const npt = PER * (n1 - n0 + 1);
+      for (let j = 0; j <= npt; j++) {
+        const th = (n0 + j / PER) * step, ca = Math.cos(alpha * th), sa = Math.sin(alpha * th);
+        g.x.push(th / Math.PI); g.y.push(-(re * sa + im * ca)); g.z.push(-(re * ca - im * sa)); g.text.push(label);
+      }
+      g.x.push(null); g.y.push(null); g.z.push(null); g.text.push("");
+    }
+    const style = { grey: [TW_GREY, 2, "sub-leading"], blue: [TW_BLUE, 7, "blue: c = m a"], red: [TW_RED, 7, "red: c = w m a"] };
+    TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading"]; });
+    const order = ["grey"].concat(TW_PALETTE.map((_, k) => "c" + k), ["blue", "red"]);
+    return order.filter((k) => groups[k]).map((k) => Object.assign(groups[k], {
+      type: "scatter3d", mode: "lines", name: style[k][2], showlegend: false, visible,
+      line: { color: style[k][0], width: style[k][1] },
+      hovertemplate: "θ/π=%{x:.3f}<br>Im f=%{y:.3f}<br>Re f=%{z:.3f}<br>%{text}<extra></extra>" }));
+  }
+  function drawTowers(div) {
+    const T = DATA.towers, alpha = 8 / 15;
+    const nodes = [8, 1, 7].filter((a) => T.nodes[a]);            // object keys would come out sorted
+    const traces = [], owner = [];
+    nodes.forEach((a, i) => towerTraces(a, T.nodes[a], alpha, i === 0).forEach((t) => { traces.push(t); owner.push(a); }));
+    const title = (a) => `Ising, D<sub>${TW_SUB[a] || a}</sub> (node ${a}): towers θ ↦ (θ, Im f, Re f),  ` +
+      `f = −(c/m<sub>${DATA.nodes[a].mass_index}</sub>) e<sup>iαθ</sup>,  α = 8/15`;
+    const ax = { backgroundcolor: "white", gridcolor: "#DFE8F3", gridwidth: 2, linecolor: "#EBF0F8", showbackground: true, zerolinecolor: "#EBF0F8" };
+    const cam = (type, eye, up) => ({ "scene.camera.projection.type": type, "scene.camera.eye": eye, "scene.camera.up": up });
+    const layout = {
+      title: { text: title(nodes[0]), font: { size: 15 }, x: 0.5, y: 0.985, yanchor: "top" },
+      height: 800, margin: { l: 10, r: 10, t: 140, b: 10 }, paper_bgcolor: "white", hoverlabel: { align: "left" },
+      scene: {
+        xaxis: Object.assign({ title: { text: "θ/π" }, range: [0, 2] }, ax),
+        yaxis: Object.assign({ title: { text: "Im f" }, range: [-1.1, 1.1] }, ax),
+        zaxis: Object.assign({ title: { text: "Re f" } }, ax),
+        aspectmode: "manual", aspectratio: { x: 2.4, y: 0.9, z: 1.25 },
+        camera: { eye: { x: 1.7, y: -2.2, z: 1.05 }, up: { x: 0, y: 0, z: 1 } },
+      },
+      updatemenus: [
+        { active: 0, direction: "down", showactive: true, x: 0, xanchor: "left", y: 1.13, yanchor: "top",
+          buttons: nodes.map((a) => ({ method: "update", label: `${TW_NAME[a] || "node " + a}, node ${a}`,
+            args: [{ visible: owner.map((b) => b === a) }, { "title.text": title(a) }] })) },
+        { type: "buttons", direction: "right", showactive: true, x: 0.2, xanchor: "left", y: 1.13, yanchor: "top",
+          buttons: [
+            { method: "relayout", label: "3d", args: [cam("perspective", { x: 1.7, y: -2.2, z: 1.05 }, { x: 0, y: 0, z: 1 })] },
+            { method: "relayout", label: "eye: (θ, Im f)", args: [cam("orthographic", { x: 0.001, y: 0.001, z: 2 }, { x: 0, y: 1, z: 0 })] },
+            { method: "relayout", label: "suppression: (θ, Re f)", args: [cam("orthographic", { x: 0.001, y: -2, z: 0.001 }, { x: 0, y: 0, z: 1 })] },
+            { method: "relayout", label: "end-on: (Re f, Im f)", args: [cam("orthographic", { x: -2, y: 0.001, z: 0.001 }, { x: 0, y: 1, z: 0 })] },
+          ] },
+      ],
+      modebar: { orientation: "v" },
+      annotations: [{ text: "blue: c = M<sub>a</sub> · red: c = w M<sub>a</sub> · coloured: least suppressed sub-leading · grey: other sub-leading.<br>" +
+        "Drag to rotate; the buttons on the right give the exact (orthographic) projections.", align: "left",
+        x: 0, xanchor: "left", xref: "paper", y: 1.04, yref: "paper", showarrow: false, font: { color: "#555", size: 11 } }],
+    };
+    return Plotly.newPlot(div, traces, layout, { displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 }, responsive: true });
+  }
+  function towersPlot() {
+    const T = DATA.towers;
+    const box = h("div", { class: "box towers" });
+    box.append(h("h3", null, "3d plot"));
+    if (!T) { box.append(h("div", { class: "meta" }, "no tower data: python build_site.py --towers")); return box; }
+    const n = (a) => T.nodes[a] ? T.nodes[a].towers.length : "?";
+    box.append(richText(
+      "Blue: $c=M_a$, the leading exponential in $S_0$. Red: $c=w\\,M_a$, $w=e^{-16\\pi i/15}$, the same exponential " +
+      "continued once around $\\lambda=0$. Coloured: somewhere in its window, the least suppressed tower other than blue " +
+      "and red, i.e. a prediction of which towers TCSA sees first (in the eye figure of the paper the colours are the " +
+      "TCSA-identified towers instead). Grey: all other sub-leading towers. Here $M_a$ is the mass at node $a$: " +
+      "$M_8=m_1$, $M_1=m_2$, $M_7=m_3$.", "p"),
+    richText("The menu selects the defect; drag to rotate. The buttons give the orthographic projections: " +
+      "$(\\theta,\\mathrm{Im}\\,f)$ is the eye, $(\\theta,\\mathrm{Re}\\,f)$ shows the suppression, and " +
+      "$(\\mathrm{Re}\\,f,\\mathrm{Im}\\,f)$ is the view along $\\theta$, where each tower is an arc of a circle (axes not " +
+      "to scale there). Hover over a curve for $c/M_a$, its sectors and, if it is not 1, its multiplicity.", "p"),
+    h("div", { class: "meta" }, `Towers: D(1+σ) ${n(8)} (blue, red and ${n(8) - 2} sub-leading), D(1+σ+ε) ${n(1)}, ` +
+      `D(1+2σ+ε) ${n(7)}. Data: recorded/towers.json, computed by e8defects/towers.py and checked by (towers) and (march) below.`));
+    const plot = h("div", { class: "towers-plot" }, h("div", { class: "meta" }, "loading plotly.js …"));
+    box.append(plot);
+    let started = false;
+    const go = () => {
+      if (started) return; started = true;
+      loadPlotly().then(() => { plot.innerHTML = ""; return drawTowers(plot); })
+        .catch((e) => { started = false; plot.innerHTML = ""; plot.append(h("div", { class: "meta" }, e.message)); });
+    };
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) { obs.disconnect(); go(); } },
+        { rootMargin: "800px 0px" });
+      obs.observe(box);
+    } else go();
+    return box;
+  }
+
   // ------------------------------------------------------------------ guide: editable cells
   const stepRuns = {};
   function renderCellOutput(box, r, live) {
@@ -485,6 +597,7 @@
       secEl.append(h("h2", null, h("span", { class: "num" }, k + "."), sec.title));
       const intro = richText(sec.intro, "p"); intro.className = "intro";
       secEl.append(intro);
+      if (sec.id === "towers") secEl.append(towersPlot());
       for (const cid of sec.claims) secEl.append(makeCard(DATA.claims[cid]));
       if (sec.id === "explorer") secEl.append(explorer());
       main.append(secEl);

@@ -664,7 +664,119 @@ def frieze(ctx, out):
               [[str(n)] + [str(t[k][n]) for k in range(1, 9)] for n in range(16)])
 
 # ----------------------------------------------------------------------------------------------
-# 7. reducible products (explorer)
+# 7. sub-leading towers in 3d
+# ----------------------------------------------------------------------------------------------
+section("towers", "Sub-leading towers in 3d",
+    r"In the sector $S_n=(\frac{n\pi}{16},\frac{(n+1)\pi}{16})$ of $\theta=\arg\lambda\in(0,2\pi)$, "
+    r"$\mathcal D_{X_a}(\lambda)\sim\sum_{c\in C_a(n)}\mathrm{mult}(c)\,e^{c\,\mu\lambda^{8/15}}\,\mathcal D_1$ with $\mu>0$. "
+    r"A step $u\to u+1$ moves one sector and multiplies $\lambda^{8/15}$ by $\omega=e^{i\pi/30}$, so for the multisets of "
+    r"exponents the T-system reads $\omega\,C_a(n+1)\oplus\omega^{-1}C_a(n-1)=\{0\}\cup\bigoplus_{b\sim a}C_b(n)$ "
+    r"($\oplus$: sums, with multiplicities), with the seed $C_a(-1)=C_a(0)=\{M_a\}$, $M_a$ the mass at node $a$ ($M_8=m_1=1$). For $Y_a(n)=\omega^nC_a(n)$ and "
+    r"$y_a(n)=\sum_{c\in Y_a(n)}e^c$ this is $y_a(n+1)\,y_a(n-1)=1+\prod_{b\sim a}y_b(n)$ over $\mathbb N[\mathbb C]$. It is "
+    r"solved exactly as Laurent polynomials in $u_b=y_b(-1)$, $v_b=y_b(0)$, specialised to $u_b=e^{\omega^{-1}M_b}$, "
+    r"$v_b=e^{M_b}$; the multiplicities $|C_a(n)|$ are the frieze above. A tower $c$ is drawn as "
+    r"$\theta\mapsto(\theta,\mathrm{Im}\,f_c,\mathrm{Re}\,f_c)$, $f_c(\theta)=-\frac{c}{M_a}e^{8i\theta/15}$, on the sectors "
+    r"where it is present: an arc of a helix of radius $|c|/M_a$. Since $|e^{c\mu\lambda^{8/15}}|=e^{-M_a\mu\,\mathrm{Re}f_c\,|\lambda|^{8/15}}$, "
+    r"larger $\mathrm{Re}\,f_c$ means more suppressed.")
+
+def _cfmt(z): return f"{z.real:.4f}{z.imag:+.4f}i"
+
+@claim("towers", "towers", "The 170 towers of the fundamental defect",
+       r"\textstyle\bigcup_{n=0}^{31}C_8(n)\ \text{has 170 elements: } m_1\ (S_0\text{–}S_{30}),\ "
+       r"w\,m_1\ (S_1\text{–}S_{31}),\ w=e^{-16\pi i/15},\ \text{and 168 sub-leading towers}",
+       how=r"The part of the T-system that reaches $C_8(14)$ and $C_8(15)$ (94 entries) is computed exactly as Laurent "
+           r"polynomials in the seed variables; $S_{16},\dots,S_{31}$ follow from the reflection "
+           r"$C_a(31-n)=w\,\overline{C_a(n)}$, proved in (march). Exponents are compared exactly in "
+           r"$\mathbb Z[\omega]=\mathbb Z[x]/\Phi_{60}(x)$. A tower $c$ switching on or off at the ray $\theta=r\pi/16$ must be "
+           r"phase-aligned with and subdominant to a tower $d$ present on both sides, $f_c-f_d\in\mathbb R_{>0}$, i.e. "
+           r"$(d-c)\,\omega^r\in\mathbb R_{>0}$: tested exactly. The eye inequalities are sampled at 7 interior points of "
+           r"every sector of every window.")
+def towers(ctx, out):
+    from . import towers as TW
+    out.check(r"masses: $\sum_{b\sim a}m_b=2\cos\frac{\pi}{30}\,m_a$, exactly in $\mathbb Z[\omega]$", TW.perron_frobenius_ok())
+    y = TW.march(targets=[(8, 14), (8, 15)])
+    ent = [(a, n) for a in y for n in y[a] if n >= 1]
+    out.check(f"all {len(ent)} entries are Laurent polynomials (exact divisions) with positive coefficients",
+              all(TW.is_positive(y[a][n]) for a, n in ent))
+    C = TW.sectors(y, 8, full=False)
+    full = TABLE_TK[8] + TABLE_TK[8][::-1]
+    out.check(r"$|C_8(n)|$, with multiplicities, is $t_8[n]$ of the frieze table, $n=0,\dots,31$",
+              [sum(C[n].values()) for n in range(32)] == full)
+    T = TW.towers(C)
+    blue, red = TW.MASS[8], TW.W
+    sub = {c: v for c, v in T.items() if c not in (blue, red)}
+    out.check(r"170 distinct exponents: $m_1$ on $S_0$–$S_{30}$, $w\,m_1$ on $S_1$–$S_{31}$, and 168 sub-leading",
+              len(T) == 170 and len(sub) == 168 and [n for n, _ in T[blue]] == list(range(31))
+              and [n for n, _ in T[red]] == list(range(1, 32)))
+    out.check("every tower is present on a contiguous range of sectors", TW.contiguous(T))
+    multi = [c for c, v in T.items() if any(k > 1 for _, k in v)]
+    c2 = multi[0] if len(multi) == 1 else None
+    ok2 = (c2 is not None and [(n, k) for n, k in T[c2]] == [(15, 2), (16, 2)]
+           and abs(TW.zval(c2) - complex(1, 1 / math.tan(math.pi / 30))) < 1e-12
+           and TW.is_positive_real(TW.zmul(c2, TW.wpow(16 + 30)))
+           and abs(TW.zval(TW.zmul(c2, TW.wpow(46))).real - 1 / math.sin(math.pi / 30)) < 1e-12)
+    out.check(r"all multiplicities are 1 except $c=m_1\bigl(1+i\cot\frac{\pi}{30}\bigr)$ on $S_{15},S_{16}$, multiplicity 2: "
+              r"$f_c(\pi)=1/\sin\frac{\pi}{30}$ is real", ok2)
+    num, bad = TW.switchings(C)
+    out.check(f"each of the {num} switchings at a ray is phase-aligned with and subdominant to a tower present on both sides",
+              num == 338 and not bad)
+    pts, badeye = TW.eye(T, 8)
+    out.check(rf"inside the eye: $\mathrm{{Im}}\,f_{{\rm blue}}<\mathrm{{Im}}\,f_c<\mathrm{{Im}}\,f_{{\rm red}}$ at all {pts} sample points",
+              badeye == 0)
+    lengths = {}
+    for v in sub.values(): lengths[len(v)] = lengths.get(len(v), 0) + 1
+    out.table(["sectors in the window"] + [str(k) for k in sorted(lengths)],
+              [["sub-leading towers"] + [str(lengths[k]) for k in sorted(lengths)]])
+    col = TW.least_suppressed(C, 8)
+    out.text(f"{len(col)} sub-leading towers are, somewhere in their window, the least suppressed after blue and red "
+             "(smallest Re f). They are coloured in the plot, in this order:")
+    out.table(["", "$c/m_1$", "sectors", r"$|c|/m_1$"],
+              [[str(k + 1), _cfmt(TW.zval(c)), f"$S_{{{T[c][0][0]}}}$–$S_{{{T[c][-1][0]}}}$", f"{abs(TW.zval(c)):.4f}"]
+               for k, c in enumerate(col)])
+
+@claim("march", "towers", "Exact exponents of all eight defects in all 32 sectors",
+       r"y_a(n)\in\mathbb Z_{\ge0}[u^{\pm1},v^{\pm1}],\quad y_a(n+32)=y_a(n),\quad |C_a(n)|=t_a[n],\quad "
+       r"C_a(31-n)=w\,\overline{C_a(n)}",
+       paper="tab:solutionII",
+       how=r"The full march $n=1,\dots,32$ for all eight nodes, exactly (node 4 has 26908 monomials and multiplicity "
+           r"2820839 in $S_{15}$; about 2 minutes natively, too heavy for the browser). Periodicity "
+           r"$y_a(31)=u_a$, $y_a(32)=v_a$ means $C_a(31)=C_a(32)=\{w\,M_a\}$: the march closes on the seed continued once "
+           r"around $\lambda=0$. With the uniqueness of the deconvolution this gives the reflection used in (towers); it is "
+           r"also checked directly. For the three defects in the plot the tower properties of (towers) are checked as well.",
+       live=False, cost="native")
+def march(ctx, out):
+    from . import towers as TW
+    y = TW.march()
+    out.check("all 256 entries are Laurent polynomials (exact divisions) with positive coefficients",
+              all(TW.is_positive(y[a][n]) for a in range(1, 9) for n in range(1, 33)))
+    out.check(r"periodicity: $y_a(31)=u_a$ and $y_a(32)=v_a$ for all $a$",
+              all(y[a][31] == y[a][-1] and y[a][32] == y[a][0] for a in range(1, 9)))
+    out.check(r"$|C_a(n)|=t_a[n]$ (frieze table) for all $a$ and $n=0,\dots,31$",
+              all([TW.size(y[a][n]) for n in range(32)] == TABLE_TK[a] + TABLE_TK[a][::-1] for a in range(1, 9)))
+    C, inj = {}, True
+    for a in range(1, 9):
+        C[a] = {}
+        for n in range(32):
+            C[a][n], ok = TW.exponents(y[a][n], n); inj &= ok
+    out.check("distinct monomials give distinct exponents, in every entry", inj)
+    out.check(r"reflection $C_a(31-n)=w\,\overline{C_a(n)}$ for all $a$ and $n$",
+              all(C[a][31 - n] == TW.reflect(C[a][n]) for a in range(1, 9) for n in range(32)))
+    rows = []
+    for a, expect in [(8, 170), (1, 886), (7, 1896)]:
+        T = TW.towers(C[a])
+        num, bad = TW.switchings(C[a])
+        pts, badeye = TW.eye(T, a)
+        nmult = sum(1 for v in T.values() if any(k > 1 for _, k in v))
+        out.check(f"node {a}: {expect} towers, contiguous windows, every switching phase-aligned and subdominant, "
+                  "inside the eye",
+                  len(T) == expect and TW.contiguous(T) and not bad and badeye == 0)
+        rows.append([str(a), f"${CONTENT_TEX[a]}$", str(len(T)), str(nmult), str(num), str(len(TW.least_suppressed(C[a], a)))])
+    out.table(["node", "defect", "towers", "multiplicity > 1", "switchings", "least suppressed"], rows)
+
+CONTENT_TEX = {8: r"\mathcal D_{1+\sigma}", 1: r"\mathcal D_{1+\sigma+\epsilon}", 7: r"\mathcal D_{1+2\sigma+\epsilon}"}
+
+# ----------------------------------------------------------------------------------------------
+# 8. reducible products (explorer)
 # ----------------------------------------------------------------------------------------------
 section("explorer", "Reducible products and bound states",
     r"For a pair of nodes the code scans the relative rotation $\Delta\in\mathbb Z/32$ of "

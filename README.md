@@ -14,7 +14,7 @@ relations on demand.
 ## Quick start
 
 **View the page.** Open `site/index.html` in a browser. KaTeX and the Python engine load from a CDN,
-so an internet connection is needed. The page shows the recorded outputs straight away. **Run** on a
+so an internet connection is needed; plotly.js (for the 3d plot) is loaded the same way. The page shows the recorded outputs straight away. **Run** on a
 card re-executes that check in the browser. **Start Python engine** downloads about 25 MB on first
 use (Pyodide, numpy, python-flint); the browser caches it.
 
@@ -29,7 +29,7 @@ cd site && python3 -m http.server     # then open http://localhost:8000
 
 ```
 pip install -r requirements.txt          # numpy, python-flint >= 0.9
-python run_all.py                        # all checks except node 4 (about 20 s)
+python run_all.py                        # all checks except node 4 (about 2.5 min; the exact march takes 1.5 min)
 python run_all.py --node4                # including the 928-dimensional node-4 fusion (about 8 min)
 python run_all.py --only c7,t5,groebner  # selected checks
 ```
@@ -38,12 +38,13 @@ python run_all.py --only c7,t5,groebner  # selected checks
 
 ```
 python run_all.py --record recorded/results.json [--node4]   # record the outputs
-python build_site.py [--scans] [--aux paper.aux]             # write site/index.html
+python build_site.py [--scans] [--towers] [--aux paper.aux]  # write site/index.html
 ```
 
 | option | effect |
 |---|---|
 | `--scans` | recomputes the recorded explorer scans in `recorded/explorer.json` (about 2 min) |
+| `--towers` | recomputes the data of the 3d plot in `recorded/towers.json` (about 1.5 min) |
 | `--aux` | reads the paper's `.aux` file, so the cards show the paper's equation numbers instead of LaTeX labels |
 
 ## What is on the page
@@ -57,9 +58,10 @@ python build_site.py [--scans] [--aux paper.aux]             # write site/index.
 | 5. Masses and fusing angles | Perron–Frobenius masses and the wedge; both channels of every constructing relation; the poles of $S_{11}$ and $S_{12}$ |
 | 6. Frieze | the table of subleading multiplicities: the mesh rule, and its regeneration from a seed of 1's |
 | Guide: using the code | a tutorial in nine steps with editable cells that run in the browser: defects and $\mathbb Q(w)$, fusion, exact sequences ((c7) and (c4) step by step), isomorphisms, certification, upper bounds and irreducibility, the explorer, the Gröbner route, working with the repository. The cells live in `guide/guide.md` and are run by the tests |
-| 7. Reducible products and the explorer | for a pair of nodes, the code scans $T_a(\Delta)T_b(0)$ over $\Delta\in\mathbb Z/32$ (details below) |
+| 7. Sub-leading towers in 3d | the exponents $C_a(n)$ of the asymptotic towers in the 32 sectors, computed exactly as Laurent polynomials in the seed; the 170 towers of $\mathcal D_{1+\sigma}$ (blue, red and 168 sub-leading), their windows and the Stokes rule at every switching; an interactive 3d plot of $\theta\mapsto(\theta,\mathrm{Im}\,f_c,\mathrm{Re}\,f_c)$ for $\mathcal D_{1+\sigma}$, $\mathcal D_{1+\sigma+\epsilon}$, $\mathcal D_{1+2\sigma+\epsilon}$, with the projections onto the eye $(\theta,\mathrm{Im}\,f)$, the suppression $(\theta,\mathrm{Re}\,f)$ and the view along $\theta$ |
+| 8. Reducible products and the explorer | for a pair of nodes, the code scans $T_a(\Delta)T_b(0)$ over $\Delta\in\mathbb Z/32$ (details below) |
 
-The explorer in section 7 works as follows:
+The explorer in section 8 works as follows:
 
 - where the product is irreducible, it certifies this;
 - where it is reducible, it finds and certifies the constituents and prints the resulting fusing relation;
@@ -107,12 +109,13 @@ e8defects/           the library
   e8.py              E8 data: Dynkin diagram, UV contents, masses
   claims.py          the statements of the paper, each with the function that checks it
   explore.py         decomposition of T_a(Delta) T_b(0): fusing relations generated on demand
+  towers.py          exact exponents of the asymptotic towers in the 32 sectors (Z[e^{i pi/30}], Laurent march)
   report.py, runner.py   structured output; entry points for the CLI and the browser
 run_all.py           command-line runner
 build_site.py        builds site/index.html from claims + recorded/ + web/
 guide/guide.md       the guide: text and runnable cells (parsed by e8defects/guidefile.py)
 web/                 page template, style, app script, Pyodide worker
-recorded/            recorded outputs (results.json) and explorer scans (explorer.json)
+recorded/            recorded outputs (results.json), explorer scans (explorer.json), tower data (towers.json)
 data/                coupling matrices of the eight defects at lambda = 1, paper gauge (JSON, Wolfram Language)
 site/                the built page (+ docs/)
 docs/                code walkthrough (PDF and LaTeX)

@@ -6,9 +6,10 @@ Build the interactive page site/index.html from the claims, the recorded results
     python build_site.py                                         # then build the page
     python build_site.py --scans                                 # (re)compute the recorded explorer scans
     python build_site.py --aux path/to/paper.aux                 # show the paper's equation numbers
+    python build_site.py --towers                                # (re)compute the data of the 3d tower plot
 
 The page is a single self-contained HTML file (plus docs/): the Python sources, the statements and
-the recorded outputs are embedded, and KaTeX and Pyodide are loaded from a CDN.  It works from a
+the recorded outputs are embedded, and KaTeX, Pyodide and plotly are loaded from a CDN.  It works from a
 web server (e.g. GitHub Pages) and when opened directly from disk.
 """
 import argparse, datetime, inspect, json, os, re, shutil, sys, textwrap, time
@@ -23,6 +24,7 @@ from e8defects.pretty import qw_latex, defect_latex
 
 PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
 KATEX_URL = "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/"
+PLOTLY_URL = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
 FLINT = ["python-flint==0.9.0",
          "https://files.pythonhosted.org/packages/2f/6b/660e6982354b07080fc23459b0e30e02b84076dc7876c48de07e30e1da4b/"
          "python_flint-0.9.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"]
@@ -127,15 +129,29 @@ def compute_scans(ctx, path):
         json.dump(data, f)
     return data
 
+def compute_towers(path):
+    """exponents of D_{1+sigma}, D_{1+sigma+eps}, D_{1+2sigma+eps} in the 32 sectors, for the 3d plot (about 1.5 min)"""
+    from e8defects import towers
+    t = time.time()
+    data = towers.plot_data(towers.march())
+    with open(path, "w") as f:
+        json.dump(data, f, separators=(",", ":"))
+    print("  towers: " + ", ".join(f"node {a}: {len(d['towers'])}" for a, d in data["nodes"].items())
+          + f"   ({time.time() - t:.1f}s)")
+    return data
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default=os.path.join(ROOT, "recorded", "results.json"))
     ap.add_argument("--explorer", default=os.path.join(ROOT, "recorded", "explorer.json"))
     ap.add_argument("--scans", action="store_true", help="recompute the recorded explorer scans")
+    ap.add_argument("--towers-data", default=os.path.join(ROOT, "recorded", "towers.json"))
+    ap.add_argument("--towers", action="store_true", help="recompute the data of the 3d tower plot")
     ap.add_argument("--aux", default=None, help="LaTeX .aux file of the paper (equation numbers)")
     ap.add_argument("--out", default=os.path.join(ROOT, "site", "index.html"))
     ap.add_argument("--pyodide-url", default=PYODIDE_URL)
     ap.add_argument("--katex-url", default=KATEX_URL)
+    ap.add_argument("--plotly-url", default=PLOTLY_URL)
     ap.add_argument("--flint", default=None, help="comma-separated micropip specs/URLs for python-flint")
     args = ap.parse_args()
 
@@ -149,6 +165,11 @@ def main():
         explorer = compute_scans(ctx, args.explorer)
     else:
         with open(args.explorer) as f: explorer = json.load(f)
+    if args.towers or not os.path.exists(args.towers_data):
+        print("computing the tower data ...")
+        towers_data = compute_towers(args.towers_data)
+    else:
+        with open(args.towers_data) as f: towers_data = json.load(f)
     labels = read_aux(args.aux)
     guide = build_guide()
 
@@ -162,7 +183,7 @@ def main():
     library = {}
     pkg = os.path.join(ROOT, "e8defects")
     for name in ["__init__.py", "arith.py", "quiver.py", "morphisms.py", "pretty.py", "e8.py", "report.py",
-                 "claims.py", "explore.py", "runner.py", "guidefile.py"]:
+                 "claims.py", "explore.py", "runner.py", "guidefile.py", "towers.py"]:
         with open(os.path.join(pkg, name)) as f: library[f"e8defects/{name}"] = f.read()
     sizes = {f"{a},{b}": sum(ring_mul(CONTENT[a], CONTENT[b])) for a in range(1, 9) for b in range(1, 9)}
     env = rec.get("environment", {})
@@ -170,16 +191,18 @@ def main():
                      f"{env.get('modulus_bits', '?')}-bit primes") if rec.get("date") else "no recorded outputs yet"
     data = {"meta": {"recorded_date": rec.get("date"), "environment": env, "commit": rec.get("commit"),
                      "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")},
-            "config": {"pyodide_url": args.pyodide_url, "flint": args.flint.split(",") if args.flint else FLINT},
+            "config": {"pyodide_url": args.pyodide_url, "flint": args.flint.split(",") if args.flint else FLINT,
+                       "plotly_url": args.plotly_url},
             "sections": sections, "claims": claims, "nodes": node_data(ctx), "explorer": explorer,
-            "sizes": sizes, "library": library, "guide": guide}
+            "sizes": sizes, "library": library, "guide": guide, "towers": towers_data}
 
     web = os.path.join(ROOT, "web")
     read = lambda n: open(os.path.join(web, n), encoding="utf-8").read()
     html = read("template.html")
     nrec = sum(1 for c in claims.values() if c["recorded"])
     build_info = (f"Built {data['meta']['built']} from e8defects; {nrec} of {len(claims)} checks recorded "
-                  f"({recorded_note}). Python in the browser: Pyodide (WebAssembly) with numpy and python-flint.")
+                  f"({recorded_note}). Python in the browser: Pyodide (WebAssembly) with numpy and python-flint; "
+                  f"3d plot: plotly.js.")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     for key, val in [("{{STYLE}}", read("style.css")), ("{{APP}}", read("app.js")), ("{{WORKER}}", read("worker.js")),
                      ("{{KATEX_URL}}", args.katex_url), ("{{DOCS_URL}}", "docs/code-walkthrough.pdf"),

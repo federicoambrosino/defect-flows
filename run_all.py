@@ -2,7 +2,7 @@
 """
 Run every check of e8defects and print a report.
 
-    python run_all.py                       # all checks except the 928-dimensional node-4 fusion
+    python run_all.py                       # all checks except the 928-dimensional node-4 fusion (about 2 min)
     python run_all.py --node4               # including node 4 (about 8 minutes)
     python run_all.py --only c7,t5          # selected checks
     python run_all.py --record recorded/results.json [--node4]
@@ -19,7 +19,8 @@ def main():
     ap.add_argument("--only", default=None, help="comma-separated claim ids")
     ap.add_argument("--record", default=None, help="write structured results to this JSON file")
     args = ap.parse_args()
-    ids = args.only.split(",") if args.only else [cid for cid, c in CLAIMS.items() if c.live or args.node4]
+    ids = args.only.split(",") if args.only else [cid for cid, c in CLAIMS.items()
+                                                  if c.live or c.cost != "heavy" or args.node4]
     t0 = time.time()
     env = environment()
     print("e8defects checks  (python %s, numpy %s, python-flint %s, %d-bit primes)" %
