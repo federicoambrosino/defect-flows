@@ -14,6 +14,7 @@ Modules
     report     structured output of a check
     claims     the statements of the paper and the code that checks each of them
     explore    decomposition of fused defects: fusing relations generated on demand
+    towers     exact exponents of the asymptotic towers in the 32 sectors
     runner     entry points for the command line and the web page
 """
 __version__ = "0.1.0"

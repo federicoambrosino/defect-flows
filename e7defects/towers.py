@@ -1,0 +1,293 @@
+"""
+towers.py -- sub-leading asymptotics of the seven defects: exact exponents and IR defects in the 20 sectors.
+
+A step u -> u+1 of T_a(u) rotates every coupling by e^{i pi/20}: it moves one sector S_n = (n pi/20, (n+1) pi/20) of
+theta = arg lambda (lambda the coupling of D_sigma) and multiplies lambda^{10/9} by omega = e^{i pi/18}.  In S_n
+
+    T_a ~ sum_{c in C_a(n)} e^{c mu lambda^{10/9}} (A_c D_1 + B_c J),      J = D_{eps''},  mu > 0,
+
+and for Y_a(n) = omega^n C_a(n), y_a(n) = sum_{c in Y_a(n)} e^c (A_c + B_c J) the twisted T-system becomes
+
+    y_a(n+1) y_a(n-1) = J^{n_a} + prod_{b~a} y_b(n)          in N[Z_2][C],  n_a = 1 at nodes 2, 5, 7,
+
+with the seed C_a(-1) = C_a(0) = {M_a}, IR defect D_1 (M_a = mass at node a, M_7 = m_1 = 1).  The T-system is invariant under
+T_a -> J T_a on nodes 2, 5, 7, so the other seed (IR defect J on those nodes) only multiplies their IR defects by J.
+Z[Z_2] embeds in Z x Z by J -> +1, -1, i.e. (A + B, A - B).  In each sector J = +-1 the T-system is solved exactly as
+Laurent polynomials with integer coefficients in u_b = y_b(-1), v_b = y_b(0) (flint fmpz_mpoly, exact division; Z[C] is a
+domain, so the quotients are unique), specialised to u_b -> e^{omega^{-1} M_b}, v_b -> e^{M_b}; then A, B = (t+ +- t-)/2.
+Exponents live in Z[omega] = Z[x]/Phi_36(x), 12 integer coordinates, so coincidences are decided exactly.
+D_a(-lambda) = J^{n_a} D_a(lambda): theta in (0, pi), 20 sectors, is a full period (it is the whole circle of lambda^2, the coupling
+of D_{1+eps}); theta in (pi, 2 pi) repeats the same exponents with IR defects multiplied by J^{n_a}.
+"""
+import cmath, math
+import numpy as np
+import flint
+
+from .e7 import NBR, TWIST
+
+H = 18
+NSECT = 20
+ALPHA = 10 / 9
+DEG = 12
+
+# ----------------------------------------------------------------------------------------------
+# Z[omega], omega = e^{i pi/18}
+# ----------------------------------------------------------------------------------------------
+PHI36 = [int(c) for c in flint.fmpz_poly.cyclotomic(36).coeffs()]
+
+def zred(coeffs):
+    c = [int(x) for x in coeffs] + [0] * max(0, DEG - len(coeffs))
+    for k in range(len(c) - 1, DEG - 1, -1):
+        t = c[k]
+        if t:
+            for i in range(DEG + 1): c[k - DEG + i] -= t * PHI36[i]
+    return tuple(c[:DEG])
+
+def zmul(a, b):
+    p = [0] * (2 * DEG)
+    for i, x in enumerate(a):
+        if x:
+            for j, y in enumerate(b):
+                if y: p[i + j] += x * y
+    return zred(p)
+
+def zadd(a, b): return tuple(x + y for x, y in zip(a, b))
+def zsub(a, b): return tuple(x - y for x, y in zip(a, b))
+def wpow(k): k %= 2 * H; return zred([0] * k + [1])
+ZERO, ONE = (0,) * DEG, wpow(0)
+W = wpow(-NSECT)                                                   # w = e^{-10 pi i/9}: lambda -> e^{-i pi} lambda
+_POW = np.array([cmath.exp(1j * math.pi * k / H) for k in range(DEG)])
+
+def zconj(a):
+    r = ZERO
+    for i, x in enumerate(a):
+        if x: r = zadd(r, tuple(x * y for y in wpow(-i)))
+    return r
+
+def zval(a): return complex(np.dot(np.array(a, dtype=float), _POW))
+def is_positive_real(z): return z == zconj(z) and zval(z).real > 1e-9
+def _mat(k): return np.array([wpow(i + k) for i in range(DEG)], dtype=np.int64)
+
+def _two_cos(k): return zadd(wpow(k), wpow(-k))                   # 2 cos(k pi/18)
+MASS = {7: ONE, 1: _two_cos(5), 2: _two_cos(2), 6: _two_cos(1), 3: zmul(_two_cos(1), _two_cos(5)),
+        5: zmul(_two_cos(2), _two_cos(4)), 4: zmul(_two_cos(1), _two_cos(2))}
+
+def perron_frobenius_ok():
+    """sum_{b~a} M_b = 2 cos(pi/18) M_a, exactly"""
+    ok = True
+    for a in range(1, 8):
+        s = ZERO
+        for b in NBR[a]: s = zadd(s, MASS[b])
+        ok &= s == zmul(_two_cos(1), MASS[a])
+    return ok
+
+SEED = np.array([zmul(wpow(-1), MASS[b]) for b in range(1, 8)] + [MASS[b] for b in range(1, 8)], dtype=np.int64)
+
+# ----------------------------------------------------------------------------------------------
+# Laurent polynomials (Q, E) = Q * s^E in s_0..s_6 = u_1..u_7, s_7..s_13 = v_1..v_7
+# ----------------------------------------------------------------------------------------------
+_CTX = flint.fmpz_mpoly_ctx.get(("s", 14), "degrevlex")
+_Z = (0,) * 14
+def _mono(e): return _CTX.term(exp_vec=tuple(e))
+
+def _norm(Q, E):
+    g = Q.term_content(); gm = g.monoms()[0]
+    if any(gm):
+        Q = Q / g; E = tuple(a + b for a, b in zip(E, gm))
+    return Q, E
+
+def _lmul(A, B): return A[0] * B[0], tuple(a + b for a, b in zip(A[1], B[1]))
+
+def _ladd(A, B):
+    E = tuple(min(a, b) for a, b in zip(A[1], B[1]))
+    return _norm(A[0] * _mono(tuple(a - e for a, e in zip(A[1], E))) + B[0] * _mono(tuple(b - e for b, e in zip(B[1], E))), E)
+
+def _ldiv(A, B):
+    """exact division; raises DomainError if the quotient is not a Laurent polynomial"""
+    return _norm(A[0] / B[0], tuple(a - b for a, b in zip(A[1], B[1])))
+
+def seed_var(a, n):
+    e = [0] * 14; e[a - 1 + (7 if n == 0 else 0)] = 1
+    return (_CTX.constant(1), tuple(e))
+
+def march(J, nmax=NSECT):
+    """the T-system in the sector J = +1 or -1: y[a][n], n = -1..nmax"""
+    y = {a: {-1: seed_var(a, -1), 0: seed_var(a, 0)} for a in range(1, 8)}
+    for n in range(0, nmax):
+        for a in range(1, 8):
+            P = (_CTX.constant(1), _Z)
+            for b in NBR[a]: P = _lmul(P, y[b][n])
+            one = (_CTX.constant(J if TWIST[a] else 1), _Z)
+            y[a][n + 1] = _ldiv(_ladd(one, P), y[a][n - 1])
+    return y
+
+def closes(y, J):
+    """periodicity y_a(19) = J^{n_a} u_a, y_a(20) = J^{n_a} v_a"""
+    ok = True
+    for a in range(1, 8):
+        s = J if TWIST[a] else 1
+        ok &= y[a][NSECT - 1] == (y[a][-1][0] * s, y[a][-1][1]) and y[a][NSECT] == (y[a][0][0] * s, y[a][0][1])
+    return ok
+
+def _coeffs(Y):
+    Q, E = Y
+    return {tuple(int(m) + int(x) for m, x in zip(mm, E)): int(c) for mm, c in zip(Q.monoms(), Q.coeffs())}
+
+def combine(yp, ym):
+    """C[a][n] = {c: (A, B)} from the two sectors; also (integral and non-negative, monomial -> exponent injective)"""
+    C, ok, inj = {}, True, True
+    for a in range(1, 8):
+        C[a] = {}
+        for n in range(NSECT):
+            P, M = _coeffs(yp[a][n]), _coeffs(ym[a][n])
+            keys = sorted(set(P) | set(M))
+            ex = (np.array(keys, dtype=np.int64) @ SEED) @ _mat(-n)
+            d = {}
+            for e, row in zip(keys, ex.tolist()):
+                p, m = P.get(e, 0), M.get(e, 0)
+                ok &= (p + m) % 2 == 0 and p + m >= 0 and p - m >= 0
+                c = tuple(row)
+                inj &= c not in d
+                d[c] = ((p + m) // 2, (p - m) // 2)
+            C[a][n] = d
+    return C, ok, inj
+
+def solve():
+    yp, ym = march(+1), march(-1)
+    C, ok, inj = combine(yp, ym)
+    return {"yp": yp, "ym": ym, "C": C, "integral": ok, "injective": inj}
+
+def reflect(Cn, a):
+    """C_a(19-n) = w conj C_a(n), IR defects times J^{n_a} (reality and D(-lambda) = J^{n_a} D(lambda))"""
+    return {zmul(W, zconj(c)): ((k[1], k[0]) if TWIST[a] else k) for c, k in Cn.items()}
+
+def weight(k, J): return k[0] + J * k[1]
+
+def towers(Ca):
+    """exponent -> [(n, (A, B)), ...] over the sectors where it is present"""
+    T = {}
+    for n in range(NSECT):
+        for c, k in Ca[n].items(): T.setdefault(c, []).append((n, k))
+    return T
+
+def contiguous(T): return all([n for n, _ in v] == list(range(v[0][0], v[-1][0] + 1)) for v in T.values())
+
+def stokes(Ca, J):
+    """at every ray theta = r pi/20 every change of a tower's weight A + J B (switching on or off, or a jump) must happen
+    where it is phase-aligned with and subdominant to a tower d present on both sides, (d - c) omega^r in R_{>0}"""
+    num, bad = 0, []
+    for r in range(1, NSECT):
+        L = {c: weight(k, J) for c, k in Ca[r - 1].items() if weight(k, J)}
+        R = {c: weight(k, J) for c, k in Ca[r].items() if weight(k, J)}
+        both = [d for d in L if d in R]
+        for c in set(L) | set(R):
+            if L.get(c, 0) == R.get(c, 0): continue
+            num += 1
+            if not any(is_positive_real(zmul(zsub(d, c), wpow(r))) for d in both if d != c): bad.append((r, c))
+    return num, bad
+
+def f_value(c, a, theta):
+    return -zval(c) / zval(MASS[a]).real * cmath.exp(1j * ALPHA * theta)
+
+def eye(T, a, J, samples=8):
+    """Im f_blue < Im f_c < Im f_red inside every window, for the towers present in the sector J"""
+    blue, red = MASS[a], zmul(W, MASS[a])
+    pts = bad = 0
+    for c, v in T.items():
+        if c in (blue, red): continue
+        for n, k in v:
+            if not weight(k, J): continue
+            for j in range(1, samples):
+                th = (n + j / samples) * math.pi / NSECT
+                pts += 1
+                bad += not (f_value(blue, a, th).imag < f_value(c, a, th).imag < f_value(red, a, th).imag)
+    return pts, bad
+
+def least_suppressed(Ca, a, J, samples=64):
+    blue, red = MASS[a], zmul(W, MASS[a])
+    vals, first = {}, []
+    for n in range(NSECT):
+        pres = [c for c, k in Ca[n].items() if weight(k, J) and c not in (blue, red)]
+        if not pres: continue
+        for c in pres:
+            if c not in vals: vals[c] = zval(c) / zval(MASS[a]).real
+        for j in range(1, samples):
+            e = cmath.exp(1j * ALPHA * (n + j / samples) * math.pi / NSECT)
+            best = min(pres, key=lambda c: (-vals[c] * e).real)
+            if best not in first: first.append(best)
+    return first
+
+# ----------------------------------------------------------------------------------------------
+# multiplicities: the twisted frieze over Z[Z_2]
+# ----------------------------------------------------------------------------------------------
+def counts(S):
+    """T_a[n] = A + B J = sum of the IR defects in S_n (the augmentation e^c -> 1 of y_a(n)), n = -1..20, from both sectors"""
+    out = {}
+    for a in range(1, 8):
+        out[a] = {}
+        for n in range(-1, NSECT + 1):
+            p = sum(int(c) for c in S["yp"][a][n][0].coeffs()); m = sum(int(c) for c in S["ym"][a][n][0].coeffs())
+            out[a][n] = ((p + m) // 2, (p - m) // 2)
+    return out
+
+def zz2_mul(x, y): return (x[0] * y[0] + x[1] * y[1], x[0] * y[1] + x[1] * y[0])     # (A + B J)(A' + B' J), J^2 = 1
+
+def mesh_ok(T):
+    """T_a[n+1] T_a[n-1] = J^{n_a} + prod_b T_b[n] in Z[Z_2], n = 0..19"""
+    ok = True
+    for a in range(1, 8):
+        for n in range(0, NSECT):
+            rhs = (1, 0)
+            for b in NBR[a]: rhs = zz2_mul(rhs, T[b][n])
+            rhs = (rhs[0], rhs[1] + 1) if TWIST[a] else (rhs[0] + 1, rhs[1])
+            ok &= zz2_mul(T[a][n + 1], T[a][n - 1]) == rhs
+    return ok
+
+def zz2_text(k):
+    if k[1] == 0: return str(k[0])
+    if k[0] == 0: return ("" if k[1] == 1 else str(k[1])) + "J"
+    return f"{k[0]}+" + ("" if k[1] == 1 else str(k[1])) + "J"
+
+def defect_text(k, html=True):
+    """A D_1 + B D_{eps''}"""
+    e2 = "ε″"
+    parts = []
+    if k[0]: parts.append(("" if k[0] == 1 else str(k[0])) + ("D<sub>1</sub>" if html else "D_1"))
+    if k[1]: parts.append(("" if k[1] == 1 else str(k[1])) + (f"D<sub>{e2}</sub>" if html else f"D_{e2}"))
+    return " + ".join(parts) if parts else "0"
+
+# ----------------------------------------------------------------------------------------------
+# data for the 3d plot
+# ----------------------------------------------------------------------------------------------
+NODE_NAME = {7: ("D(σ)", "σ"), 1: ("D(1+ε)", "1+ε"), 2: ("D(σ+σ′)", "σ+σ′")}
+MASS_INDEX = {7: 1, 1: 2, 2: 3}
+
+def plot_data(S=None, nodes=(7, 1, 2)):
+    S = S or solve()
+    C = S["C"]
+    variants = []
+    for a in nodes:
+        T = towers(C[a])
+        blue, red = MASS[a], zmul(W, MASS[a])
+        ma = zval(MASS[a]).real
+        for J in (+1, -1):
+            col = {c: i for i, c in enumerate(least_suppressed(C[a], a, J))}
+            rows = []
+            for c, v in sorted(T.items(), key=lambda t: (t[1][0][0], t[1][-1][0])):
+                z = zval(c) / ma
+                colour = -2 if c == blue else -1 if c == red else col.get(c)
+                seg = []                                  # split where the IR defect changes
+                for n, k in v:
+                    if seg and seg[-1][2] == k: seg[-1][1] = n
+                    else: seg.append([n, n, k])
+                for n0, n1, k in seg:
+                    if not weight(k, J): continue
+                    dash = "solid" if k[1] == 0 else "longdash" if k[0] == 0 else "dot"
+                    rows.append([round(z.real, 6), round(z.imag, 6), n0, n1,
+                                 f"IR defect {defect_text(k)}, weight {weight(k, J):+d}", colour, dash])
+            name, sub = NODE_NAME[a]
+            variants.append({"key": f"{a},{J}", "label": f"{name}, node {a}, J = {'+1' if J > 0 else '−1'}",
+                             "title": f"Tricritical Ising, D<sub>{sub}</sub> (node {a}), sector J = {'+1' if J > 0 else '−1'}: "
+                                      f"towers θ ↦ (θ, Im f, Re f),  f = −(c/m<sub>{MASS_INDEX[a]}</sub>) e<sup>iαθ</sup>,  α = 10/9",
+                             "mass_label": f"m<sub>{MASS_INDEX[a]}</sub>", "towers": rows})
+    return {"alpha": ALPHA, "alpha_text": "10/9", "nsect": NSECT, "theta_max": 1, "variants": variants}

@@ -1,8 +1,8 @@
-/* Interactive companion page: renders the claims recorded by build_site.py and re-runs them in the
-   browser through a Pyodide worker. */
+/* Interactive companion pages (one per model: E8, E7): renders the claims recorded by build_site.py and re-runs
+   them in the browser through a Pyodide worker.  Everything model-specific comes in DATA. */
 (function () {
   "use strict";
-  const DATA = JSON.parse(document.getElementById("e8-data").textContent);
+  const DATA = JSON.parse(document.getElementById("page-data").textContent);
   const CFG = DATA.config;
 
   // ------------------------------------------------------------------ utilities
@@ -90,7 +90,7 @@
         if (it.note) d.append(richText(it.note, "div"));
         const g = h("div", { class: "grid" });
         for (const [k, v] of Object.entries(it.arrows)) g.append(h("div", { class: "mat" }, tex(k + " = " + v, true)));
-        if (it.large) g.append(h("div", { class: "det" }, "matrices too large to display: see data/e8_defects_paper_gauge.json (or .wl)"));
+        if (it.large) g.append(h("div", { class: "det" }, DATA.meta.large_note));
         d.append(g);
         for (const [v, labs] of Object.entries(it.labels || {})) {
           if (!labs.length) continue;
@@ -179,10 +179,10 @@
 
   function makeCard(c) {
     const rec = c.recorded;
-    const runBtn = h("button", { class: "btn run", "data-live": c.live ? "1" : "0", title: c.live ? "re-run this check in your browser" : "too heavy for the browser: python run_all.py" + (c.cost === "heavy" ? " --node4" : "") }, c.live ? "Run ▶" : "native only");
+    const runBtn = h("button", { class: "btn run", "data-live": c.live ? "1" : "0", title: c.live ? "re-run this check in your browser" : "too heavy for the browser: " + DATA.meta.run_cmd + (c.cost === "heavy" ? " --node4" : "") }, c.live ? "Run ▶" : "native only");
     if (!c.live) runBtn.disabled = true;
     const badge = h("span", null, statusBadge("idle", rec ? rec.ok : undefined, rec ? rec.elapsed : undefined, false));
-    const head = h("div", { class: "head" }, h("span", { class: "cid" }, c.id), h("span", { class: "title" }, c.title),
+    const head = h("div", { class: "head" }, h("span", { class: "cid" }, c.id), inlineMath(h("span", { class: "title", html: esc(c.title) })),
       c.paper ? h("span", { class: "paper", title: "label in the paper" }, c.paper_number ? `(${c.paper_number})` : c.paper) : null, badge, runBtn);
     const statement = h("div", { class: "statement" }, tex(c.statement, true));
     const how = c.how ? richText(c.how, "div") : null;
@@ -198,7 +198,7 @@
       outBody.append(meta, consoleBox);
     }
     if (rec) showResult(rec, false);
-    else outBody.append(h("div", { class: "meta" }, c.live ? "not recorded yet: press Run" : "not recorded: run python run_all.py" + (c.cost === "heavy" ? " --node4" : "") + " --record recorded/results.json"));
+    else outBody.append(h("div", { class: "meta" }, c.live ? "not recorded yet: press Run" : "not recorded: run " + DATA.meta.run_cmd + (c.cost === "heavy" ? " --node4" : "") + " --record"));
     const outDet = h("details", { open: "" }, h("summary", null, "Output"), outBody);
     const codeDet = h("details", null, h("summary", null, "Python code", h("span", { class: "src" }, c.module)), h("div", { class: "body" }, codeBlock(c.source)));
     const card = h("div", { class: "card", id: "claim-" + c.id }, head, statement, how, outDet, codeDet);
@@ -230,8 +230,8 @@
   }
 
   // ------------------------------------------------------------------ Dynkin diagram and node panel
-  const POS = { 1: [55, 62], 3: [157, 62], 4: [259, 62], 5: [361, 62], 6: [463, 62], 7: [565, 62], 8: [667, 62], 2: [259, 152] };
-  const EDGES = [[1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [2, 4]];
+  const POS = DATA.dynkin.pos;
+  const EDGES = DATA.dynkin.edges;
   const SUB = "₀₁₂₃₄₅₆₇₈₉";
   function dynkin() {
     const NS = "http://www.w3.org/2000/svg";
@@ -239,10 +239,10 @@
     svg.setAttribute("viewBox", "0 0 720 215");
     const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
     for (const [a, b] of EDGES) svg.append(mk("line", { x1: POS[a][0], y1: POS[a][1], x2: POS[b][0], y2: POS[b][1], stroke: "#9aa3b2", "stroke-width": 2 }));
-    for (const a of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    for (const a of DATA.dynkin.nodes) {
       const n = DATA.nodes[a];
       const g = mk("g", { class: "node", "data-node": a, transform: `translate(${POS[a][0]},${POS[a][1]})` });
-      g.append(mk("circle", { r: 19 }));
+      g.append(mk("circle", { r: 19, class: (DATA.dynkin.odd || []).includes(a) ? "odd" : "" }));
       g.append(mk("text", { class: "lab", "text-anchor": "middle", dy: 6, "font-size": 18, "font-weight": 600, fill: "#1f4e8c" }, String(a)));
       const below = a === 2 ? 40 : -29;
       g.append(mk("text", { "text-anchor": "middle", y: below, "font-size": 17, fill: "#1f2328" }, "m" + SUB[n.mass_index]));
@@ -250,8 +250,7 @@
       g.addEventListener("click", () => selectNode(a));
       svg.append(g);
     }
-    svg.append(mk("text", { x: 420, y: 165, "font-size": 15, fill: "#5d6470" }, "Bourbaki labels; node 8 = D₁₊σ"));
-    svg.append(mk("text", { x: 420, y: 187, "font-size": 15, fill: "#5d6470" }, "click a node for its data"));
+    DATA.dynkin.note.forEach((line, i) => svg.append(mk("text", { x: 420, y: 165 + 22 * i, "font-size": 15, fill: "#5d6470" }, line)));
     return svg;
   }
   function selectNode(a) {
@@ -262,12 +261,7 @@
     P.append(h("h3", null, `Node ${a}`));
     const t = h("dl", { class: "np" });
     const row = (k, v) => t.append(h("dt", null, k), h("dd", null, v));
-    row("defect", tex(n.defect, false));
-    row("dimension vector", `(${n.dims.join(", ")})`);
-    row("mass", tex(`\\begin{aligned}\\frac{m_{${n.mass_index}}}{m_1}&= ${n.mass_closed}\\\\ &= ${n.mass_value.toFixed(5)}\\end{aligned}`, true));
-    row("neighbours", n.nbrs.join(", "));
-    row("T-system", tex(n.tsys, true));
-    if (n.trt1) row("loop traces", tex(`\\begin{aligned}\\mathrm{tr}\\,t_1&=${n.trt1}\\\\ \\mathrm{tr}\\,t_\\epsilon&=${n.trte}\\end{aligned}`, true));
+    for (const [k, v, disp] of n.rows) row(k, disp === null ? v : tex(v, disp));
     const links = h("div", { class: "meta" });
     if (n.construct) links.append(h("a", { href: "#claim-" + n.construct, onclick: () => flash(n.construct) }, "construction (" + n.construct + ")"), "  ·  ");
     links.append(h("a", { href: "#claim-" + n.tsystem, onclick: () => flash(n.tsystem) }, "T-system check (" + n.tsystem + ")"));
@@ -322,10 +316,11 @@
     const box = h("div", { class: "box explorer" });
     const opt = (sel, v, t) => sel.append(h("option", { value: v }, t));
     const selA = h("select"), selB = h("select"), selD = h("select");
-    for (const a of [8, 1, 7, 2, 6, 3, 5, 4]) { opt(selA, a, `${a}  (${DATA.nodes[a].content_text})`); opt(selB, a, `${a}  (${DATA.nodes[a].content_text})`); }
+    const order = DATA.dynkin.order || DATA.dynkin.nodes;
+    for (const a of order) { opt(selA, a, `${a}  (${DATA.nodes[a].content_text})`); opt(selB, a, `${a}  (${DATA.nodes[a].content_text})`); }
     opt(selD, "scan", "all Δ (scan)");
     for (let d = 0; d < 32; d++) opt(selD, d, String(d));
-    selA.value = "8"; selB.value = "1";
+    selA.value = String(order[0]); selB.value = String(order[1]);
     const go = h("button", { class: "btn" }, "Decompose ▶");
     const res = h("div", { class: "res" });
     const con = h("div", { class: "console", style: "display:none" });
@@ -373,17 +368,17 @@
   }
   const TW_PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"];
   const TW_BLUE = "#1c2fd8", TW_RED = "#e3241b", TW_GREY = "rgba(70,70,70,0.8)";
-  const TW_NAME = { 8: "D(1+σ)", 1: "D(1+σ+ε)", 7: "D(1+2σ+ε)" };
-  const TW_SUB = { 8: "1+σ", 1: "1+σ+ε", 7: "1+2σ+ε" };
-  function towerTraces(a, d, alpha, visible) {
-    const PER = 24, step = Math.PI / 16, mi = DATA.nodes[a].mass_index;
+  function towerTraces(v, T, visible) {
+    // v.towers: [Re c/M, Im c/M, first sector, last sector, note, colour (-2 blue, -1 red, k coloured, null grey), dash]
+    const PER = 24, step = Math.PI * T.theta_max / T.nsect, alpha = T.alpha;
     const fmt = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(4);
     const groups = {};
-    for (const [re, im, n0, n1, mult, col] of d.towers) {
-      const key = col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
-      const g = groups[key] || (groups[key] = { x: [], y: [], z: [], text: [] });
-      const label = `c/m<sub>${mi}</sub> = ${fmt(re)}${im < 0 ? "−" : "+"}${Math.abs(im).toFixed(4)}i,  ` +
-        `S<sub>${n0}</sub>–S<sub>${n1}</sub>` + (mult !== 1 ? `,  multiplicity ${mult}` : "");
+    for (const [re, im, n0, n1, note, col, dash] of v.towers) {
+      const ck = col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
+      const key = ck + "|" + (dash || "solid");
+      const g = groups[key] || (groups[key] = { ck, dash: dash || "solid", x: [], y: [], z: [], text: [] });
+      const label = `c/${v.mass_label} = ${fmt(re)}${im < 0 ? "−" : "+"}${Math.abs(im).toFixed(4)}i,  ` +
+        `S<sub>${n0}</sub>–S<sub>${n1}</sub>` + (note ? `,  ${note}` : "");
       const npt = PER * (n1 - n0 + 1);
       for (let j = 0; j <= npt; j++) {
         const th = (n0 + j / PER) * step, ca = Math.cos(alpha * th), sa = Math.sin(alpha * th);
@@ -391,28 +386,26 @@
       }
       g.x.push(null); g.y.push(null); g.z.push(null); g.text.push("");
     }
-    const style = { grey: [TW_GREY, 2, "sub-leading"], blue: [TW_BLUE, 7, "blue: c = m a"], red: [TW_RED, 7, "red: c = w m a"] };
+    const style = { grey: [TW_GREY, 2, "sub-leading"], blue: [TW_BLUE, 7, "blue"], red: [TW_RED, 7, "red"] };
     TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading"]; });
-    const order = ["grey"].concat(TW_PALETTE.map((_, k) => "c" + k), ["blue", "red"]);
-    return order.filter((k) => groups[k]).map((k) => Object.assign(groups[k], {
-      type: "scatter3d", mode: "lines", name: style[k][2], showlegend: false, visible,
-      line: { color: style[k][0], width: style[k][1] },
+    const rank = (g) => (g.ck === "grey" ? 0 : g.ck === "blue" ? 8 : g.ck === "red" ? 9 : 1 + +g.ck.slice(1));
+    return Object.values(groups).sort((a, b) => rank(a) - rank(b)).map((g) => ({
+      type: "scatter3d", mode: "lines", name: style[g.ck][2], showlegend: false, visible,
+      x: g.x, y: g.y, z: g.z, text: g.text,
+      line: { color: style[g.ck][0], width: style[g.ck][1], dash: g.dash },
       hovertemplate: "θ/π=%{x:.3f}<br>Im f=%{y:.3f}<br>Re f=%{z:.3f}<br>%{text}<extra></extra>" }));
   }
   function drawTowers(div) {
-    const T = DATA.towers, alpha = 8 / 15;
-    const nodes = [8, 1, 7].filter((a) => T.nodes[a]);            // object keys would come out sorted
+    const T = DATA.towers;
     const traces = [], owner = [];
-    nodes.forEach((a, i) => towerTraces(a, T.nodes[a], alpha, i === 0).forEach((t) => { traces.push(t); owner.push(a); }));
-    const title = (a) => `Ising, D<sub>${TW_SUB[a] || a}</sub> (node ${a}): towers θ ↦ (θ, Im f, Re f),  ` +
-      `f = −(c/m<sub>${DATA.nodes[a].mass_index}</sub>) e<sup>iαθ</sup>,  α = 8/15`;
+    T.variants.forEach((v, i) => towerTraces(v, T, i === 0).forEach((t) => { traces.push(t); owner.push(i); }));
     const ax = { backgroundcolor: "white", gridcolor: "#DFE8F3", gridwidth: 2, linecolor: "#EBF0F8", showbackground: true, zerolinecolor: "#EBF0F8" };
     const cam = (type, eye, up) => ({ "scene.camera.projection.type": type, "scene.camera.eye": eye, "scene.camera.up": up });
     const layout = {
-      title: { text: title(nodes[0]), font: { size: 15 }, x: 0.5, y: 0.985, yanchor: "top" },
+      title: { text: T.variants[0].title, font: { size: 15 }, x: 0.5, y: 0.985, yanchor: "top" },
       height: 800, margin: { l: 10, r: 10, t: 140, b: 10 }, paper_bgcolor: "white", hoverlabel: { align: "left" },
       scene: {
-        xaxis: Object.assign({ title: { text: "θ/π" }, range: [0, 2] }, ax),
+        xaxis: Object.assign({ title: { text: "θ/π" }, range: [0, T.theta_max] }, ax),
         yaxis: Object.assign({ title: { text: "Im f" }, range: [-1.1, 1.1] }, ax),
         zaxis: Object.assign({ title: { text: "Re f" } }, ax),
         aspectmode: "manual", aspectratio: { x: 2.4, y: 0.9, z: 1.25 },
@@ -420,9 +413,9 @@
       },
       updatemenus: [
         { active: 0, direction: "down", showactive: true, x: 0, xanchor: "left", y: 1.13, yanchor: "top",
-          buttons: nodes.map((a) => ({ method: "update", label: `${TW_NAME[a] || "node " + a}, node ${a}`,
-            args: [{ visible: owner.map((b) => b === a) }, { "title.text": title(a) }] })) },
-        { type: "buttons", direction: "right", showactive: true, x: 0.2, xanchor: "left", y: 1.13, yanchor: "top",
+          buttons: T.variants.map((v, i) => ({ method: "update", label: v.label,
+            args: [{ visible: owner.map((j) => j === i) }, { "title.text": v.title }] })) },
+        { type: "buttons", direction: "right", showactive: true, x: T.buttons_x || 0.2, xanchor: "left", y: 1.13, yanchor: "top",
           buttons: [
             { method: "relayout", label: "3d", args: [cam("perspective", { x: 1.7, y: -2.2, z: 1.05 }, { x: 0, y: 0, z: 1 })] },
             { method: "relayout", label: "eye: (θ, Im f)", args: [cam("orthographic", { x: 0.001, y: 0.001, z: 2 }, { x: 0, y: 1, z: 0 })] },
@@ -431,8 +424,7 @@
           ] },
       ],
       modebar: { orientation: "v" },
-      annotations: [{ text: "blue: c = M<sub>a</sub> · red: c = w M<sub>a</sub> · coloured: least suppressed sub-leading · grey: other sub-leading.<br>" +
-        "Drag to rotate; the buttons on the right give the exact (orthographic) projections.", align: "left",
+      annotations: [{ text: T.annotation, align: "left",
         x: 0, xanchor: "left", xref: "paper", y: 1.04, yref: "paper", showarrow: false, font: { color: "#555", size: 11 } }],
     };
     return Plotly.newPlot(div, traces, layout, { displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 }, responsive: true });
@@ -441,20 +433,8 @@
     const T = DATA.towers;
     const box = h("div", { class: "box towers" });
     box.append(h("h3", null, "3d plot"));
-    if (!T) { box.append(h("div", { class: "meta" }, "no tower data: python build_site.py --towers")); return box; }
-    const n = (a) => T.nodes[a] ? T.nodes[a].towers.length : "?";
-    box.append(richText(
-      "Blue: $c=M_a$, the leading exponential in $S_0$. Red: $c=w\\,M_a$, $w=e^{-16\\pi i/15}$, the same exponential " +
-      "continued once around $\\lambda=0$. Coloured: somewhere in its window, the least suppressed tower other than blue " +
-      "and red, i.e. a prediction of which towers TCSA sees first (in the eye figure of the paper the colours are the " +
-      "TCSA-identified towers instead). Grey: all other sub-leading towers. Here $M_a$ is the mass at node $a$: " +
-      "$M_8=m_1$, $M_1=m_2$, $M_7=m_3$.", "p"),
-    richText("The menu selects the defect; drag to rotate. The buttons give the orthographic projections: " +
-      "$(\\theta,\\mathrm{Im}\\,f)$ is the eye, $(\\theta,\\mathrm{Re}\\,f)$ shows the suppression, and " +
-      "$(\\mathrm{Re}\\,f,\\mathrm{Im}\\,f)$ is the view along $\\theta$, where each tower is an arc of a circle (axes not " +
-      "to scale there). Hover over a curve for $c/M_a$, its sectors and, if it is not 1, its multiplicity.", "p"),
-    h("div", { class: "meta" }, `Towers: D(1+σ) ${n(8)} (blue, red and ${n(8) - 2} sub-leading), D(1+σ+ε) ${n(1)}, ` +
-      `D(1+2σ+ε) ${n(7)}. Data: recorded/towers.json, computed by e8defects/towers.py and checked by (towers) and (march) below.`));
+    for (const p of T.box_html) box.append(richText(p, "p"));
+    if (T.summary) box.append(h("div", { class: "meta" }, T.summary));
     const plot = h("div", { class: "towers-plot" }, h("div", { class: "meta" }, "loading plotly.js …"));
     box.append(plot);
     let started = false;
@@ -597,22 +577,23 @@
       secEl.append(h("h2", null, h("span", { class: "num" }, k + "."), sec.title));
       const intro = richText(sec.intro, "p"); intro.className = "intro";
       secEl.append(intro);
-      if (sec.id === "towers") secEl.append(towersPlot());
+      if (sec.id === "towers" && DATA.towers) secEl.append(towersPlot());
       for (const cid of sec.claims) secEl.append(makeCard(DATA.claims[cid]));
       if (sec.id === "explorer") secEl.append(explorer());
       main.append(secEl);
     }
-    toc.append(h("a", { href: "#guide" }, "Guide: using the code"));
+    if (DATA.guide && DATA.guide.length) toc.append(h("a", { href: "#guide" }, "Guide: using the code"));
     toc.append(h("a", { href: "#library" }, "Library source"));
-    guide();
+    if (DATA.guide && DATA.guide.length) guide();
     document.getElementById("library-box").append(library());
     document.getElementById("dynkin-svg").append(dynkin());
-    selectNode(8);
+    selectNode(DATA.dynkin.first);
+    if (!DATA.guide || !DATA.guide.length) document.getElementById("guide").style.display = "none";
     document.getElementById("engine-start").addEventListener("click", () => Engine.start().catch(() => {}));
     document.getElementById("engine-restart").addEventListener("click", () => Engine.restart());
     document.getElementById("run-all").addEventListener("click", runAll);
     inlineMath(document.getElementById("static-intro"));
-    inlineMath(document.querySelector("#guide > p.intro"));
+    const gi = document.querySelector("#guide > p.intro"); if (gi) inlineMath(gi);
     updateSummary();
     // highlight the current section in the table of contents
     const links = [...toc.querySelectorAll("a")];

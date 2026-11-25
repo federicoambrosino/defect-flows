@@ -23,13 +23,13 @@ async function init(cfg, sources) {
     catch (e) { lastErr = e; }
   }
   if (!installed) throw new Error("could not install python-flint: " + lastErr);
-  post({ type: "status", text: "loading e8defects …" });
+  post({ type: "status", text: "loading " + cfg.package + " …" });
   for (const [path, code] of Object.entries(sources)) {
     const full = "/home/pyodide/" + path;
     py.FS.mkdirTree(full.substring(0, full.lastIndexOf("/")));
     py.FS.writeFile(full, code);
   }
-  py.runPython("import sys; sys.path.insert(0, '/home/pyodide')\nfrom e8defects import runner");
+  py.runPython("import sys; sys.path.insert(0, '/home/pyodide')\nfrom " + cfg.package + " import runner");
   runner = py.globals.get("runner");
   const env = JSON.parse(py.runPython("import json; json.dumps(runner.environment())"));
   env.pyodide = py.version;

@@ -24,7 +24,7 @@ jobs:
         run: python -m pytest -q tests
       - name: full run including node 4
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.node4)
-        run: python run_all.py --node4 --record recorded/results.json
+        run: python run_all.py --node4 --record
       - uses: actions/upload-artifact@v4
         if: always()
         with:

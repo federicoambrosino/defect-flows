@@ -162,3 +162,11 @@ pre.err { font-family: var(--mono); font-size: 12.5px; margin: 4px 0; white-spac
 /* 3d plot of the asymptotic towers */
 .box.towers .towers-plot { min-height: 800px; margin: 10px -12px 0; }
 .box.towers .towers-plot > .meta { padding: 20px; }
+#dynkin-svg > svg .node circle.odd { stroke: #9b3b3b; }
+#dynkin-svg > svg .node.sel circle.odd { fill: #9b3b3b; }
+
+/* navigation between the pages of the site */
+.sitenav { font-family: var(--sans); font-size: 13px; margin: 0 0 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sitenav a { color: inherit; opacity: 0.85; padding: 2px 9px; border: 1px solid rgba(127,127,127,0.35); border-radius: 999px; }
+.sitenav a:hover { opacity: 1; text-decoration: none; }
+.sitenav a.here { opacity: 1; font-weight: 600; border-color: currentColor; }

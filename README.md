@@ -1,24 +1,31 @@
-# ising-e8-defects
+# E-type T-systems from perturbed defects: interactive companion
 
-Interactive companion to Section 6.2, *The E8 T-system from perturbed defects*, and to the appendix
-*Details of the E8 construction* of
+Interactive companion to
 
 > F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts,
 > *Infrared fixed points of defect flows from fusing relations*.
 
-This repository lists every computational statement of that section and appendix. Each statement
-comes with the Python code that checks it and the output of that code. The page `site/index.html`
-shows all of this. It can re-run each check in the browser, and its explorer generates new fusing
-relations on demand.
+The website has a landing page and one page per model:
+
+| page | model | part of the paper | package |
+|---|---|---|---|
+| `site/e8/index.html` | Ising, $(1,2)$ perturbation: the $E_8$ T-system | §6.2 *The E8 T-system from perturbed defects* and the appendix *Details of the E8 construction* | `e8defects/` |
+| `site/e7/index.html` | tricritical Ising, $(1,2)$ perturbation: the twisted $E_7$ T-system | the $E_7$ subsection after §6.4 | `e7defects/` |
+
+Each page lists every computational statement of its part of the paper. Each statement comes with the
+Python code that checks it and the output of that code, and can be re-run in the browser. The E8 page
+also has a guide to the code and an explorer that generates new fusing relations on demand. Both pages
+end with the sub-leading asymptotics: the frieze of multiplicities and an interactive 3d plot of the
+asymptotic towers.
 
 ## Quick start
 
-**View the page.** Open `site/index.html` in a browser. KaTeX and the Python engine load from a CDN,
-so an internet connection is needed; plotly.js (for the 3d plot) is loaded the same way. The page shows the recorded outputs straight away. **Run** on a
-card re-executes that check in the browser. **Start Python engine** downloads about 25 MB on first
-use (Pyodide, numpy, python-flint); the browser caches it.
+**View the pages.** Open `site/index.html` in a browser. KaTeX, plotly.js and the Python engine load
+from a CDN, so an internet connection is needed. The pages show the recorded outputs straight away.
+**Run** on a card re-executes that check in the browser. **Start Python engine** downloads about 25 MB
+on first use (Pyodide, numpy, python-flint); the browser caches it.
 
-Opened from disk, the page starts the engine in a `data:` worker; this has been tested in Chromium.
+Opened from disk, a page starts the engine in a `data:` worker; this has been tested in Chromium.
 If a browser refuses it, serve the folder instead:
 
 ```
@@ -28,26 +35,29 @@ cd site && python3 -m http.server     # then open http://localhost:8000
 **Run the checks natively.**
 
 ```
-pip install -r requirements.txt          # numpy, python-flint >= 0.9
-python run_all.py                        # all checks except node 4 (about 2.5 min; the exact march takes 1.5 min)
-python run_all.py --node4                # including the 928-dimensional node-4 fusion (about 8 min)
-python run_all.py --only c7,t5,groebner  # selected checks
+pip install -r requirements.txt               # numpy, python-flint >= 0.9
+python run_all.py                             # both pages, all checks except E8 node 4 (about 3 min)
+python run_all.py --model e7                  # one page: e8 or e7 (E7: about 20 s)
+python run_all.py --node4                     # including the 928-dimensional E8 node-4 fusion (about 8 min more)
+python run_all.py --model e8 --only c7,t5     # selected checks
+python -m pytest -q tests                     # the browser-sized checks of both pages, the guide and the explorer
 ```
 
-**Rebuild the page.**
+**Rebuild the site.**
 
 ```
-python run_all.py --record recorded/results.json [--node4]   # record the outputs
-python build_site.py [--scans] [--towers] [--aux paper.aux]  # write site/index.html
+python run_all.py --record [--model e8|e7] [--node4]           # record the outputs in recorded/<model>/results.json
+python build_site.py [--model e8|e7] [--scans] [--towers] [--aux paper.aux]
 ```
 
 | option | effect |
 |---|---|
-| `--scans` | recomputes the recorded explorer scans in `recorded/explorer.json` (about 2 min) |
-| `--towers` | recomputes the data of the 3d plot in `recorded/towers.json` (about 1.5 min) |
+| `--model` | build one page (and the landing page) instead of all |
+| `--scans` | recomputes the recorded E8 explorer scans in `recorded/e8/explorer.json` (about 2 min) |
+| `--towers` | recomputes the E8 tower data in `recorded/e8/towers.json` (about 1.5 min); the E7 data take 0.3 s and are computed at every build |
 | `--aux` | reads the paper's `.aux` file, so the cards show the paper's equation numbers instead of LaTeX labels |
 
-## What is on the page
+## The E8 page
 
 | section | content |
 |---|---|
@@ -70,6 +80,18 @@ The explorer in section 8 works as follows:
 For example, the scans of $(8,8)$ and $(8,1)$ reproduce (c7), (c1), (c2), (Ising_rel4), (Ising_rel5)
 and (Ising_rel6) together with the poles of $S_{11}$ and $S_{12}$. Recorded scans for 16 pairs are
 included, and any pair can be decomposed live.
+
+## The E7 page
+
+| section | content |
+|---|---|
+| 1. Tricritical Ising, its quiver, and the fundamental defect | the braided fusion category (Ising$_7\times$Fib in a cyclotomic gauge over $\mathbb Q(\zeta_{40})$); the quiver and $\mathcal D_\sigma(\lambda)$; the $\mathbb Z_2$ charge $J=\mathcal D_{\epsilon''}$; commutativity |
+| 2. Constructing the seven defects | relations (c6), (c1), (c5), (c4), (c3), (c2), each a certified exact sequence |
+| 3. The twisted E7 T-system | $T_a(u+1)T_a(u-1)=J^{n_a}+\prod_bT_b(u)^{I_{ab}}$ at all seven nodes, $n_a=1$ at nodes 2, 5, 7; periodicity $T_a(u+20)\cong J^{n_a}T_a(u)$ |
+| 4. The relations of §6.4 inside the T-system | (6.44), (6.47), and the constant $d_2$ |
+| 5. Masses, bound states and coupling data | Perron–Frobenius masses and quantum dimensions; fusing angles; the poles of $S_{11}$ and $S_{12}$; gauge-invariant coupling data |
+| 6. Multiplicities of sub-leading defects | the IR defects of the towers lie in $\mathbb N[\mathbb Z_2]=\{A\,\mathcal D_1+B\,J\}$; their totals $T_a[n]$ form a twisted $E_7$ frieze over $\mathbb Z[\mathbb Z_2]$, which on $J=+1$ states is the $E_7$ frieze with two columns of 1's |
+| 7. Sub-leading towers in 3d | the exact solution of the twisted T-system for the exponents, in both sectors $J=\pm1$; the 49 towers of $\mathcal D_\sigma$ on $\theta\in(0,\pi)$ and their IR defects; the Stokes rule for every change at a ray; a 3d plot for $\mathcal D_\sigma$, $\mathcal D_{1+\epsilon}$, $\mathcal D_{\sigma+\sigma'}$ in each sector |
 
 ## How the checks work
 
@@ -97,10 +119,13 @@ ancillary scripts, which map onto this package as follows:
 | `e8modular.py` | `morphisms.py` |
 | `ising_e8.py` [A]–[L] | `claims.py` |
 
+The E7 page uses the same method over $\mathbb Q(e^{i\pi/20})$, with primes $p\equiv1$ mod 40 and the
+16 roots of $\Phi_{40}$.
+
 ## Layout
 
 ```
-e8defects/           the library
+e8defects/           the E8 library
   arith.py           Q(w), exact matrices, primes, interpolation, rational reconstruction
   quiver.py          Ising F and R, representations, shifts, fusion, basis labels
   morphisms.py       Hom spaces mod p, certified exact sequences and isomorphisms,
@@ -110,18 +135,31 @@ e8defects/           the library
   claims.py          the statements of the paper, each with the function that checks it
   explore.py         decomposition of T_a(Delta) T_b(0): fusing relations generated on demand
   towers.py          exact exponents of the asymptotic towers in the 32 sectors (Z[e^{i pi/30}], Laurent march)
-  report.py, runner.py   structured output; entry points for the CLI and the browser
-run_all.py           command-line runner
-build_site.py        builds site/index.html from claims + recorded/ + web/
-guide/guide.md       the guide: text and runnable cells (parsed by e8defects/guidefile.py)
-web/                 page template, style, app script, Pyodide worker
-recorded/            recorded outputs (results.json), explorer scans (explorer.json), tower data (towers.json)
-data/                coupling matrices of the eight defects at lambda = 1, paper gauge (JSON, Wolfram Language)
-site/                the built page (+ docs/)
-docs/                code walkthrough (PDF and LaTeX)
-tests/               pytest wrapper around the fast checks
-.github/workflows/   CI: checks on every push; page deployment to GitHub Pages
+  guidefile.py, report.py, runner.py   guide parser, structured output, entry points for the CLI and the browser
+e7defects/           the E7 library
+  cyclo.py           exact matrices over Q(zeta_40) (flint planes), multimodular reconstruction
+  gquiver.py         quiver representations, rotations, fusion (4.10) for a braided fusion category
+  tim.py             tricritical Ising = Ising_7 x Fib in a cyclotomic gauge; D_sigma, D_{1+eps}, J
+  gmorph.py          Hom spaces mod p, certified exact sequences, dense and cyclic-vector isomorphisms
+  e7.py              E7 Dynkin data, UV contents, twists, masses
+  towers.py          the twisted T-system for the exponents and IR defects in the 20 sectors (Z[e^{i pi/18}], both sectors J = +-1)
+  claims.py, pretty.py, report.py, runner.py
+run_all.py           command-line runner for both packages
+build_site.py        builds site/ (landing page, e8/, e7/) from claims + recorded/ + web/
+guide/guide.md       the E8 guide: text and runnable cells (parsed by e8defects/guidefile.py)
+web/                 shared page template, style, app script, Pyodide worker; landing page template
+recorded/e8/         E8 recorded outputs (results.json), explorer scans (explorer.json), tower data (towers.json)
+recorded/e7/         E7 recorded outputs (results.json)
+recorded/pages.json  claim counts shown on the landing page
+data/e8/, data/e7/   coupling matrices of the defects at lambda = 1 (JSON; E8 also Wolfram Language)
+site/                the built website: index.html, e8/ (+ data/, docs/), e7/ (+ data/)
+docs/                E8 code walkthrough (PDF and LaTeX)
+tests/               pytest wrapper around the fast checks of both packages, the guide and the explorer
+.github/workflows/   CI: checks on every push; site deployment to GitHub Pages
 ```
+
+The two packages are independent (each page loads only its own package into the browser). `report.py`,
+`runner.py` and the morphism search are near-duplicates and could later move into a shared package.
 
 ## Adding a statement
 
@@ -137,11 +175,13 @@ def myid(ctx, out):
 
 The page picks the new card up at the next `build_site.py`, with its statement, code and recorded output.
 
+The same works in `e7defects/claims.py`.
+
 ## Publishing
 
-1. Create the repository (`git init`, commit, push).
-2. Enable GitHub Pages with *GitHub Actions* as the source.
-3. On every push, `.github/workflows/pages.yml` builds `site/` and deploys it, and `checks.yml` runs the fast checks.
-4. The node-4 check runs on demand (*Run workflow*) or weekly.
+1. Enable GitHub Pages with *GitHub Actions* as the source (Pages needs a public repository on GitHub Free).
+2. `.github/workflows/pages.yml` builds `site/` and deploys it (on demand while private; restore the push trigger at publication).
+   `checks.yml` runs the fast checks on every push.
+3. The E8 node-4 check runs on demand (*Run workflow*) or weekly.
 
 Licence: to be agreed by the authors.

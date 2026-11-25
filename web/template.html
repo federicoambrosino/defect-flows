@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The E8 T-system from perturbed Ising defects — interactive companion</title>
+<title>{{TITLE}}</title>
 <link rel="stylesheet" href="{{KATEX_URL}}katex.min.css">
 <script defer src="{{KATEX_URL}}katex.min.js"></script>
 <script defer src="{{KATEX_URL}}contrib/auto-render.min.js"></script>
@@ -15,9 +15,9 @@
 <header class="top">
   <div class="wrap">
     <div>
-      <h1>The E<sub>8</sub> T-system from perturbed Ising defects</h1>
-      <div class="sub">Interactive companion to §6.2 and the appendix of F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts,
-        <em>Infrared fixed points of defect flows from fusing relations</em>. Every statement below comes with the Python code that checks it.</div>
+      <nav class="sitenav">{{NAV}}</nav>
+      <h1>{{H1}}</h1>
+      <div class="sub">{{SUB}}</div>
     </div>
     <div class="engine">
       <span class="pill" id="engine-pill"><span class="dot"></span><span class="txt">Python engine: not started</span></span>
@@ -41,21 +41,7 @@
   <main>
     <section id="overview">
       <div id="static-intro">
-        <p class="lead intro">Section 6.2 of the paper builds eight defects of the $(1,2)$-perturbed Ising model from
-          $\mathcal D_{1+\sigma}(\lambda)$ by seven fusing relations, shows that $T_a(u)=\mathcal D_{X_a}(\zeta^{u/2}\lambda)$ satisfy the
-          $E_8$ T-system, and reads off the masses of Zamolodchikov's $E_8$ theory. This page lists every computational statement
-          of that section and of the appendix, each with the code that checks it and the output of that code.</p>
-        <div class="method">
-          <div><b>Search</b>Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra
-            modulo primes $p\equiv1$ mod 32, at the 16 roots of $x^{16}+1$, and lifted to exact matrices over $\mathbb Q(e^{i\pi/16})$.</div>
-          <div><b>Certify</b>Every identity a statement rests on is then proved exactly: denominators cleared, coefficients bounded by $B$,
-            vanishing checked modulo independent primes until their product exceeds $2B$. A wrong search can only cause a retry.</div>
-          <div><b>Run</b>The outputs shown were recorded with the native code ({{RECORDED}}). <em>Run</em> re-executes a check in
-            your browser: Pyodide (Python in WebAssembly) with numpy and python-flint, started on first use. If it does not
-            start from a page opened from disk, serve the folder (<code>python3 -m http.server</code>).</div>
-        </div>
-        <p class="intro">The method is described in detail in <a href="{{DOCS_URL}}">docs/code-walkthrough.pdf</a>. Nodes are labelled
-          as in Bourbaki: the fundamental defect $\mathcal D_{1+\sigma}$ sits at node 8 and carries the lightest mass $m_1$.</p>
+{{INTRO}}
       </div>
       <div class="dynkin">
         <div id="dynkin-svg"></div>
@@ -66,12 +52,7 @@
     <div id="sections"></div>
 
     <section id="guide">
-      <h2>Guide: using the code</h2>
-      <p class="intro">A tutorial through the library, following §6.2. Every cell is editable and runs in your browser
-        (the first run starts the Python engine); the output shown is the recorded one until you press <em>Run</em>.
-        Cells of the same step share their variables; running a later cell first runs the earlier ones. <code>show(...)</code>
-        renders its arguments as one formula (strings are LaTeX; numbers, elements and matrices of $\mathbb Q(w)$ are converted),
-        and a defect as a card. The same cells run as tests in <code>tests/</code>.</p>
+{{GUIDE_INTRO}}
       <div id="guide-box"></div>
     </section>
 
@@ -87,7 +68,7 @@
   </main>
 </div>
 
-<script id="e8-data" type="application/json">{{DATA}}</script>
+<script id="page-data" type="application/json">{{DATA}}</script>
 <script id="worker-src" type="text/plain">{{WORKER}}</script>
 <script>
 {{APP}}

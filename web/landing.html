@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-type T-systems from perturbed defects — interactive companion</title>
+<link rel="stylesheet" href="{{KATEX_URL}}katex.min.css">
+<script defer src="{{KATEX_URL}}katex.min.js"></script>
+<script defer src="{{KATEX_URL}}contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left: '$', right: '$', display: false}], throwOnError: false})"></script>
+<style>
+  :root { --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #5d6470; --line: #e3e0d8; --accent: #1f4e8c;
+          --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+          --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.55; }
+  a { color: var(--accent); text-decoration: none; }
+  header { background: #17202e; color: #f3f1ea; padding: 34px 0 28px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  h1 { font-weight: 500; font-size: 31px; margin: 0 0 8px; }
+  header p { color: #c9c6bd; margin: 0; max-width: 760px; font-size: 16px; }
+  header em { color: #f3f1ea; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin: 34px 0; }
+  .card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px;
+          color: var(--ink); transition: box-shadow .15s, border-color .15s; }
+  .card:hover { border-color: var(--accent); box-shadow: 0 2px 14px rgba(31, 78, 140, .12); }
+  .card h2 { font-weight: 500; font-size: 22px; margin: 0 0 4px; }
+  .card .model { font-family: var(--sans); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .card p { margin: 8px 0; }
+  .card ul { margin: 6px 0 10px 1.1em; padding: 0; }
+  .card li { margin: 3px 0; }
+  .card .stats { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+  .card svg { width: 100%; height: auto; margin: 6px 0 2px; }
+  .card svg circle { fill: #fff; stroke: var(--accent); stroke-width: 2; }
+  .card svg circle.odd { stroke: #9b3b3b; }
+  .card svg line { stroke: #8a909a; stroke-width: 2; }
+  .card svg text { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+  .note { font-size: 15px; color: var(--muted); max-width: 820px; }
+  footer { font-family: var(--sans); font-size: 12.5px; color: var(--muted); margin: 30px 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>E-type T-systems from perturbed defects</h1>
+    <p>Interactive companion to {{PAPER}}. Each page lists the computational statements of one part of the paper, each with the
+      Python code that checks it and its recorded output; the checks can be re-run in the browser.</p>
+  </div>
+</header>
+<div class="wrap">
+  <div class="cards">
+    <a class="card" href="e8/index.html">
+      <div class="model">Ising · (1,2) perturbation</div>
+      <h2>The E<sub>8</sub> T-system</h2>
+      <svg viewBox="0 0 400 86"><g>
+        <line x1="25" y1="25" x2="325" y2="25"/><line x1="125" y1="25" x2="125" y2="68"/>
+        <circle cx="25" cy="25" r="9"/><circle cx="75" cy="25" r="9"/><circle cx="125" cy="25" r="9"/><circle cx="175" cy="25" r="9"/>
+        <circle cx="225" cy="25" r="9"/><circle cx="275" cy="25" r="9"/><circle cx="325" cy="25" r="9"/>
+        <circle cx="125" cy="68" r="9"/><text x="304" y="56">D₁₊σ</text></g></svg>
+      <ul>
+        <li>eight defects from $\mathcal D_{1+\sigma}$ by seven fusing relations (§6.2 and appendix)</li>
+        <li>the E<sub>8</sub> T-system by direct fusion and by the cubic relation</li>
+        <li>masses, fusing angles, the frieze of sub-leading defects and the towers in 3d</li>
+        <li>an explorer of reducible products and a guide to the code</li>
+      </ul>
+      <div class="stats">{{STATS_E8}}</div>
+    </a>
+    <a class="card" href="e7/index.html">
+      <div class="model">tricritical Ising · (1,2) perturbation</div>
+      <h2>The E<sub>7</sub> T-system</h2>
+      <svg viewBox="0 0 400 86"><g>
+        <line x1="25" y1="25" x2="275" y2="25"/><line x1="125" y1="25" x2="125" y2="68"/>
+        <circle cx="25" cy="25" r="9"/><circle cx="75" cy="25" r="9"/><circle cx="125" cy="25" r="9"/><circle cx="175" cy="25" r="9" class="odd"/>
+        <circle cx="225" cy="25" r="9"/><circle cx="275" cy="25" r="9" class="odd"/><circle cx="125" cy="68" r="9" class="odd"/>
+        <text x="262" y="56">D<tspan dy="3" font-size="10">σ</tspan></text></g></svg>
+      <ul>
+        <li>seven defects from $\mathcal D_\sigma$, the twisted level-2 T-system with $J=\mathcal D_{\epsilon''}$</li>
+        <li>the relations of §6.4 inside the T-system; masses and bound-state poles</li>
+        <li>sub-leading asymptotics: the twisted frieze over $\mathbb Z[\mathbb Z_2]$ and the towers in 3d, in both sectors $J=\pm1$</li>
+      </ul>
+      <div class="stats">{{STATS_E7}}</div>
+    </a>
+  </div>
+  <p class="note">The pages are self-contained HTML files; KaTeX, plotly.js and the Python engine (Pyodide with numpy and
+    python-flint) are loaded from a CDN. To run checks from a copy on disk, serve this folder, e.g.
+    <code>python3 -m http.server</code>.</p>
+  <footer>Built {{BUILT}}.</footer>
+</div>
+</body>
+</html>

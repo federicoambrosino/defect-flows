@@ -239,12 +239,14 @@ def least_suppressed(C, a, samples=64):
 # ----------------------------------------------------------------------------------------------
 # data for the 3d plot
 # ----------------------------------------------------------------------------------------------
-NODE_LABEL = {8: "D<sub>1+σ</sub>", 1: "D<sub>1+σ+ε</sub>", 7: "D<sub>1+2σ+ε</sub>"}
+NODE_NAME = {8: ("D(1+σ)", "1+σ"), 1: ("D(1+σ+ε)", "1+σ+ε"), 7: ("D(1+2σ+ε)", "1+2σ+ε")}
+MASS_INDEX = {8: 1, 1: 2, 7: 3}
 
 def plot_data(y, nodes=(8, 1, 7)):
-    """per node: towers as [Re c/m_a, Im c/m_a, first sector, last sector, multiplicity, colour]
+    """the 3d plot (web/app.js): one variant per node, each tower as
+    [Re c/m_a, Im c/m_a, first sector, last sector, note, colour, dash],
     colour: -2 blue, -1 red, 0.. index among the least suppressed sub-leading towers, None grey"""
-    out = {"alpha": "8/15", "nsect": NSECT, "nodes": {}}
+    variants = []
     for a in nodes:
         C = sectors(y, a)
         T = towers(C)
@@ -255,8 +257,13 @@ def plot_data(y, nodes=(8, 1, 7)):
         for c, v in sorted(T.items(), key=lambda t: (t[1][0][0], t[1][-1][0])):
             z = zval(c) / ma
             mult = sorted({k for _, k in v})
+            note = "" if mult == [1] else "multiplicity " + "/".join(map(str, mult))
             colour = -2 if c == blue else -1 if c == red else col.get(c)
-            rows.append([round(z.real, 6), round(z.imag, 6), v[0][0], v[-1][0], mult[0] if len(mult) == 1 else mult, colour])
-        out["nodes"][str(a)] = {"label": NODE_LABEL.get(a, f"node {a}"), "mass": round(ma, 6),
-                                "counts": [sum(C[n].values()) for n in range(NSECT)], "towers": rows}
-    return out
+            rows.append([round(z.real, 6), round(z.imag, 6), v[0][0], v[-1][0], note, colour, "solid"])
+        name, sub = NODE_NAME[a]
+        variants.append({"key": str(a), "label": f"{name}, node {a}",
+                         "title": f"Ising, D<sub>{sub}</sub> (node {a}): towers θ ↦ (θ, Im f, Re f),  "
+                                  f"f = −(c/m<sub>{MASS_INDEX[a]}</sub>) e<sup>iαθ</sup>,  α = 8/15",
+                         "mass_label": f"m<sub>{MASS_INDEX[a]}</sub>", "counts": [sum(C[n].values()) for n in range(NSECT)],
+                         "towers": rows})
+    return {"alpha": ALPHA, "alpha_text": "8/15", "nsect": NSECT, "theta_max": 2, "variants": variants}
