@@ -107,7 +107,8 @@ def render(model, data, texts, out_path, args):
 
 def config(args, package):
     return {"pyodide_url": args.pyodide_url, "flint": args.flint.split(",") if args.flint else FLINT,
-            "plotly_url": args.plotly_url, "package": package}
+            "plotly_url": args.plotly_url, "package": package,
+            "plotly_urls": [args.plotly_url, args.plotly_url.replace("https://cdn.jsdelivr.net/npm/", "https://unpkg.com/")]}
 
 def meta(rec, model, large_note):
     return {"recorded_date": rec.get("date"), "environment": rec.get("environment", {}), "commit": rec.get("commit"),

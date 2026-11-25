@@ -356,14 +356,21 @@
 
   // ------------------------------------------------------------------ 3d plot of the asymptotic towers
   let plotlyPromise = null;
-  function loadPlotly() {
-    if (window.Plotly) return Promise.resolve(window.Plotly);
-    if (!plotlyPromise) plotlyPromise = new Promise((resolve, reject) => {
-      const s = h("script", { src: CFG.plotly_url, async: "" });
-      s.onload = () => resolve(window.Plotly);
-      s.onerror = () => { plotlyPromise = null; reject(new Error("could not load plotly.js from " + CFG.plotly_url)); };
+  function loadScript(url) {
+    return new Promise((resolve, reject) => {
+      const s = h("script", { src: url });
+      s.onload = () => (window.Plotly ? resolve(window.Plotly) : reject(new Error("no Plotly in " + url)));
+      s.onerror = () => { s.remove(); reject(new Error("could not load " + url)); };
       document.head.append(s);
     });
+  }
+  function loadPlotly() {
+    if (window.Plotly) return Promise.resolve(window.Plotly);
+    if (!plotlyPromise) {
+      const urls = CFG.plotly_urls || [CFG.plotly_url];           // CDN mirrors, tried in order
+      plotlyPromise = urls.reduce((p, url) => p.catch(() => loadScript(url)), Promise.reject(new Error("start")))
+        .catch(() => { plotlyPromise = null; throw new Error("could not load plotly.js (tried " + urls.join(", ") + ")"); });
+    }
     return plotlyPromise;
   }
   const TW_PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"];
@@ -435,19 +442,35 @@
     box.append(h("h3", null, "3d plot"));
     for (const p of T.box_html) box.append(richText(p, "p"));
     if (T.summary) box.append(h("div", { class: "meta" }, T.summary));
-    const plot = h("div", { class: "towers-plot" }, h("div", { class: "meta" }, "loading plotly.js …"));
+    const plot = h("div", { class: "towers-plot" });
     box.append(plot);
     let started = false;
-    const go = () => {
-      if (started) return; started = true;
-      loadPlotly().then(() => { plot.innerHTML = ""; return drawTowers(plot); })
-        .catch((e) => { started = false; plot.innerHTML = ""; plot.append(h("div", { class: "meta" }, e.message)); });
+    const waiting = (msg) => {
+      plot.innerHTML = "";
+      const btn = h("button", { class: "btn" }, "Show the 3d plot");
+      btn.addEventListener("click", go);
+      plot.append(h("div", { class: "meta" }, msg, "  ", btn));
     };
-    if ("IntersectionObserver" in window) {
-      const obs = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) { obs.disconnect(); go(); } },
-        { rootMargin: "800px 0px" });
-      obs.observe(box);
-    } else go();
+    function go() {
+      if (started) return; started = true;
+      waiting("loading plotly.js …");
+      loadPlotly()
+        .then(() => { plot.innerHTML = ""; return drawTowers(plot); })
+        .catch((e) => { started = false; waiting("The 3d plot could not be drawn: " + (e && e.message ? e.message : e) + "."); });
+    }
+    waiting("The 3d plot is drawn with plotly.js, loaded from a CDN when this section comes into view.");
+    // start when the box comes near the viewport; observe only once the box is in the document (some browsers
+    // never report targets observed while detached), and start anyway after a few seconds as a fallback
+    const arm = () => {
+      if (!box.isConnected) { setTimeout(arm, 50); return; }
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) { obs.disconnect(); go(); } },
+          { rootMargin: "800px 0px" });
+        obs.observe(box);
+      }
+      setTimeout(go, 4000);
+    };
+    setTimeout(arm, 0);
     return box;
   }
 
