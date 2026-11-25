@@ -207,7 +207,8 @@ def build_e8(args, out_dir):
         print(f"  towers: {[(v['key'], len(v['towers'])) for v in towers['variants']]}   ({time.time() - t:.1f}s)")
     else:
         towers = load_json(tow_path, None)
-    n8 = len(towers["variants"][0]["towers"])
+    ntw = [len({(r[0], r[1]) for r in v["towers"]}) for v in towers["variants"]]     # rows are pieces of towers
+    n8 = ntw[0]
     towers.update({
         "box_html": [TOWER_BOX[0].format(red="$w=e^{-16\\pi i/15}$, the same exponential continued once around $\\lambda=0$",
                                          tcsa=" (in the eye figure of the paper the colours are the TCSA-identified towers instead)",
@@ -219,11 +220,12 @@ def build_e8(args, out_dir):
                                                "ray on 17 towers (drawn in pieces). The colours therefore mark the role of a tower, "
                                                "not its IR defect; on the $E_7$ page they are the IR defects."),
                      TOWER_BOX[1].format(what="defect", hover="its IR defect")],
-        "summary": f"Towers: D(1+σ) {n8} (blue, red and {n8 - 2} sub-leading), D(1+σ+ε) {len(towers['variants'][1]['towers'])}, "
-                   f"D(1+2σ+ε) {len(towers['variants'][2]['towers'])}. Data: recorded/e8/towers.json, computed by "
+        "summary": f"Towers: D(1+σ) {n8} (blue, red and {n8 - 2} sub-leading), D(1+σ+ε) {ntw[1]}, "
+                   f"D(1+2σ+ε) {ntw[2]}. Data: recorded/e8/towers.json, computed by "
                    "e8defects/towers.py and checked by (towers) and (march) below.",
-        "annotation": "blue: c = M<sub>a</sub> · red: c = w M<sub>a</sub> · coloured: least suppressed sub-leading · grey: other "
-                      "sub-leading.<br>Drag to rotate; the buttons on the right give the exact (orthographic) projections."})
+        "legend_title": "every tower has IR defect k D<sub>1</sub>",
+        "annotation": "Drag to rotate; the buttons on the right give the exact (orthographic) projections.<br>"
+                      "Click a legend entry to hide or show those towers, double-click to show only them."})
 
     labels = read_aux(args.aux)
     claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), labels, "e8defects/claims.py")
@@ -340,9 +342,9 @@ def build_e7(args, out_dir):
         "summary": (f"Towers on θ ∈ (0, π): D(σ) {nt[7]} (blue, red and {nt[7] - 2} sub-leading; {cnt['7,-1']} survive for J = −1), "
                     f"D(1+ε) {nt[1]}, D(σ+σ′) {nt[2]}. On (π, 2π) the picture repeats with IR defects times J^(n_a). "
                     "Data computed by e7defects/towers.py and checked by (frieze) and (towers) below."),
-        "annotation": "IR defect: blue D<sub>1</sub> · red J = D<sub>ε″</sub> · purple both;  thick: c = M<sub>a</sub>, w M<sub>a</sub> · "
-                      "thicker: least suppressed sub-leading.<br>Drag to rotate; the buttons on the right give the exact "
-                      "(orthographic) projections.",
+        "legend_title": "IR defect of the tower",
+        "annotation": "Drag to rotate; the buttons on the right give the exact (orthographic) projections.<br>"
+                      "Click a legend entry to hide or show those towers, double-click to show only them.",
         "buttons_x": 0.3})
 
     labels = read_aux(args.aux)

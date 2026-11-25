@@ -395,15 +395,22 @@
       }
       g.x.push(null); g.y.push(null); g.z.push(null); g.text.push("");
     }
-    const style = { grey: [TW_GREY, 2, "sub-leading"], blue: [TW_BLUE, 7, "blue"], red: [TW_RED, 7, "red"] };
-    TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading"]; });
+    // style: [colour, width, legend entry, legend rank]; explicit styles come from the data
+    const style = { blue: [TW_BLUE, 7, "c = M<sub>a</sub>: leading", 1], red: [TW_RED, 7, "c = w M<sub>a</sub>", 2],
+                    grey: [TW_GREY, 2, "other sub-leading", 9] };
+    TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading", 5]; });
     for (const g of Object.values(groups)) if (g.explicit) style[g.ck] = g.explicit;
-    const rank = (g) => (g.explicit ? g.explicit[1] : g.ck === "grey" ? 0 : g.ck === "blue" ? 8 : g.ck === "red" ? 9 : 1 + +g.ck.slice(1));
-    return Object.values(groups).sort((a, b) => rank(a) - rank(b)).map((g) => ({
-      type: "scatter3d", mode: "lines", name: style[g.ck][2], showlegend: false, visible,
+    const draw = (g) => (g.explicit ? g.explicit[1] : g.ck === "grey" ? 0 : g.ck === "blue" ? 8 : g.ck === "red" ? 9 : 1 + +g.ck.slice(1));
+    const seen = new Set();
+    return Object.values(groups).sort((a, b) => draw(a) - draw(b)).map((g) => {
+      const st = style[g.ck], grp = st[2];
+      const first = !seen.has(grp); seen.add(grp);
+      return {
+      type: "scatter3d", mode: "lines", name: st[2], legendgroup: grp, showlegend: first, legendrank: st[3] || 5, visible,
       x: g.x, y: g.y, z: g.z, text: g.text,
-      line: { color: style[g.ck][0], width: style[g.ck][1], dash: g.dash },
-      hovertemplate: "θ/π=%{x:.3f}<br>Im f=%{y:.3f}<br>Re f=%{z:.3f}<br>%{text}<extra></extra>" }));
+      line: { color: st[0], width: st[1], dash: g.dash },
+      hovertemplate: "θ/π=%{x:.3f}<br>Im f=%{y:.3f}<br>Re f=%{z:.3f}<br>%{text}<extra></extra>" };
+    });
   }
   function drawTowers(div) {
     const T = DATA.towers;
@@ -413,7 +420,7 @@
     const cam = (type, eye, up) => ({ "scene.camera.projection.type": type, "scene.camera.eye": eye, "scene.camera.up": up });
     const layout = {
       title: { text: T.variants[0].title, font: { size: 15 }, x: 0.5, y: 0.985, yanchor: "top" },
-      height: 800, margin: { l: 10, r: 10, t: 140, b: 10 }, paper_bgcolor: "white", hoverlabel: { align: "left" },
+      height: 880, margin: { l: 10, r: 10, t: 140, b: 110 }, paper_bgcolor: "white", hoverlabel: { align: "left" },
       scene: {
         xaxis: Object.assign({ title: { text: "θ/π" }, range: [0, T.theta_max] }, ax),
         yaxis: Object.assign({ title: { text: "Im f" }, range: [-1.1, 1.1] }, ax),
@@ -434,6 +441,12 @@
           ] },
       ],
       modebar: { orientation: "v" },
+      showlegend: true,
+      legend: { title: { text: T.legend_title || "", side: "top left" }, orientation: "h", x: 0, xanchor: "left",
+                entrywidth: 0.33, entrywidthmode: "fraction",
+                y: 0, yanchor: "top",
+                bgcolor: "rgba(255,255,255,0.88)", bordercolor: "#d9d6ce", borderwidth: 1, font: { size: 12 },
+                itemclick: "toggle", itemdoubleclick: "toggleothers" },
       annotations: [{ text: T.annotation, align: "left",
         x: 0, xanchor: "left", xref: "paper", y: 1.04, yref: "paper", showarrow: false, font: { color: "#555", size: 11 } }],
     };

@@ -263,10 +263,12 @@ NODE_NAME = {7: ("D(σ)", "σ"), 1: ("D(1+ε)", "1+ε"), 2: ("D(σ+σ′)", "σ+
 MASS_INDEX = {7: 1, 1: 2, 2: 3}
 
 # colours by IR defect: blue family D_1, red family J, purple both; borders thick, least suppressed sub-leading thicker
-STYLE = {"blue": ["#1c2fd8", 7, "c = M_a (D_1)"], "red": ["#e3241b", 7, "c = w M_a (J)"],
-         "D1": ["#6f8fe6", 2, "IR defect D_1"], "J": ["#e58a8a", 2, "IR defect J"], "both": ["#8e44ad", 3, "IR defect D_1 + J"],
-         "D1*": ["#2f5fe0", 5, "least suppressed, D_1"], "J*": ["#d9423a", 5, "least suppressed, J"],
-         "both*": ["#7a2a9e", 5, "least suppressed, D_1 + J"]}
+STYLE = {"blue": ["#1c2fd8", 7, "D<sub>1</sub>: leading tower, c = M<sub>a</sub>", 1],
+         "red": ["#e3241b", 7, "J = D<sub>ε″</sub>: c = w M<sub>a</sub>", 2],
+         "D1": ["#6f8fe6", 2, "D<sub>1</sub>", 3], "J": ["#e58a8a", 2, "J = D<sub>ε″</sub>", 4],
+         "both": ["#8e44ad", 3, "D<sub>1</sub> + J", 5],
+         "D1*": ["#2f5fe0", 5, "D<sub>1</sub>, least suppressed", 6], "J*": ["#d9423a", 5, "J, least suppressed", 7],
+         "both*": ["#7a2a9e", 5, "D<sub>1</sub> + J, least suppressed", 8]}
 
 def plot_data(S=None, nodes=(7, 1, 2)):
     S = S or solve()

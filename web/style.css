@@ -160,7 +160,7 @@ pre.err { font-family: var(--mono); font-size: 12.5px; margin: 4px 0; white-spac
 #dynkin-svg > svg text.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
 
 /* 3d plot of the asymptotic towers */
-.box.towers .towers-plot { min-height: 800px; margin: 10px -12px 0; }
+.box.towers .towers-plot { min-height: 880px; margin: 10px -12px 0; }
 .box.towers .towers-plot > .meta { padding: 20px; }
 #dynkin-svg > svg .node circle.odd { stroke: #9b3b3b; }
 #dynkin-svg > svg .node.sel circle.odd { fill: #9b3b3b; }
