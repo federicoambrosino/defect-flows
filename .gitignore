@@ -7,3 +7,4 @@ __pycache__/
 *.zip
 .github-token
 site/_local.html
+Claude outputs/
