@@ -191,15 +191,17 @@ def towers(C):
 def contiguous(T): return all([n for n, _ in v] == list(range(v[0][0], v[-1][0] + 1)) for v in T.values())
 
 def switchings(C):
-    """every tower switching on or off at a ray theta = r pi/16: is it phase-aligned with and subdominant to a tower
-    present on both sides, f_c - f_d in R_{>0}, i.e. (d - c) omega^r in R_{>0} (exact)?  -> (number, failures)"""
+    """every change of a tower at a ray theta = r pi/16 -- switching on or off, or a jump of its multiplicity: is it
+    phase-aligned with and subdominant to another tower present on both sides, f_c - f_d in R_{>0}, i.e.
+    (d - c) omega^r in R_{>0} (exact)?  -> (number of changes, failures)"""
     num, bad = 0, []
     for r in range(1, NSECT):
         L, R = C[r - 1], C[r]
         both = [d for d in L if d in R]
-        for c in set(L) ^ set(R):
+        for c in set(L) | set(R):
+            if L.get(c, 0) == R.get(c, 0): continue
             num += 1
-            if not any(is_positive_real(zmul(zsub(d, c), wpow(r))) for d in both): bad.append((r, c))
+            if not any(is_positive_real(zmul(zsub(d, c), wpow(r))) for d in both if d != c): bad.append((r, c))
     return num, bad
 
 def f_value(c, a, theta):
@@ -256,10 +258,14 @@ def plot_data(y, nodes=(8, 1, 7)):
         rows = []
         for c, v in sorted(T.items(), key=lambda t: (t[1][0][0], t[1][-1][0])):
             z = zval(c) / ma
-            mult = sorted({k for _, k in v})
-            note = "" if mult == [1] else "multiplicity " + "/".join(map(str, mult))
             colour = -2 if c == blue else -1 if c == red else col.get(c)
-            rows.append([round(z.real, 6), round(z.imag, 6), v[0][0], v[-1][0], note, colour, "solid"])
+            seg = []                                      # split where the multiplicity jumps
+            for n, k in v:
+                if seg and seg[-1][2] == k: seg[-1][1] = n
+                else: seg.append([n, n, k])
+            for n0, n1, k in seg:
+                rows.append([round(z.real, 6), round(z.imag, 6), n0, n1,
+                             "IR defect " + ("" if k == 1 else str(k)) + "D<sub>1</sub>", colour, "solid"])
         name, sub = NODE_NAME[a]
         variants.append({"key": str(a), "label": f"{name}, node {a}",
                          "title": f"Ising, D<sub>{sub}</sub> (node {a}): towers θ ↦ (θ, Im f, Re f),  "

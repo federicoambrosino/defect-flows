@@ -376,14 +376,16 @@
   const TW_PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"];
   const TW_BLUE = "#1c2fd8", TW_RED = "#e3241b", TW_GREY = "rgba(70,70,70,0.8)";
   function towerTraces(v, T, visible) {
-    // v.towers: [Re c/M, Im c/M, first sector, last sector, note, colour (-2 blue, -1 red, k coloured, null grey), dash]
+    // v.towers: [Re c/M, Im c/M, first sector, last sector, note, colour, dash]; colour is -2 blue, -1 red, k coloured,
+    // null grey, or an explicit style [css colour, width, name]
     const PER = 24, step = Math.PI * T.theta_max / T.nsect, alpha = T.alpha;
     const fmt = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(4);
     const groups = {};
     for (const [re, im, n0, n1, note, col, dash] of v.towers) {
-      const ck = col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
+      const explicit = Array.isArray(col);
+      const ck = explicit ? "x:" + col.join(":") : col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
       const key = ck + "|" + (dash || "solid");
-      const g = groups[key] || (groups[key] = { ck, dash: dash || "solid", x: [], y: [], z: [], text: [] });
+      const g = groups[key] || (groups[key] = { ck, explicit: explicit ? col : null, dash: dash || "solid", x: [], y: [], z: [], text: [] });
       const label = `c/${v.mass_label} = ${fmt(re)}${im < 0 ? "−" : "+"}${Math.abs(im).toFixed(4)}i,  ` +
         `S<sub>${n0}</sub>–S<sub>${n1}</sub>` + (note ? `,  ${note}` : "");
       const npt = PER * (n1 - n0 + 1);
@@ -395,7 +397,8 @@
     }
     const style = { grey: [TW_GREY, 2, "sub-leading"], blue: [TW_BLUE, 7, "blue"], red: [TW_RED, 7, "red"] };
     TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading"]; });
-    const rank = (g) => (g.ck === "grey" ? 0 : g.ck === "blue" ? 8 : g.ck === "red" ? 9 : 1 + +g.ck.slice(1));
+    for (const g of Object.values(groups)) if (g.explicit) style[g.ck] = g.explicit;
+    const rank = (g) => (g.explicit ? g.explicit[1] : g.ck === "grey" ? 0 : g.ck === "blue" ? 8 : g.ck === "red" ? 9 : 1 + +g.ck.slice(1));
     return Object.values(groups).sort((a, b) => rank(a) - rank(b)).map((g) => ({
       type: "scatter3d", mode: "lines", name: style[g.ck][2], showlegend: false, visible,
       x: g.x, y: g.y, z: g.z, text: g.text,

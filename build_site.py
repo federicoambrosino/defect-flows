@@ -211,8 +211,14 @@ def build_e8(args, out_dir):
     towers.update({
         "box_html": [TOWER_BOX[0].format(red="$w=e^{-16\\pi i/15}$, the same exponential continued once around $\\lambda=0$",
                                          tcsa=" (in the eye figure of the paper the colours are the TCSA-identified towers instead)",
-                                         masses="$M_8=m_1$, $M_1=m_2$, $M_7=m_3$", extra=""),
-                     TOWER_BOX[1].format(what="defect", hover="its multiplicity if it is not 1")],
+                                         masses="$M_8=m_1$, $M_1=m_2$, $M_7=m_3$",
+                                         extra=" Every tower here has IR defect $k\\,\\mathcal D_1$: the $E_8$ T-system has no "
+                                               "twist, so the seed and every step produce only multiples of the identity defect. For "
+                                               "$\\mathcal D_{1+\\sigma}$, $k=1$ except for one tower with $k=2$; for the other two "
+                                               "defects $k$ goes up to 8, and for $\\mathcal D_{1+2\\sigma+\\epsilon}$ it jumps at a "
+                                               "ray on 17 towers (drawn in pieces). The colours therefore mark the role of a tower, "
+                                               "not its IR defect; on the $E_7$ page they are the IR defects."),
+                     TOWER_BOX[1].format(what="defect", hover="its IR defect")],
         "summary": f"Towers: D(1+σ) {n8} (blue, red and {n8 - 2} sub-leading), D(1+σ+ε) {len(towers['variants'][1]['towers'])}, "
                    f"D(1+2σ+ε) {len(towers['variants'][2]['towers'])}. Data: recorded/e8/towers.json, computed by "
                    "e8defects/towers.py and checked by (towers) and (march) below.",
@@ -321,20 +327,22 @@ def build_e7(args, out_dir):
     cnt = {v["key"]: len(v["towers"]) for v in towers["variants"]}
     nt = {a: len(TW.towers(S["C"][a])) for a in (7, 1, 2)}
     towers.update({
-        "box_html": [TOWER_BOX[0].format(red="$w=e^{-10\\pi i/9}$, the image of the seed under $\\lambda\\to e^{-i\\pi}\\lambda$, with "
-                                             "IR defect $J^{n_a}$",
-                                         tcsa="", masses="$M_7=m_1$, $M_1=m_2$, $M_2=m_3$",
-                                         extra=" Line style is the IR defect: solid $A\\,\\mathcal D_1$, dashed $B\\,J$, dotted "
-                                               "$A\\,\\mathcal D_1+B\\,J$. In the sector $J=+1$ every tower counts with weight "
-                                               "$A+B$; in $J=-1$ with $A-B$, and towers with $A=B$ drop out."),
-                     TOWER_BOX[1].format(what="defect and the sector $J=\\pm1$",
-                                         hover="its IR defect and weight; a tower whose IR defect jumps at a ray is drawn in pieces")],
+        "box_html": [
+            "Colours are IR defects. Blue: $\\mathcal D_1$; the thick blue line is the leading tower $c=M_a$. Red: "
+            "$J=\\mathcal D_{\\epsilon''}$; the thick red line is $c=w\\,M_a$, $w=e^{-10\\pi i/9}$, the leading exponential "
+            "seen from $-\\lambda$, since $\\mathcal D_{X_a}(-\\lambda)=J^{n_a}\\mathcal D_{X_a}(\\lambda)$. Purple: "
+            "$A\\,\\mathcal D_1+B\\,J$ with $A,B>0$. Thicker lines: somewhere in their window the least suppressed tower other "
+            "than the two leading ones, a prediction of which towers TCSA sees first. In the sector $J=+1$ a tower counts with "
+            "weight $A+B$, in $J=-1$ with $A-B$: red towers enter with a minus sign, and towers with $A=B$ drop out. Here $M_a$ "
+            "is the mass at node $a$: $M_7=m_1$, $M_1=m_2$, $M_2=m_3$.",
+            TOWER_BOX[1].format(what="defect and the sector $J=\\pm1$",
+                                hover="its IR defect and weight; a tower whose IR defect jumps at a ray changes colour there")],
         "summary": (f"Towers on θ ∈ (0, π): D(σ) {nt[7]} (blue, red and {nt[7] - 2} sub-leading; {cnt['7,-1']} survive for J = −1), "
                     f"D(1+ε) {nt[1]}, D(σ+σ′) {nt[2]}. On (π, 2π) the picture repeats with IR defects times J^(n_a). "
                     "Data computed by e7defects/towers.py and checked by (frieze) and (towers) below."),
-        "annotation": "blue: c = M<sub>a</sub> · red: c = w M<sub>a</sub> · coloured: least suppressed sub-leading · grey: other "
-                      "sub-leading · solid D<sub>1</sub>, dashed J, dotted both.<br>Drag to rotate; the buttons on the right give "
-                      "the exact (orthographic) projections.",
+        "annotation": "IR defect: blue D<sub>1</sub> · red J = D<sub>ε″</sub> · purple both;  thick: c = M<sub>a</sub>, w M<sub>a</sub> · "
+                      "thicker: least suppressed sub-leading.<br>Drag to rotate; the buttons on the right give the exact "
+                      "(orthographic) projections.",
         "buttons_x": 0.3})
 
     labels = read_aux(args.aux)

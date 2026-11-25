@@ -718,7 +718,7 @@ def towers(ctx, out):
     out.check(r"all multiplicities are 1 except $c=m_1\bigl(1+i\cot\frac{\pi}{30}\bigr)$ on $S_{15},S_{16}$, multiplicity 2: "
               r"$f_c(\pi)=1/\sin\frac{\pi}{30}$ is real", ok2)
     num, bad = TW.switchings(C)
-    out.check(f"each of the {num} switchings at a ray is phase-aligned with and subdominant to a tower present on both sides",
+    out.check(f"each of the {num} changes at a ray is phase-aligned with and subdominant to a tower present on both sides",
               num == 338 and not bad)
     pts, badeye = TW.eye(T, 8)
     out.check(rf"inside the eye: $\mathrm{{Im}}\,f_{{\rm blue}}<\mathrm{{Im}}\,f_c<\mathrm{{Im}}\,f_{{\rm red}}$ at all {pts} sample points",
@@ -767,11 +767,14 @@ def march(ctx, out):
         num, bad = TW.switchings(C[a])
         pts, badeye = TW.eye(T, a)
         nmult = sum(1 for v in T.values() if any(k > 1 for _, k in v))
-        out.check(f"node {a}: {expect} towers, contiguous windows, every switching phase-aligned and subdominant, "
-                  "inside the eye",
+        njump = sum(1 for v in T.values() if len({k for _, k in v}) > 1)
+        out.check(f"node {a}: {expect} towers, contiguous windows, every change at a ray (switching on or off, or a jump "
+                  "of the multiplicity) phase-aligned and subdominant, inside the eye",
                   len(T) == expect and TW.contiguous(T) and not bad and badeye == 0)
-        rows.append([str(a), f"${CONTENT_TEX[a]}$", str(len(T)), str(nmult), str(num), str(len(TW.least_suppressed(C[a], a)))])
-    out.table(["node", "defect", "towers", "multiplicity > 1", "switchings", "least suppressed"], rows)
+        rows.append([str(a), f"${CONTENT_TEX[a]}$", str(len(T)), str(nmult), str(njump), str(num),
+                     str(len(TW.least_suppressed(C[a], a)))])
+    out.table(["node", "defect", "towers", "IR defect $k\\mathcal D_1$, $k>1$", "multiplicity jumps", "changes at rays",
+               "least suppressed"], rows)
 
 CONTENT_TEX = {8: r"\mathcal D_{1+\sigma}", 1: r"\mathcal D_{1+\sigma+\epsilon}", 7: r"\mathcal D_{1+2\sigma+\epsilon}"}
 

@@ -262,6 +262,12 @@ def defect_text(k, html=True):
 NODE_NAME = {7: ("D(σ)", "σ"), 1: ("D(1+ε)", "1+ε"), 2: ("D(σ+σ′)", "σ+σ′")}
 MASS_INDEX = {7: 1, 1: 2, 2: 3}
 
+# colours by IR defect: blue family D_1, red family J, purple both; borders thick, least suppressed sub-leading thicker
+STYLE = {"blue": ["#1c2fd8", 7, "c = M_a (D_1)"], "red": ["#e3241b", 7, "c = w M_a (J)"],
+         "D1": ["#6f8fe6", 2, "IR defect D_1"], "J": ["#e58a8a", 2, "IR defect J"], "both": ["#8e44ad", 3, "IR defect D_1 + J"],
+         "D1*": ["#2f5fe0", 5, "least suppressed, D_1"], "J*": ["#d9423a", 5, "least suppressed, J"],
+         "both*": ["#7a2a9e", 5, "least suppressed, D_1 + J"]}
+
 def plot_data(S=None, nodes=(7, 1, 2)):
     S = S or solve()
     C = S["C"]
@@ -271,20 +277,21 @@ def plot_data(S=None, nodes=(7, 1, 2)):
         blue, red = MASS[a], zmul(W, MASS[a])
         ma = zval(MASS[a]).real
         for J in (+1, -1):
-            col = {c: i for i, c in enumerate(least_suppressed(C[a], a, J))}
+            least = set(least_suppressed(C[a], a, J))
             rows = []
             for c, v in sorted(T.items(), key=lambda t: (t[1][0][0], t[1][-1][0])):
                 z = zval(c) / ma
-                colour = -2 if c == blue else -1 if c == red else col.get(c)
                 seg = []                                  # split where the IR defect changes
                 for n, k in v:
                     if seg and seg[-1][2] == k: seg[-1][1] = n
                     else: seg.append([n, n, k])
                 for n0, n1, k in seg:
                     if not weight(k, J): continue
-                    dash = "solid" if k[1] == 0 else "longdash" if k[0] == 0 else "dot"
+                    if c == blue: st = "blue"
+                    elif c == red: st = "red"
+                    else: st = ("D1" if k[1] == 0 else "J" if k[0] == 0 else "both") + ("*" if c in least else "")
                     rows.append([round(z.real, 6), round(z.imag, 6), n0, n1,
-                                 f"IR defect {defect_text(k)}, weight {weight(k, J):+d}", colour, dash])
+                                 f"IR defect {defect_text(k)}, weight {weight(k, J):+d}", STYLE[st], "solid"])
             name, sub = NODE_NAME[a]
             variants.append({"key": f"{a},{J}", "label": f"{name}, node {a}, J = {'+1' if J > 0 else '−1'}",
                              "title": f"Tricritical Ising, D<sub>{sub}</sub> (node {a}), sector J = {'+1' if J > 0 else '−1'}: "
