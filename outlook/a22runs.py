@@ -311,3 +311,83 @@ def generic(M, out):
               rf"$n\in\{{{','.join(map(str, sorted(exc)))}\}}$: the proof holds at every $A$ that is not a root of these",
               not other, f"{len(other)} non-cyclotomic factors" if other else "")
     out.text(f"Native run: {time.time() - t0:.1f} s.")
+
+# ----------------------------------------------------------------------------------------------
+# the closed relation of degree q-1 on X alone
+# ----------------------------------------------------------------------------------------------
+def closed_relation(p, q):
+    """Write x_k = X(w^k lambda), w = e^{i pi/2q}, k mod 4q (A = w^p, -1 = w^{2q}).  The chain gives
+    T^(m+1)(k) = (T^(m)(k+p) T^(m)(k-p) - T^(m)(k+2q)) / T^(m-1)(k); every division is exact, so T^(m) is a polynomial of
+    degree m in the x_k.  The truncation T^(q-1) = T^(q-2)(lambda) (p odd) or J T^(q-2)(-lambda) (p = 0 mod 4) is then one
+    polynomial relation of degree q-1.  Returns (relation, exact) with the relation as {exponent tuple: coefficient},
+    variables x_0..x_{4q-1}, J."""
+    import flint
+    n = 4 * q
+    R = flint.fmpz_mpoly_ctx.get([f"x{k}" for k in range(n)] + ["J"], "lex")
+    g = R.gens(); x, J = g[:n], g[n]
+    T = {0: [R.from_dict({}) + 1] * n, 1: list(x)}
+    exact = True
+    for m in range(1, q - 1):
+        T[m + 1] = []
+        for k in range(n):
+            num = T[m][(k + p) % n] * T[m][(k - p) % n] - T[m][(k + 2 * q) % n]
+            qt, r = divmod(num, T[m - 1][k])
+            exact &= r == 0
+            T[m + 1].append(qt)
+    top = T[q - 2][0] if p % 2 else J * T[q - 2][2 * q % n]
+    rel = T[q - 1][0] - top
+    return {tuple(int(e) for e in ex): int(c) for ex, c in rel.to_dict().items()}, exact
+
+def _mono_tex(ex, q):
+    n = 4 * q
+    ks = sorted((k if k <= 2 * q else k - n) for k in range(n) for _ in range(ex[k]))
+    s = "".join(f"X_{{{k}}}" for k in ks)
+    if ex[n]: s = "J" + s
+    return s or "1"
+
+def relation_latex(rel, q, per_line=6):
+    """'sum of positive terms = sum of negative terms', broken into lines"""
+    n = 4 * q
+    key = lambda e: (-sum(e[:n]), sorted((k if k <= 2 * q else k - n) for k in range(n) for _ in range(e[k])), e[n])
+    def side(terms):
+        out = []
+        for ex in sorted(terms, key=key):
+            c = abs(rel[ex]); out.append((str(c) if c != 1 else "") + _mono_tex(ex, q))
+        lines = [" + ".join(out[i:i + per_line]) for i in range(0, len(out), per_line)]
+        return lines
+    L = side([e for e, c in rel.items() if c > 0]); Rr = side([e for e, c in rel.items() if c < 0])
+    body = [r"&" + L[0]] + [r"&\quad+" + l for l in L[1:]] + [r"&=" + Rr[0]] + [r"&\quad+" + l for l in Rr[1:]]
+    return r"\begin{aligned}" + r"\\ ".join(body) + r"\end{aligned}"
+
+def closed_block(p, q, out):
+    rel, exact = closed_relation(p, q)
+    deg = max(sum(e[:4 * q]) for e in rel)
+    out.check(rf"eliminating $T^{{(2)}},\dots,T^{{({q - 2})}}$: every division is exact, and the truncation becomes a closed "
+              rf"relation of degree ${q - 1}$ in $X$ alone ({len(rel)} terms)", exact and deg == q - 1)
+    out.math(relation_latex(rel, q),
+             rf"The closed relation of degree {q - 1} ({len(rel)} terms), $X_k=X(e^{{i\pi k/{2 * q}}}\lambda)$, $X_{{{2 * q}}}=X(-\lambda)$"
+             + ("" if p % 2 else r", $J=\mathcal D_{(1,q-1)}$") + ": click to show", collapsed=True)
+
+def paper_cubic():
+    """(6.10): D(z^-6)D(1)D(z^6) + D(-1) + 1 = D(z^-6)D(z^-5) + D(z^5)D(z^6) + D(z^-3)D(z^3), z = e^{i pi/8}; M(3,4), 4q = 16"""
+    n = 16
+    def m(*ks, J=0):
+        e = [0] * (n + 1)
+        for k in ks: e[k % n] += 1
+        e[n] = J; return tuple(e)
+    P = {m(-6, 0, 6): 1, m(8): 1, m(): 1, m(-6, -5): -1, m(5, 6): -1, m(-3, 3): -1}
+    return P
+
+def paper_quartic():
+    """(7.31) with d_j = x_{2j}: M(4,5), 4q = 20"""
+    n = 20
+    def m(*js, J=0):
+        e = [0] * (n + 1)
+        for j in js: e[(2 * j) % n] += 1
+        e[n] = J; return tuple(e)
+    lhs = [m(-4, -2, 2, 4), m(-4), m(4), m(-1, 1), m(-2, -1, J=1), m(1, 2, J=1)]
+    rhs = [m(J=1), m(-1, 1, 5, J=1), m(-2, -1, 4), m(-4, 1, 2), m(-4, 4, 5)]
+    P = {}
+    for e in lhs: P[e] = P.get(e, 0) + 1
+    for e in rhs: P[e] = P.get(e, 0) - 1
+    return P

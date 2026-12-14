@@ -26,8 +26,10 @@ class Report:
         return ok
     def text(self, s):
         self.items.append({"kind": "text", "text": s}); self._print("  " + _plain(s))
-    def math(self, latex, caption=None):
-        self.items.append({"kind": "math", "latex": latex, "caption": caption})
+    def math(self, latex, caption=None, collapsed=False):
+        it = {"kind": "math", "latex": latex, "caption": caption}
+        if collapsed: it["collapsed"] = True
+        self.items.append(it)
         if caption: self._print("  " + _plain(caption))
     def table(self, header, rows, caption=None):
         self.items.append({"kind": "table", "header": header, "rows": rows, "caption": caption})

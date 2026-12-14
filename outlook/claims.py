@@ -336,8 +336,7 @@ def distinct(ctx, out):
 # 3. A2(2)
 # ----------------------------------------------------------------------------------------------
 section("a22", "The A₂⁽²⁾ chain in M(p,q)",
-    r"For $\phi_{1,2}$ the fundamental defect is $X=\mathcal D_{(1,1)+(1,2)}$ (a single $(1,s)$ does not feel the "
-    r"perturbation). Fusing it with itself builds a chain $T^{(1)}=X,T^{(2)},T^{(3)},\dots$, where $T^{(m)}$ contains each of "
+    r"For $\phi_{1,2}$ the fundamental defect is $X=\mathcal D_{(1,1)+(1,2)}$. Fusing it with itself builds a chain $T^{(1)}=X,T^{(2)},T^{(3)},\dots$, where $T^{(m)}$ contains each of "
     r"$(1,1),\dots,(1,m+1)$ once. Write $(C)_m$ for the $m$-th relation of \eqref{eq:concl-A22}, "
     r"$T^{(m)}(A\lambda)T^{(m)}(A^{-1}\lambda)=T^{(m)}(-\lambda)+T^{(m+1)}(\lambda)T^{(m-1)}(\lambda)$, $A=e^{i\pi p/2q}$. "
     r"The paper's claim is that $(C)_1,\dots,(C)_{q-2}$ hold, the last one with $T^{(q-1)}=T^{(q-2)}(\lambda)$ for $p$ odd and "
@@ -367,6 +366,39 @@ def gen5(ctx, out):
 def gen4(ctx, out):
     A22.generic(4, out)
 
+@claim("closed", "a22", r"The closed relation of degree $q-1$",
+       r"T^{(q-1)}\big[X\big]=T^{(q-2)}\big[X\big](\lambda)\ \ (p\ \text{odd}),\qquad "
+       r"T^{(q-1)}\big[X\big]=J\,T^{(q-2)}\big[X\big](-\lambda)\ \ (p\equiv0\ \text{mod}\ 4)",
+       paper=("eq:concl-A22", "Ising_rel_cubic", "eq:TIMq2"),
+       how=r"Solving $(C)_m$ for $T^{(m+1)}$ writes every $T^{(m)}$ as a polynomial of degree $m$ in $X$ at rotated couplings "
+           r"$X_k=X(e^{i\pi k/2q}\lambda)$ ($A$ is $k\to k+p$, $-\lambda$ is $k\to k+2q$). The truncation is then one relation "
+           r"of degree $q-1$ on $X$ alone, the analogue of the cubic \eqref{Ising_rel_cubic} and the quartic \eqref{eq:TIMq2}. "
+           r"It follows from the certified relations of each model below by eliminating $T^{(2)},\dots,T^{(q-2)}$ (dividing by "
+           r"$T^{(m-1)}(\lambda)$, invertible for generic $\lambda$); each model card shows its relation in full.")
+def closed(ctx, out):
+    rel, ex = A22.closed_relation(3, 4); P = A22.paper_cubic()
+    out.check(r"$M(3,4)$: the closed relation is the cubic \eqref{Ising_rel_cubic}, term by term ($X_k=\mathcal D_{1+\sigma}(\zeta^k\lambda)$)",
+              ex and rel in (P, {k: -v for k, v in P.items()}))
+    rel, ex = A22.closed_relation(4, 5); P = A22.paper_quartic()
+    out.check(r"$M(4,5)$: the closed relation is the quartic \eqref{eq:TIMq2}, term by term ($X_{2j}=d_j$)",
+              ex and rel in (P, {k: -v for k, v in P.items()}))
+    rows, counts, ok = [], {}, True
+    for p, q in [(3, 4), (4, 5)] + CHAIN:
+        rel, ex = A22.closed_relation(p, q)
+        deg = max(sum(e[:4 * q]) for e in rel)
+        ok &= ex and deg == q - 1
+        counts.setdefault(q, set()).add(len(rel))
+        rows.append([f"$M({p},{q})$", str(deg), str(len(rel)), "yes" if ex else "no",
+                     "\\eqref{Ising_rel_cubic}" if (p, q) == (3, 4) else "\\eqref{eq:TIMq2}" if (p, q) == (4, 5) else ""])
+    out.check(r"in all 17 models every division is exact and the relation has degree $q-1$", ok)
+    N = {q: min(v) for q, v in counts.items()}
+    out.check(r"the number of terms depends only on $q$: " + ", ".join(f"{N[q]}" for q in sorted(N)) +
+              r" for $q=4,\dots,11$, each the sum of the previous three", all(len(v) == 1 for v in counts.values())
+              and all(N[q] == N[q - 1] + N[q - 2] + N[q - 3] for q in N if q - 3 in N))
+    out.table(["model", "degree", "terms", "exact", "paper"], rows)
+    rel, _ = A22.closed_relation(3, 5)
+    out.math(A22.relation_latex(rel, 5), r"Example: $M(3,5)$, degree 4, $X_k=X(e^{i\pi k/10}\lambda)$")
+
 CHAIN = [(3, 5), (5, 6), (3, 7), (5, 7), (4, 7), (3, 8), (5, 8), (7, 8), (4, 9), (8, 9), (5, 9), (3, 10), (7, 10), (4, 11), (3, 11)]
 BREAK = [(2, 5), (2, 7), (2, 9), (6, 7), (6, 11), (10, 11)]
 LIVE_Q = 9                     # models up to this q run in the browser
@@ -374,8 +406,10 @@ LIVE_Q = 9                     # models up to this q run in the browser
 def _chain_claim(p, q):
     def chain_model(ctx, out, p=p, q=q):
         A22.chain(p, q, out)
+        A22.closed_block(p, q, out)
     t = "T^{(q-2)}(\\lambda)" if p % 2 else "J\\,T^{(q-2)}(-\\lambda)"
-    claim(f"m{p}_{q}", "a22", f"$M({p},{q})$", rf"(C)_1,\dots,(C)_{{{q - 2}}},\qquad T^{{({q - 1})}}={t}",
+    claim(f"m{p}_{q}", "a22", f"$M({p},{q})$", rf"(C)_1,\dots,(C)_{{{q - 2}}},\qquad T^{{({q - 1})}}={t},"
+          rf"\qquad\text{{closed relation of degree {q - 1} in }}X",
           paper=("eq:concl-A22",), live=q <= LIVE_Q, params={"p": p, "q": q})(chain_model)
 
 def _break_claim(p, q):

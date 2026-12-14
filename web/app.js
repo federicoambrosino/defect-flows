@@ -96,6 +96,11 @@
           h("span", null, lab, it.detail ? h("span", { class: "det" }, "  — " + it.detail) : null)));
       } else if (it.kind === "text") {
         const d = richText(it.text, "div"); d.className = "it-text"; box.append(d);
+      } else if (it.kind === "math" && it.collapsed) {     // long formulas: closed until clicked, typeset on first open
+        const d = h("details", { class: "it-math long" });
+        const s = h("summary"); s.append(richText(it.caption || "formula", "span")); d.append(s);
+        d.addEventListener("toggle", () => { if (d.open && !d.dataset.done) { d.append(tex(it.latex, true)); d.dataset.done = "1"; } });
+        box.append(d);
       } else if (it.kind === "math") {
         const d = h("div", { class: "it-math" });
         if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
