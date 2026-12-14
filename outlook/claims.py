@@ -305,6 +305,85 @@ def fpoly(ctx, out):
               r"$M(2,7)$, parity class with $x=(T_1(-1),T_2(0),T_3(-1),T_4(0))$: the sectors $n\le3$ (the others follow by "
               r"reflection)")
 
+@claim("ffrieze", "mtwo", "The frieze of $F$-polynomials",
+       r"\begin{array}{ccccc}&F_{s+1,n}&\\F_{s,n-1}&&F_{s,n+1}\\&F_{s-1,n}&\end{array}\qquad "
+       r"F_{s,n}\big|_{y=1}=M_{s+1}(n)",
+       paper=("sec:conclusions", "eq:concl-Fib"),
+       how=r"Each parity class of the T-system is one frieze: row $s$ is $\mathcal D_{(1,s+1)}$, column $n$ the sector, "
+           r"bounded by rows of 1's ($\mathcal D_{(1,1)}$ and $J$). Writing every entry as $x^{\mathbf g}F_{s,n}(\hat y)$ and "
+           r"keeping only $F_{s,n}$ gives a frieze of polynomials whose value at $y=1$ (in orange) is the frieze of "
+           r"multiplicities. Each monomial of $F_{s,n}$ is one exponential of $\mathcal D_{(1,s+1)}$ in sector $n$. "
+           r"The shaded entries are the seed $x_s=T_s(n_s)$, a single exponential next to $\arg\lambda=0$.")
+def ffrieze(ctx, out):
+    ok = True
+    for q in (5, 6, 7, 8, 9):
+        t, _ = K.frieze(q, nmax=q)
+        for cls in (0, 1):
+            Fs, nseed = K.fpoly_frieze(q, cls)
+            ok &= all(sum(F.values()) == t[s][n] for (s, n), F in Fs.items())
+            ok &= all(Fs[(s, n)] == {(0,) * (q - 3): 1} for (s, n) in Fs if n == nseed[s])
+    out.check(r"$F_{s,n}(1,\dots,1)$ is the multiplicity frieze, entry by entry, $q=5,\dots,9$; the seed has $F=1$", ok)
+    for q in (5, 7):
+        for cls in (0, 1):
+            Fs, nseed = K.fpoly_frieze(q, cls)
+            seed = ", ".join(f"$x_{{{s}}}=T_{{{s}}}({nseed[s]})$" for s in sorted(nseed))
+            out.html(K.frieze_html(q, cls), rf"$M(2,{q})$, parity $s+n\equiv{cls}$ mod 2; seed {seed}")
+
+@claim("rates", "mtwo", "Leading and sub-leading exponentials: examples",
+       r"\mathcal D_{(1,s)}(\lambda)\sim\sum_{b}e^{\,b\,\kappa\lambda^{\alpha}}\,\mathcal D_1,\qquad "
+       r"\big|e^{\,b\kappa\lambda^\alpha}\big|=e^{\kappa|\lambda|^\alpha\,\mathrm{Re}(b\,e^{i\alpha\theta})},\quad "
+       r"\alpha=\tfrac{q}{2(q-2)}",
+       paper=("sec:conclusions", "eq:concl-Fib"),
+       how=r"For each exponential $b$ (one monomial of an $F$-polynomial) the rate $\mathrm{Re}(b\,e^{i\alpha\theta})$ is drawn "
+           r"over the sectors where it occurs; the thick line is the largest in each sector. Below, the number of distinct "
+           r"exponentials per sector (the leading one in blue). The checks: the leading rate at $\theta=0$ is $a_s$, it is "
+           r"unique on every ray except $\theta=\pi$, where two exponentials exchange dominance, it is symmetric under $\theta\to2\pi-\theta$ (real spectrum at $\lambda>0$), and every "
+           r"exponential that switches on or off at a sector boundary is strictly sub-leading there, so the leading rate is "
+           r"continuous.")
+def rates(ctx, out):
+    import math
+    ok0 = okU = okS = okB = okP = True
+    for q in range(5, 14):
+        sec = 2 * math.pi / q
+        for s in range(1, q - 2):
+            sup, per = K.rates(q, s)
+            ok0 &= abs(K.leading(q, per, 1e-12) - K.masses(q)[s]) < 1e-9
+            for n in range(q):
+                u = {(round(b.real, 9), round(b.imag, 9)): b for b in per[n]}.values()
+                for f in (.13, .37, .61, .89):
+                    r = sorted(K.rate(b, (n + f) * sec, q) for b in u)
+                    okU &= len(r) == 1 or r[-1] - r[-2] > 1e-9
+            if q % 2:                                            # theta = pi inside the middle sector: a tie
+                r = sorted(K.rate(b, math.pi, q) for b in {(round(b.real, 9), round(b.imag, 9)): b for b in per[(q - 1) // 2]}.values())
+                okP &= len(r) > 1 and abs(r[-1] - r[-2]) < 1e-9
+                th = (n + .3) * sec
+                okS &= abs(K.leading(q, per, th) - K.leading(q, per, 2 * math.pi - th)) < 1e-9
+            for n in range(1, q):
+                key = lambda b: (round(b.real, 9), round(b.imag, 9))
+                A = {key(b): b for b in per[n - 1]}; B = {key(b): b for b in per[n]}
+                top = max(K.rate(b, n * sec, q) for b in per[n])
+                okB &= all(K.rate(b, n * sec, q) < top - 1e-9 for k, b in {**A, **B}.items() if (k in A) != (k in B))
+    out.check(r"leading rate at $\theta=0$ is $a_s=\sin\frac{s\pi}{q-2}/\sin\frac{\pi}{q-2}$, $q=5,\dots,13$", ok0)
+    out.check(r"one leading exponential on every ray $\theta\ne\pi$", okU)
+    out.check(r"for odd $q$, at $\theta=\pi$ (inside the middle sector) two exponentials exchange dominance: the kink "
+              r"of the leading rate", okP)
+    out.check(r"$\theta\to2\pi-\theta$ symmetry of the leading rate", okS)
+    out.check(r"exponentials switch on and off only where they are strictly sub-leading", okB)
+    okR = True
+    for q in range(5, 14):
+        for s in range(1, q - 2):
+            sup, per, blue, red, least = K.roles(q, s)
+            okR &= blue in {K._key(b) for b in per[0]} and red in {K._key(b) for b in per[q - 1]}
+            okR &= K._key(max(per[q - 1], key=lambda b: K.rate(b, 2 * math.pi - 1e-6, q))) == red
+    out.check(r"the leading exponential next to $\theta=2\pi$ is $e^{-2\pi i\alpha}a_s$, the one next to $\theta=0$ "
+              r"continued once around $\lambda=0$ (red in the plots)", okR)
+    figs = [(5, 1), (7, 1), (7, 2), (9, 1), (9, 2), (9, 3)]
+    out.html('<div class="polys">' + "".join(f"<figure>{K.rates_svg(q, s)}</figure>" for q, s in figs) + "</div>",
+             r"Rates of all exponentials of $\mathcal D_{(1,2)}$ in $M(2,5)$; $\mathcal D_{(1,2)},\mathcal D_{(1,3)}$ in $M(2,7)$; "
+             r"$\mathcal D_{(1,2)},\mathcal D_{(1,3)},\mathcal D_{(1,4)}$ in $M(2,9)$, coloured as the towers: blue $b=a_s$, "
+             r"red $b=e^{-2\pi i\alpha}a_s$, coloured the least suppressed sub-leading ones, grey the others. The counts "
+             r"below are \eqref{eq:concl-Fib}. The same exponentials in 3d, for $q\le13$, follow.")
+
 @claim("distinct", "mtwo", "When are the exponentials distinct?",
        r"\text{the }M_{s}(n)\text{ exponents of every sector are distinct for }q\le21\text{ except }q=11,17",
        paper=("sec:conclusions",),

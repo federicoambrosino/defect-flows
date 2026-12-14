@@ -465,6 +465,29 @@ def build_e7(args, out_dir):
 # ----------------------------------------------------------------------------------------------
 # §8: outlook
 # ----------------------------------------------------------------------------------------------
+def outlook_towers():
+    """the 3d towers of phi_13 in M(2,q), q = 5..13, computed from the F-polynomials (outlook/cluster.py)"""
+    from outlook import cluster as K
+    T = K.plot_data()
+    n = {v["label"]: len({(r[0], r[1]) for r in v["towers"]}) for v in T["variants"]}
+    T.update({
+        "after": "rates",
+        "box_html": [TOWER_BOX[0].format(
+                         energy="$\\mathcal E_b(\\theta)=-\\frac{b}{a_s}\\,e^{i\\alpha\\theta}$, $\\alpha=\\frac q{2(q-2)}$, for the "
+                                "term $e^{b\\kappa\\lambda^\\alpha}$ of $\\mathcal D_{(1,s+1)}$ in units of its leading rate $a_s$; "
+                                "larger $\\mathrm{Re}\\,\\mathcal E_b$ means more suppressed",
+                         lead="a_s", leadref="eq:concl-Fib", red="e^{-2\\pi i\\alpha}a_s",
+                         redtext="the same exponential continued once around $\\lambda=0$, leading next to $\\theta=2\\pi$",
+                         tcsa="", extra=" Every exponential is one monomial of an $F$-polynomial and has IR defect "
+                                        "$\\mathcal D_1$; for $q=11$ a few appear twice ($2\\mathcal D_1$), see (distinct)."),
+                     TOWER_BOX[1].format(what="model and defect", value="$b/a_s$", hover="its IR defect")],
+        "summary": "Towers: " + ", ".join(f"{k.replace('  ', ' ')} {v}" for k, v in n.items()) +
+                   ". Computed by outlook/cluster.py (plot_data) from the F-polynomials checked by (fpoly) and (rates).",
+        "legend_title": "every tower has IR defect D<sub>1</sub>",
+        "annotation": "Drag to rotate; the buttons on the right give the exact (orthographic) projections.<br>"
+                      "Click a legend entry to hide or show those towers, double-click to show only them."})
+    return T
+
 def build_outlook(args, out_dir):
     from outlook.claims import CLAIMS, SECTIONS
     rec = load_json(os.path.join(ROOT, "recorded", "outlook", "results.json"), {})
@@ -472,7 +495,7 @@ def build_outlook(args, out_dir):
     lib = library("outlook", ["__init__.py", "deligne.py", "cluster.py", "report.py", "claims.py", "runner.py", "a22runs.py"]
                   + ["a22/" + f for f in sorted(os.listdir(os.path.join(ROOT, "outlook", "a22"))) if f.endswith(".py")])
     data = {"meta": meta(rec, "outlook", ""), "config": config(args, "outlook"), "sections": sections, "claims": claims,
-            "nodes": {}, "dynkin": None, "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": None,
+            "nodes": {}, "dynkin": None, "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": outlook_towers(),
             "paper": paper_data()}
     note = recorded_note(rec)
     nrec = sum(1 for c in claims.values() if c["recorded"])

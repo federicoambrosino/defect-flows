@@ -117,7 +117,7 @@
       } else if (it.kind === "html") {             // figures drawn by the page's own Python (SVG)
         const d = h("div", { class: "it-html" });
         if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
-        const f = h("div"); f.innerHTML = it.html; d.append(f);
+        const f = h("div"); f.innerHTML = it.html; if (it.html.includes("$")) inlineMath(f); d.append(f);
         box.append(d);
       } else if (it.kind === "rep") {
         const d = h("div", { class: "rep" });
@@ -437,7 +437,7 @@
   function towerTraces(v, T, visible) {
     // v.towers: [Re, Im of b f/f_k, first sector, last sector, note, colour, dash]; colour is -2 blue, -1 red, k coloured,
     // null grey, or an explicit style [css colour, width, name]
-    const PER = 24, step = Math.PI * T.theta_max / T.nsect, alpha = T.alpha;
+    const nsect = v.nsect || T.nsect, PER = 24, step = Math.PI * T.theta_max / nsect, alpha = v.alpha || T.alpha;   // per variant where the models differ
     const fmt = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(4);
     const groups = {};
     for (const [re, im, n0, n1, note, col, dash] of v.towers) {
@@ -675,8 +675,11 @@
       secEl.append(h("h2", null, h("span", { class: "num" }, k + "."), sec.title));
       const intro = richText(sec.intro, "p"); intro.className = "intro";
       secEl.append(intro);
-      if (sec.id === "towers" && DATA.towers) secEl.append(towersPlot());
-      for (const cid of sec.claims) secEl.append(makeCard(DATA.claims[cid]));
+      if (sec.id === "towers" && DATA.towers && !DATA.towers.after) secEl.append(towersPlot());
+      for (const cid of sec.claims) {
+        secEl.append(makeCard(DATA.claims[cid]));
+        if (DATA.towers && DATA.towers.after === cid) secEl.append(towersPlot());   // pages that place the 3d plot after a claim
+      }
       if (sec.id === "explorer") secEl.append(explorer());
       main.append(secEl);
     }

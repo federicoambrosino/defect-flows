@@ -268,3 +268,184 @@ def sector_data(q, cls):
             mons[ex] = mons.get(ex, 0) + c
         out[(s, n)] = (F, g, sep, mons)
     return L, B0, nseed, X, out
+
+# ----------------------------------------------------------------------------------------------
+# the frieze of F-polynomials, and the rates of the exponentials (pictures for the page)
+# ----------------------------------------------------------------------------------------------
+def fpoly_frieze(q, cls):
+    """{(s, n): F} for -1 <= n <= q-1, s + n = cls mod 2, with the seed; and nseed"""
+    N = q - 3
+    L, B0, nseed, X = belt(q, cls, nmax=q)
+    out = {}
+    for (s, n), A in X.items():
+        if -1 <= n <= q - 1:
+            out[(s, n)] = separate(L, B0, A, N)[0]
+    return out, nseed
+
+def frieze_html(q, cls):
+    """the frieze of one parity class as a staggered table: row s (D_(1,s+1)), column n (sector); F_{s,n}(y) with its
+    value at y = 1 underneath; rows of 1's for D_(1,1) and D_(1,q-1) = J; the seed cluster x_s marked"""
+    N = q - 3
+    Fs, nseed = fpoly_frieze(q, cls)
+    ns = list(range(-1, q))
+    head = "<tr><th></th>" + "".join(f"<th>{n}</th>" for n in ns) + "</tr>"
+    rows = []
+    for s in range(0, N + 2):
+        lab = "$\\mathcal D_{(1,1)}$" if s == 0 else "$J$" if s == N + 1 else f"$\\mathcal D_{{(1,{s + 1})}}$"
+        cells = []
+        for n in ns:
+            if (s + n - cls) % 2:
+                cells.append("<td></td>"); continue
+            if s in (0, N + 1):
+                cells.append('<td class="one">1</td>'); continue
+            F = Fs.get((s, n))
+            if F is None:
+                cells.append("<td></td>"); continue
+            if n == nseed[s]:
+                cells.append(f'<td class="seed">$x_{{{s}}}$</td>'); continue
+            cells.append(f'<td>${fpoly_latex(F, N)}$<span class="m">{sum(F.values())}</span></td>')
+        rows.append(f"<tr><th>{lab}</th>" + "".join(cells) + "</tr>")
+    return f'<div class="frieze-wrap"><table class="frieze">{head}{"".join(rows)}</table></div>'
+
+def rates(q, s):
+    """exponentials of D_(1,s+1) (node s): {b: sorted list of sectors n where it occurs}, and the per-sector lists of b,
+    b complex with |e^{b kappa lambda^alpha}| = e^{kappa |lambda|^alpha Re(b e^{i alpha theta})}, alpha = q/(2(q-2))"""
+    per = {}
+    for cls in (0, 1):
+        L, B0, nseed, X, D = sector_data(q, cls)
+        for (t, n), (F, g, sep, mons) in D.items():
+            if t == s: per[n] = exponents(q, s, n, mons, nseed)
+    key = lambda b: (round(b.real, 9), round(b.imag, 9))
+    support, rep = {}, {}
+    for n in range(q):
+        for b in per[n]:
+            k = key(b); rep[k] = b; support.setdefault(k, set()).add(n)
+    return {rep[k]: sorted(v) for k, v in support.items()}, per
+
+def rate(b, theta, q):
+    return (b * cmath.exp(1j * q / (2 * (q - 2)) * theta)).real
+
+def leading(q, per, theta):
+    """the largest rate among the exponentials per[n] of the sector containing theta"""
+    n = min(int(theta / (2 * math.pi / q)), q - 1)
+    return max(rate(b, theta, q) for b in per[n])
+
+
+# the tower colours of the E8 and E7 pages (web/app.js): blue and red the two leading exponentials, a palette for the
+# least suppressed sub-leading ones, grey for the others
+BLUE, RED, GREY = "#1c2fd8", "#e3241b", "rgba(70,70,70,0.8)"
+PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"]
+
+def _key(b):
+    return (round(b.real, 9), round(b.imag, 9))
+
+def roles(q, s):
+    """blue = a_s (leading next to theta = 0), red = e^{-2 pi i alpha} a_s (the same exponential continued once around
+    lambda = 0, leading next to theta = 2 pi), and the least suppressed sub-leading exponentials in order of first
+    appearance; returns (sup, per, blue, red, least)"""
+    sup, per = rates(q, s)
+    alpha = q / (2 * (q - 2)); sec = 2 * math.pi / q
+    a = masses(q)[s]
+    blue, red = _key(a), _key(a * cmath.exp(-2j * math.pi * alpha))
+    least = []
+    for n in range(q):
+        pres = {_key(b): b for b in per[n] if _key(b) not in (blue, red)}
+        if not pres: continue
+        for j in range(1, 64):
+            k = max(pres, key=lambda k: rate(pres[k], (n + j / 64) * sec, q))
+            if k not in least: least.append(k)
+    return sup, per, blue, red, least
+
+def plot_data(qs=(5, 7, 9, 11, 13)):
+    """the 3d plot of web/app.js: one variant per (q, s), each exponential b as [Re, Im of b/a_s, first sector, last
+    sector, note, colour, dash]; colour -2 blue, -1 red, k-th least suppressed, None grey"""
+    variants = []
+    for q in qs:
+        alpha = f"{q}/{2 * (q - 2)}"
+        for s in range(1, (q - 3) // 2 + 1 + (q % 2 == 0)):
+            sup, per, blue, red, least = roles(q, s)
+            a = masses(q)[s]; col = {k: i for i, k in enumerate(least)}
+            rows = []
+            for b, ns in sorted(sup.items(), key=lambda t: (t[1][0], t[1][-1])):
+                k = _key(b)
+                colour = [BLUE, 7, "b = a<sub>s</sub>: leading", 1] if k == blue else \
+                         [RED, 7, "b = e<sup>−2πiα</sup>a<sub>s</sub>", 2] if k == red else col.get(k)
+                mult = {n: sum(1 for c in per[n] if _key(c) == k) for n in ns}
+                seg = []
+                for n in ns:                               # split at gaps and where the multiplicity jumps
+                    if seg and seg[-1][1] == n - 1 and seg[-1][2] == mult[n]: seg[-1][1] = n
+                    else: seg.append([n, n, mult[n]])
+                for n0, n1, m in seg:
+                    rows.append([round(b.real / a, 6), round(b.imag / a, 6), n0, n1,
+                                 "IR defect " + ("" if m == 1 else f"{m}") + "D<sub>1</sub>", colour, "solid"])
+            variants.append({"key": f"{q}_{s}", "label": f"M(2,{q})  D(1,{s + 1})",
+                             "title": f"M(2,{q}), D(1,{s + 1}): towers θ ↦ (θ, Im ℰ<sub>b</sub>, Re ℰ<sub>b</sub>),  "
+                                      f"ℰ<sub>b</sub> = −(b/a<sub>s</sub>) e<sup>iαθ</sup>,  α = {alpha}",
+                             "value_label": "b/a<sub>s</sub>", "alpha": q / (2 * (q - 2)), "nsect": q,
+                             "counts": [len({_key(b) for b in per[n]}) for n in range(q)], "towers": rows})
+    return {"alpha": None, "nsect": None, "theta_max": 2, "variants": variants}
+
+def rates_svg(q, s, W=620, H=470):
+    """two panels: every exponential's rate Re(b e^{i alpha theta}) over the sectors where it occurs, coloured as the
+    towers (blue, red, least suppressed, grey), and below the number of distinct exponentials per sector"""
+    sup, per, blue, red, least = roles(q, s)
+    col = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(least)}
+    sec = 2 * math.pi / q
+    x0, x1 = 58, W - 14
+    top, bot = (34, 290), (330, H - 40)
+    vals = [rate(b, t, q) for b, ns in sup.items() for n in ns for t in (n * sec, (n + 1) * sec, (n + .5) * sec)]
+    lo, hi = min(vals), max(vals)
+    pad = 0.06 * (hi - lo); lo -= pad; hi += pad
+    X = lambda t: x0 + (x1 - x0) * t / (2 * math.pi)
+    Y = lambda r: top[1] - (top[1] - top[0]) * (r - lo) / (hi - lo)
+    o = [f'<svg viewBox="0 0 {W} {H}" width="100%" style="max-width:{W}px" xmlns="http://www.w3.org/2000/svg" '
+         f'font-family="var(--sans), sans-serif" font-size="12">']
+    for n in range(q + 1):
+        o.append(f'<line x1="{X(n * sec):.1f}" x2="{X(n * sec):.1f}" y1="{top[0]}" y2="{bot[1]}" stroke="#d6dde2" stroke-width="0.7"/>')
+    step = 10 ** math.floor(math.log10((hi - lo) / 4)); step *= 2 if (hi - lo) / step > 10 else 1
+    v = math.ceil(lo / step) * step
+    while v <= hi:
+        o.append(f'<line x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="#eef1f3"/>'
+                 f'<text x="{x0 - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" fill="#55636e">{v:g}</text>')
+        v += step
+    layers = {0: [], 1: [], 2: []}
+    for b, ns in sup.items():
+        k = _key(b)
+        if k in (blue, red): c, w, z = (BLUE if k == blue else RED), 3.4, 2
+        elif k in col: c, w, z = col[k], 2.2, 1
+        else: c, w, z = GREY, 1.0, 0
+        runs, cur = [], [ns[0]]
+        for n in ns[1:]:
+            if n == cur[-1] + 1: cur.append(n)
+            else: runs.append(cur); cur = [n]
+        runs.append(cur)
+        for r in runs:
+            a, e = r[0] * sec, (r[-1] + 1) * sec
+            pts = " ".join(f"{X(t):.1f},{Y(rate(b, t, q)):.1f}" for t in (a + (e - a) * i / 40 for i in range(41)))
+            layers[z].append(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round"/>')
+    for z in (0, 1, 2): o += layers[z]
+    o.append(f'<line x1="{x0}" x2="{x0}" y1="{top[0]}" y2="{top[1]}" stroke="#7b8993"/>'
+             f'<text x="14" y="{(top[0] + top[1]) / 2}" transform="rotate(-90 14 {(top[0] + top[1]) / 2})" text-anchor="middle" '
+             f'fill="#172b3b">rate Re(b e^(iαθ))</text>')
+    cnt = [len({_key(b) for b in per[n]}) for n in range(q)]
+    cmax = max(cnt) + 1
+    YB = lambda c: bot[1] - (bot[1] - bot[0]) * c / cmax
+    for n, c in enumerate(cnt):
+        o.append(f'<rect x="{X(n * sec):.1f}" y="{YB(c):.1f}" width="{X(sec) - x0:.1f}" height="{YB(1) - YB(c):.1f}" fill="#c9cdd1" stroke="white" stroke-width="0.6"/>'
+                 f'<rect x="{X(n * sec):.1f}" y="{YB(1):.1f}" width="{X(sec) - x0:.1f}" height="{bot[1] - YB(1):.1f}" '
+                 f'fill="{BLUE if (n + .5) * sec < math.pi else RED}" stroke="white" stroke-width="0.6"/>'
+                 f'<text x="{X((n + .5) * sec):.1f}" y="{YB(c) - 4:.1f}" text-anchor="middle" fill="#172b3b">{c}</text>')
+    o.append(f'<line x1="{x0}" x2="{x1}" y1="{bot[1]}" y2="{bot[1]}" stroke="#7b8993"/>'
+             f'<text x="14" y="{(bot[0] + bot[1]) / 2}" transform="rotate(-90 14 {(bot[0] + bot[1]) / 2})" text-anchor="middle" '
+             f'fill="#172b3b">number</text>')
+    for k, lab in enumerate(["0", "π/2", "π", "3π/2", "2π"]):
+        o.append(f'<text x="{X(k * math.pi / 2):.1f}" y="{bot[1] + 16}" text-anchor="middle" fill="#55636e">{lab}</text>')
+    o.append(f'<text x="{(x0 + x1) / 2}" y="{H - 6}" text-anchor="middle" fill="#172b3b">θ = arg λ</text>')
+    lx = x1 - 330
+    o.append(f'<text x="{x0}" y="18" fill="#172b3b" font-size="14">M(2,{q}): D(1,{s + 1})</text>')
+    for i, (c, w, lab) in enumerate([(BLUE, 3.4, "b = aₛ"), (RED, 3.4, "b = e^(−2πiα)aₛ"), (PALETTE[0], 2.2, "least suppressed"), (GREY, 1, "other")]):
+        xx = lx + [0, 62, 178, 288][i]
+        o.append(f'<line x1="{xx}" x2="{xx + 18}" y1="14" y2="14" stroke="{c}" stroke-width="{w}"/>'
+                 f'<text x="{xx + 22}" y="18" fill="#172b3b" font-size="11">{lab}</text>')
+    o.append("</svg>")
+    return "".join(o)
