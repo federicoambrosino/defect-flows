@@ -335,52 +335,37 @@ def distinct(ctx, out):
 # ----------------------------------------------------------------------------------------------
 # 3. A2(2)
 # ----------------------------------------------------------------------------------------------
-section("a22", "The A₂⁽²⁾ chain: generic A",
-    r"For $\phi_{1,2}$ the fundamental defect is $X=T^{(1)}=\mathcal D_{(1,1)+(1,2)}$ (the $(1,2)$ field only connects "
-    r"$(1,s)$ to $(1,s\pm1)$, so a single label does not feel the perturbation). Its fusions define a chain $T^{(m)}$, one copy "
-    r"of each of $(1,1),\dots,(1,m+1)$, which obeys \eqref{eq:concl-A22} with $A=e^{i\pi p/2q}$. In the Ising and tricritical Ising "
-    r"models the chain lives inside the $E_8$ and $E_7$ T-systems and is checked there: "
-    r"<a href=\"../e8/index.html#claim-a22\">(a22) on the $E_8$ page</a> and <a href=\"../e7/index.html#claim-quartic\">(quartic) "
-    r"on the $E_7$ page</a>. Here the computation is done directly in the $(1,s)$ row of $M(p,q)$, whose $F$- and $R$-matrices "
-    r"are the Kauffman–Lins symbols of $U_q(sl_2)$ at $A$ (<code>outlook/a22/</code>). First uniformly in $A$: everything is a "
-    r"rational function of $A$, so one exact computation over $\mathbb Q(A)$ covers every model at once, for the relations "
-    r"$m<M$ it reaches. Morphisms are found modulo primes at random values of $A$, reconstructed as rational functions, and "
-    r"every identity is then verified exactly over $\mathbb Q(A)$.")
+section("a22", "The A₂⁽²⁾ chain in M(p,q)",
+    r"For $\phi_{1,2}$ the fundamental defect is $X=\mathcal D_{(1,1)+(1,2)}$ (a single $(1,s)$ does not feel the "
+    r"perturbation). Fusing it with itself builds a chain $T^{(1)}=X,T^{(2)},T^{(3)},\dots$, where $T^{(m)}$ contains each of "
+    r"$(1,1),\dots,(1,m+1)$ once. Write $(C)_m$ for the $m$-th relation of \eqref{eq:concl-A22}, "
+    r"$T^{(m)}(A\lambda)T^{(m)}(A^{-1}\lambda)=T^{(m)}(-\lambda)+T^{(m+1)}(\lambda)T^{(m-1)}(\lambda)$, $A=e^{i\pi p/2q}$. "
+    r"The paper's claim is that $(C)_1,\dots,(C)_{q-2}$ hold, the last one with $T^{(q-1)}=T^{(q-2)}(\lambda)$ for $p$ odd and "
+    r"$T^{(q-1)}=J\,T^{(q-2)}(-\lambda)$ for $p\equiv0$ mod 4."
+    r"<br><br><b>In general.</b> The $F$- and $R$-matrices of the $(1,s)$ row are rational functions of $A$, so one exact "
+    r"computation over $\mathbb Q(A)$ holds in every model at once, except where a denominator vanishes. This proves "
+    r"$(C)_1,\dots,(C)_4$ in every $M(p,q)$ with $q\ge9$ ($q\ge11$ for $p\equiv2$ mod 4). It says nothing about the higher "
+    r"relations or the truncation, which depend on the model."
+    r"<br><br><b>Examples.</b> The whole chain, every $(C)_m$ and the truncation, in the 15 models computed "
+    r"($p$ odd or $p\equiv0$ mod 4, $q\le11$); for $p\equiv2$ mod 4 the chain stops at $m_0=\frac{q-3}2$ (6 models); and where "
+    r"$X(\mu)X(\lambda)$ is reducible (11 models). Every step is a certified exact sequence or isomorphism. Ising and tricritical "
+    r"Ising are on their own pages: <a href=\"../e8/index.html#claim-a22\">(a22)</a> and "
+    r"<a href=\"../e7/index.html#claim-quartic\">(quartic)</a>.")
 
-@claim("gen4", "a22", r"The chain for generic $A$, $m\le3$",
-       r"(S),\quad T^{(m)}(A\lambda)X(A^{-m}\lambda)\to T^{(m+1)}(\lambda),\quad "
-       r"0\to T^{(m)}(-\lambda)\to T^{(m)}(A\lambda)T^{(m)}(A^{-1}\lambda)\to T^{(m+1)}(\lambda)T^{(m-1)}(\lambda)\to0,\quad m<4",
+@claim("gen5", "a22", r"In general: $(C)_1,\dots,(C)_4$ in every model",
+       r"(C)_m\ \text{for}\ m=1,\dots,4\quad\text{over}\ \mathbb Q(A)",
        paper=("eq:concl-A22",),
-       how=r"<code>a22runs.generic(4)</code>: over $\mathbb Q(A)$, then the exceptional values of $A$ (zeros of denominators and "
-           r"determinants), which turn out to be roots of unity of a few orders.")
-def gen4(ctx, out):
-    A22.generic(4, out)
-
-@claim("gen5", "a22", r"The chain for generic $A$, $m\le4$",
-       r"(S),\quad T^{(m)}(A\lambda)X(A^{-m}\lambda)\to T^{(m+1)}(\lambda),\quad (C)_m,\quad m<5",
-       paper=("eq:concl-A22",),
-       how=r"As (gen4), one step further: 628 matrix entries, rational functions of degree up to 56. For $p$ odd $A$ has order "
-           r"$4q$, so the exceptional orders below mean that this covers every model with $p$ odd and $q\ge9$; smaller models "
-           r"are done one by one below.", live=False)
+       how=r"Maps found modulo primes at random $A$, rebuilt as rational functions of $A$, then every identity checked exactly. "
+           r"The last check lists the orders $n$ of the roots of unity $A$ where a denominator vanishes; for $M(p,q)$, $A$ has "
+           r"order $4q$, $q$ or $2q$ ($p$ odd, $p\equiv0$, $p\equiv2$ mod 4), hence the range $q\ge9$ ($q\ge11$).", live=False)
 def gen5(ctx, out):
     A22.generic(5, out)
 
-@claim("scan", "a22", r"Where $X(\mu)X(\lambda)$ is reducible",
-       r"X(\mu)X(\lambda)\ \text{reducible}\iff \mu/\lambda\in\{e^{i\pi(2q\pm3p)/2q},\,e^{\pm i\pi p/q}\},\qquad X(\mu)X(\lambda)\cong X(\lambda)X(\mu)",
-       paper=("eq:concl-A22",),
-       how=r"On the grid $\mu/\lambda=e^{i\pi s/2q}$, $s=0,\dots,4q-1$: MeatAxe modulo a prime (an 'irreducible' answer is a "
-           r"proof, by Norton's test). The four reducible points are the two fusing relations, $(S)$ at $-A^{\pm3}$ and the fusion "
-           r"step at $A^{\pm2}$. Commutativity is a certified isomorphism at a generic ratio. 11 models.")
-def scan(ctx, out):
-    for p, q in [(3, 4), (4, 5), (3, 5), (5, 6), (3, 7), (4, 7), (6, 7), (5, 8), (4, 9), (3, 10), (6, 11)]:
-        out.text(f"$M({p},{q})$")
-        A22.scan(p, q, out)
-
-section("a22models", "The A₂⁽²⁾ chain and its truncation, model by model",
-    r"For $p$ odd or $p\equiv0$ mod 4 the chain runs up to $T^{(q-2)}$ and truncates: the last relation $(C)_{q-2}$ holds with "
-    r"$T^{(q-1)}=T^{(q-2)}(\lambda)$ ($p$ odd) or $T^{(q-1)}=J\,T^{(q-2)}(-\lambda)$ ($p\equiv0$ mod 4), $J=\mathcal D_{(1,q-1)}$. "
-    r"Every step is a certified exact sequence or isomorphism over $\mathbb Q(\zeta_{4q})$. These are all the models computed "
-    r"so far; the larger ones are recorded and run natively (<code>python run_all.py --model outlook --only m4_11</code>).")
+@claim("gen4", "a22", r"The same for $(C)_1,\dots,(C)_3$, in the browser",
+       r"(C)_m\ \text{for}\ m=1,\dots,3\quad\text{over}\ \mathbb Q(A)",
+       paper=("eq:concl-A22",), how=r"As above, one step less (about 4 s natively).")
+def gen4(ctx, out):
+    A22.generic(4, out)
 
 CHAIN = [(3, 5), (5, 6), (3, 7), (5, 7), (4, 7), (3, 8), (5, 8), (7, 8), (4, 9), (8, 9), (5, 9), (3, 10), (7, 10), (4, 11), (3, 11)]
 BREAK = [(2, 5), (2, 7), (2, 9), (6, 7), (6, 11), (10, 11)]
@@ -390,24 +375,26 @@ def _chain_claim(p, q):
     def chain_model(ctx, out, p=p, q=q):
         A22.chain(p, q, out)
     t = "T^{(q-2)}(\\lambda)" if p % 2 else "J\\,T^{(q-2)}(-\\lambda)"
-    claim(f"m{p}_{q}", "a22models", f"$M({p},{q})$: $T^{{(m)}}$ for $m\\le{q - 2}$ and the truncation",
-          rf"(C)_m,\ m=1,\dots,{q - 2},\qquad T^{{({q - 1})}}={t}",
-          paper=("eq:concl-A22",), live=q <= LIVE_Q, params={"p": p, "q": q},
-          how=rf"<code>a22runs.chain({p}, {q})</code>, in $\mathbb Q(\zeta_{{{4 * q}}})$; $A=e^{{i\pi {p}/{2 * q}}}$.")(chain_model)
+    claim(f"m{p}_{q}", "a22", f"$M({p},{q})$", rf"(C)_1,\dots,(C)_{{{q - 2}}},\qquad T^{{({q - 1})}}={t}",
+          paper=("eq:concl-A22",), live=q <= LIVE_Q, params={"p": p, "q": q})(chain_model)
 
 def _break_claim(p, q):
     def break_model(ctx, out, p=p, q=q):
         A22.breaks(p, q, out)
     m0 = (q - 3) // 2
-    claim(f"b{p}_{q}", "a22breaks", f"$M({p},{q})$: the chain stops at $m_0={m0}$",
-          rf"T^{{({m0})}}(A\lambda)X(A^{{-{m0}}}\lambda)\ \supset S,\quad 0\to K\to S\to B\to0,\quad J\,B\cong B",
-          paper=("eq:concl-A22",), live=True, params={"p": p, "q": q},
-          how=rf"<code>a22runs.breaks({p}, {q})</code>.")(break_model)
+    claim(f"b{p}_{q}", "a22", f"$M({p},{q})$: the chain stops at $m_0={m0}$",
+          rf"(C)_m\ \text{{for}}\ m<{m0};\quad T^{{({m0})}}(A\lambda)X(A^{{-{m0}}}\lambda)\ \text{{gives no new}}\ T^{{({m0 + 1})}}",
+          paper=("eq:concl-A22",), live=True, params={"p": p, "q": q})(break_model)
 
 for _p, _q in CHAIN: _chain_claim(_p, _q)
-
-section("a22breaks", "p ≡ 2 mod 4: where the chain stops",
-    r"For $p\equiv2$ mod 4 the fusion step stops producing a new $T^{(m)}$ at $m_0=\frac{q-3}2$: the fused defect has the "
-    r"quotient $T^{(m_0-1)}$ and a sub $S$ that is an extension of $K$ by a two-dimensional $B$ with $J\,B\cong B$. "
-    r"All computed models.")
 for _p, _q in BREAK: _break_claim(_p, _q)
+
+@claim("scan", "a22", r"Where $X(\mu)X(\lambda)$ is reducible (11 models)",
+       r"X(\mu)X(\lambda)\ \text{reducible}\iff \mu/\lambda\in\{-A^{\pm3},\,A^{\pm2}\},\qquad X(\mu)X(\lambda)\cong X(\lambda)X(\mu)",
+       paper=("eq:concl-A22",),
+       how=r"On the grid $\mu/\lambda=e^{i\pi s/2q}$: the only fusing relations of $X$ with itself are $(S)$ and the first step "
+           r"of the chain. Irreducibility is proved modulo a prime (Norton's test).")
+def scan(ctx, out):
+    for p, q in [(3, 4), (4, 5), (3, 5), (5, 6), (3, 7), (4, 7), (6, 7), (5, 8), (4, 9), (3, 10), (6, 11)]:
+        out.text(f"$M({p},{q})$")
+        A22.scan(p, q, out)

@@ -100,9 +100,7 @@ included, and any pair can be decomposed live.
 |---|---|
 | 1. The exceptional series and the adjoint coset field | (8.3)–(8.5) for every simple Lie algebra up to rank 12 and $E_{7+\frac12}$; the adjoint field as $\phi_{1,2}$ or $\phi_{2,1}$ of a minimal model; the $D$-series members, with $h_J$ and the number of primaries counted both from the coset and from the $D$-series modular invariant; the intermediate algebras of Landsberg–Manivel: on the sextonionic row only $E_{7+\frac12}$ has the level-2 null vector |
 | 2. $\phi_{1,3}$ in $M(2,q)$ | the multiplicities as an $A_{q-3}$ frieze and (8.6); the Conway–Coxeter triangulation of the $q$-gon; $F$-polynomials and $g$-vectors (separation formula with principal coefficients); exact comparison of the exponents in $\mathbb Z[x]/\Phi_{2(q-2)}$ |
-| 3. The $A_2^{(2)}$ chain: generic A | (8.2) uniformly in $A=e^{i\pi p/2q}$ over $\mathbb Q(A)$ for $m<4$ (live) and $m<5$ (native), with the exceptional values of $A$; where $X(\mu)X(\lambda)$ is reducible, in 11 models; pointers to `a22` (E8) and `quartic` (E7) |
-| 4. Model by model | the chain and its truncation in the 15 models computed so far ($p$ odd or $p\equiv0$ mod 4, $q\le11$, $p\le8$); models with $q\le9$ run in the browser |
-| 5. $p\equiv2$ mod 4 | where the chain stops, in 6 models |
+| 3. The $A_2^{(2)}$ chain in $M(p,q)$ | in general: (8.2) for $m\le4$ in every model with $q\ge9$, one exact computation over $\mathbb Q(A)$; then the examples: the whole chain and its truncation in 15 models ($q\le11$, $p\le8$; live for $q\le9$), where the chain stops for $p\equiv2$ mod 4 (6 models), and where $X(\mu)X(\lambda)$ is reducible (11 models) |
 
 Sections 1 and 2 are exact rational, Laurent-polynomial or cyclotomic arithmetic, with nothing searched. Sections 3–5 search
 modulo primes and certify every identity exactly, as on the model pages.

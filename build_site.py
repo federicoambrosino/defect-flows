@@ -477,21 +477,22 @@ def build_outlook(args, out_dir):
     note = recorded_note(rec)
     nrec = sum(1 for c in claims.values() if c["recorded"])
     texts = {
-        "title": "Discussion and outlook: the exceptional series and M(2,q) — interactive companion",
-        "h1": "Discussion and outlook: the exceptional series and <i>M</i>(2,<i>q</i>)",
+        "title": "Discussion and outlook: the exceptional series, M(2,q) and the A2(2) chain — interactive companion",
+        "h1": "Discussion and outlook",
         "sub": f"Interactive companion to §\\ref{{sec:conclusions}} of {PAPER}. Every statement below comes with the Python "
                "code that checks it, and cites the equation of the paper it checks.",
         "intro": '''        <p class="lead intro">§\\ref{sec:conclusions} places the $E_8$ and $E_7$ T-systems of the other two pages in a
           wider picture. This page checks the statements there that do not need a perturbed defect: why the fundamental
           defects are $\\mathcal D_{1+\\sigma}$ and $\\mathcal D_{1+\\epsilon}$ (the exceptional series), and the sub-leading
           solution of $\\phi_{1,3}$ in $M(2,q)$: the multiplicities form the Conway–Coxeter frieze of a triangulation of the
-          $q$-gon, and the exponents are given by $F$-polynomials of type $A_{q-3}$. The $A_2^{(2)}$ chain is checked on the
-          $E_8$ and $E_7$ pages. All arithmetic is exact.</p>
-''' + method_box("Nothing is searched: each statement is a finite computation, run for every model in the stated range.",
+          $q$-gon, and the exponents are given by $F$-polynomials of type $A_{q-3}$; and the $A_2^{(2)}$ chain
+          \\eqref{eq:concl-A22} of $\\phi_{1,2}$ in $M(p,q)$, in general and model by model.</p>
+''' + method_box("Sections 1 and 2 search nothing: each statement is a finite computation, run for every case in the "
+                 "stated range. Section 3 finds its maps modulo primes, as on the model pages.",
                  note, search_title="Compute",
                  certify="All arithmetic is exact: fractions for the exceptional series; integer Laurent polynomials (FLINT) "
-                         "for the friezes and $F$-polynomials; exponents compared as cyclotomic integers in "
-                         "$\\mathbb Z[x]/\\Phi_{2(q-2)}(x)$, never as floating-point numbers."),
+                         "for the friezes and $F$-polynomials; cyclotomic integers for the exponents. In section 3 every "
+                         "identity is verified exactly over $\\mathbb Q(\\zeta_{4q})$ or $\\mathbb Q(A)$."),
         "build_info": (f"Built {data['meta']['built']} from outlook; {nrec} of {len(claims)} checks recorded ({note}). "
                        "Python in the browser: Pyodide (WebAssembly) with numpy and python-flint."),
     }
