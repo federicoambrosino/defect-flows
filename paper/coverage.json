@@ -1,0 +1,83 @@
+{
+ "scope": [
+  {
+   "model": "e8",
+   "section": "sec:E8_1"
+  },
+  {
+   "model": "e8",
+   "section": "sec:E8_2"
+  },
+  {
+   "model": "e7",
+   "section": "sec:E7"
+  },
+  {
+   "model": "e7",
+   "section": "ssec:E7lishman"
+  },
+  {
+   "model": "outlook",
+   "section": "sec:conclusions"
+  }
+ ],
+ "kinds": [
+  "equation",
+  "table",
+  "figure"
+ ],
+ "notes": {
+  "eq:T871": {
+   "status": "definition",
+   "note": "names the defects of nodes 8, 7 and 1"
+  },
+  "eq:ses": {
+   "status": "argument",
+   "note": "general mechanism (block-triangular couplings); every use of it is a certified exact sequence in the checks of \\eqref{eq:E8-construction}"
+  },
+  "eq:E8-leading": {
+   "status": "definition",
+   "note": "the leading asymptotic ansatz"
+  },
+  "eq:PF1": {
+   "status": "argument",
+   "note": "leading terms of the checked T-system; not computed separately"
+  },
+  "eq:E8-orbits": {
+   "status": "todo",
+   "note": "Coxeter orbits of the E8 roots. The text says that both terms of every relation \\eqref{eq:E8-construction}, \\eqref{eq:T-rel5} were checked to be projections of root identities; the code checks the mass triangles \\eqref{eq:triangle}, \\eqref{eq:triangle2} numerically, not the root identities"
+  },
+  "eq:E8-Ysystem": {
+   "status": "literature",
+   "note": "the standard Y-system of the E8 T-system"
+  },
+  "Ising_sectors": {
+   "status": "definition",
+   "note": "the 32 sectors of the coupling plane"
+  },
+  "fig:Ising_sub1": {
+   "status": "numerics",
+   "note": "TCSA spectrum with the predicted towers; the prediction is the 3d tower plot on the E8 page"
+  },
+  "fig:Ising_sub2": {
+   "status": "numerics",
+   "note": "TCSA spectrum with the predicted towers; the prediction is the 3d tower plot on the E8 page"
+  },
+  "fig:Ising_sub3": {
+   "status": "numerics",
+   "note": "TCSA spectrum with the predicted towers; the prediction is the 3d tower plot on the E8 page"
+  },
+  "eq:E7-leading": {
+   "status": "definition",
+   "note": "the leading asymptotic ansatz"
+  },
+  "eq:E7-IR": {
+   "status": "argument",
+   "note": "follows from the leading terms of the checked T-system and \\eqref{TIMD1eps}, \\eqref{TIM_sig_asymp}"
+  },
+  "eq:concl-A1": {
+   "status": "literature",
+   "note": "the Hirota relation of the $\\phi_{1,3}$ defects and its truncation, proved in the maths paper; the $M(2,q)$ checks of the outlook page start from it"
+  }
+ }
+}

@@ -1,5 +1,7 @@
-"""
-claims.py -- the statements of Section 6.2 and of the appendix, each with the code that checks it.
+r"""
+claims.py -- the computational statements of the paper about the E8 T-system (sections labelled sec:E8_1 and
+sec:E8_2, and appendix sec_Appendix_Ising), each with the code that checks it. Paper references are LaTeX labels:
+the `paper` argument of @claim and \eqref{...} / \ref{...} in the texts; the website shows them as numbers.
 
 Every claim is a function  f(ctx, out)  registered with @claim(...).  The decorator stores the
 statement (LaTeX), a short explanation of why the computation proves it, and the paper label;
@@ -37,7 +39,8 @@ class Claim:
 def claim(id, section, title, statement, paper=None, how="", live=True, cost="fast", params=None):
     """register a check.  live=False: too heavy for the browser (run with run_all.py)."""
     def deco(fn):
-        CLAIMS[id] = Claim(fn, id=id, section=section, title=title, statement=statement, paper=paper,
+        CLAIMS[id] = Claim(fn, id=id, section=section, title=title, statement=statement,
+                           paper=(paper,) if isinstance(paper, str) else tuple(paper or ()),
                            how=how, live=live, cost=cost, params=params or {})
         return fn
     return deco
@@ -69,14 +72,14 @@ section("fusion", "Defects as quiver representations, and their fusion",
     r"isomorphism class of $X$, i.e. it is invariant under $h_{ab}\to g_a h_{ab} g_b^{-1}$, and in perturbation theory it "
     r"depends on the couplings only through traces of closed paths, that is of words in "
     r"$t_1=h_{\sigma1}h_{1\sigma}$ and $t_\epsilon=h_{\sigma\epsilon}h_{\epsilon\sigma}$. "
-    r"Fusion is the operation (4.10) on representations. If $0\to S\to Z\to Q\to0$ is exact, the arrows of $Z$ are block "
+    r"Fusion is the operation \eqref{fusion_couplings} on representations. If $0\to S\to Z\to Q\to0$ is exact, the arrows of $Z$ are block "
     r"triangular in an adapted basis and $\mathcal D_Z=\mathcal D_S+\mathcal D_Q$: every fusing relation on this page is "
     r"established as an exact sequence. All computations are exact over $K=\mathbb Q(w)$, $w=\zeta^{1/2}=e^{i\pi/16}$.")
 
 @claim("fund", "fusion", "The fundamental defect, rotations of the coupling, and homogeneity",
        r"\begin{gathered}\mathcal D_{1+\sigma}(\lambda):\ V=(\mathbb C,\mathbb C,0),\ h_{1\sigma}=1,\ h_{\sigma1}=\lambda,\\"
        r"T(u)=\mathcal D_{1+\sigma}(\zeta^{u/2}\lambda),\qquad (A\otimes B)^{(c)}\cong A^{(c)}\otimes B^{(c)}\end{gathered}",
-       paper="fusion_couplings",
+       paper=('fusion_couplings', 'eq:Tdef'),
        how=r"Under $h_{ab}\to g_ah_{ab}g_b^{-1}$ only $t_1=h_{\sigma1}h_{1\sigma}=\lambda$ is invariant, so "
            r"$h_{1\sigma}=1$ fixes the gauge. A closed path of length $2\ell$ contains $\ell$ arrows into $\sigma$; "
            r"multiplying those arrows by $c$ (the representation $X^{(c)}$) therefore realises $\lambda\to c\lambda$, and "
@@ -101,9 +104,9 @@ def fund(ctx, out):
        r"f_{\sigma1}=\begin{pmatrix}\mu&\frac{1}{\sqrt2}\\\lambda&\frac{\zeta}{\sqrt2}\end{pmatrix},\\ "
        r"f_{\sigma\epsilon}=\frac{1}{\sqrt2}\begin{pmatrix}1\\\zeta^{-3}\end{pmatrix},\quad "
        r"f_{\epsilon\sigma}=\begin{pmatrix}\lambda&\zeta^3\mu\end{pmatrix}\end{gathered}",
-       paper="eq:fused11",
+       paper=('gen_fus_I',),
        how=r"The fused spaces are $V_1=(1,1)\oplus(\sigma,\sigma)$, $V_\sigma=(1,\sigma)\oplus(\sigma,1)$, "
-           r"$V_\epsilon=(\sigma,\sigma)$, and (4.10) gives the arrows (unitary gauge; the paper's gauge has "
+           r"$V_\epsilon=(\sigma,\sigma)$, and \eqref{fusion_couplings} gives the arrows (unitary gauge; the paper's gauge has "
            r"$f_{\sigma\epsilon}/2$). Every entry is affine in $(\lambda,\mu)$, so equality at three non-collinear "
            r"points proves the identity for all $\lambda,\mu$.")
 def fusion11(ctx, out):
@@ -124,9 +127,9 @@ def fusion11(ctx, out):
        r"\begin{gathered}\mu=\zeta\lambda:\quad f_{\sigma1}f_{1\sigma}=\Lambda\,t_1^{(0)},\quad f_{\sigma\epsilon}f_{\epsilon\sigma}=\Lambda\,t_\epsilon^{(0)},"
        r"\quad \Lambda=\zeta^{1/2}\lambda,\\ t_1^{(0)}=\zeta^{-1/2}\begin{pmatrix}\zeta+2^{-1/2}&\zeta+2^{-1/2}\\1+\zeta 2^{-1/2}&1+\zeta 2^{-1/2}\end{pmatrix},"
        r"\quad t_\epsilon^{(0)}=\frac{\zeta^{-1/2}}{2\sqrt2}\begin{pmatrix}1&i\\\zeta^{-3}&\zeta\end{pmatrix}\end{gathered}",
-       paper="t1teps",
+       paper=('t1teps0', '1+2+1 defect app'),
        how=r"In the paper's gauge ($f_{\sigma\epsilon}\to f_{\sigma\epsilon}/2$) the loops of the fused representation at "
-           r"$\mu=\zeta\lambda$ are compared with the matrices of the Ising appendix. Both sides are polynomials of degree "
+           r"$\mu=\zeta\lambda$ are compared with the matrices \eqref{t1teps0} of appendix \ref{sec_Appendix_Ising}. Both sides are polynomials of degree "
            r"at most 2 in $\lambda$, so three values of $\lambda$ prove the identity.")
 def t0(ctx, out):
     t10 = QMat.from_entries([[ZETA + SQRT2.inv(), ZETA + SQRT2.inv()],
@@ -143,7 +146,7 @@ def t0(ctx, out):
 @claim("commute", "fusion", "The defects commute",
        r"\begin{gathered}\mathcal D_{1+\sigma}(\lambda)\mathcal D_{1+\sigma}(\mu)\cong\mathcal D_{1+\sigma}(\mu)\mathcal D_{1+\sigma}(\lambda)"
        r"\ \text{ for }\ \mu/\lambda\notin\{\zeta^{\pm1},\zeta^{\pm6}\},\\ [\mathcal D_{1+\sigma}(\lambda),\mathcal D_{1+\sigma}(\mu)]=0\end{gathered}",
-       paper="app:E8-commutativity",
+       paper=('eq:E8-Tsystem',),
        how=r"With $A=f_{1\sigma}$, $A'$ the same for the opposite order, $a=\det A$, $\Delta=\zeta^6\lambda-\mu$ and "
            r"$P=\begin{pmatrix}(\zeta^6-1)\lambda&\zeta^3(\lambda-\mu)\\\zeta^3(\lambda-\mu)&(\zeta^6-1)\mu\end{pmatrix}$, "
            r"the maps $S_1=A'P\,\mathrm{adj}A$, $S_\sigma=aP$, $S_\epsilon=a\Delta$ intertwine the two fusions. The residuals "
@@ -207,7 +210,7 @@ def _report_construction(out, ses, node):
 
 @claim("c7", "construction", "Node 7 from two fundamental defects",
        r"\mathcal D_{1+\sigma}(\zeta^{1/2}\lambda)\,\mathcal D_{1+\sigma}(\zeta^{-1/2}\lambda)=\mathcal D_1+\mathcal D_{1+2\sigma+\epsilon}(\lambda)",
-       paper="eq:c7", how=r"$T_8(u+1)T_8(u-1)=1+T_7(u)$: the identity defect $\mathcal D_1$ embeds uniquely; the quotient defines $X_7$.")
+       paper=('eq:c7', 'eq:T-rel1', 'Ising_rel1', 'eq:E8-polys-8'), how=r"$T_8(u+1)T_8(u-1)=1+T_7(u)$: the identity defect $\mathcal D_1$ embeds uniquely; the quotient defines $X_7$.")
 def c7(ctx, out):
     X = ctx.X                                       # D_{1+sigma} at lambda = 1
     Z = fuse(X.shift(+1), X.shift(-1))              # D(zeta^{1/2} lambda) D(zeta^{-1/2} lambda)
@@ -218,7 +221,7 @@ def c7(ctx, out):
 
 @claim("c6", "construction", "Node 6",
        r"\mathcal D_{1+\sigma}(\zeta\lambda)\,\mathcal D_{1+2\sigma+\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_{1+\sigma}(\zeta^{-1}\lambda)+\mathcal D_{2+3\sigma+3\epsilon}(\lambda)",
-       paper="eq:c6", how=r"$T_8(u+2)T_7(u-1)=T_8(u-2)+T_6(u)$.")
+       paper=('eq:c6', 'eq:E8-polys'), how=r"$T_8(u+2)T_7(u-1)=T_8(u-2)+T_6(u)$.")
 def c6(ctx, out):
     ctx.require(7)
     X, T7 = ctx.X, ctx.T[7]
@@ -230,7 +233,7 @@ def c6(ctx, out):
 
 @claim("c5", "construction", "Node 5",
        r"\mathcal D_{1+\sigma}(\zeta^{3/2}\lambda)\,\mathcal D_{2+3\sigma+3\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_{1+2\sigma+\epsilon}(\zeta^{-1}\lambda)+\mathcal D_{4+6\sigma+5\epsilon}(\lambda)",
-       paper="eq:c5", how=r"$T_8(u+3)T_6(u-1)=T_7(u-2)+T_5(u)$.")
+       paper=('eq:c5', 'eq:E8-polys'), how=r"$T_8(u+3)T_6(u-1)=T_7(u-2)+T_5(u)$.")
 def c5(ctx, out):
     ctx.require(6, 7)
     X, T6, T7 = ctx.X, ctx.T[6], ctx.T[7]
@@ -242,7 +245,7 @@ def c5(ctx, out):
 
 @claim("c4", "construction", "Node 4",
        r"\mathcal D_{1+\sigma}(\zeta^{2}\lambda)\,\mathcal D_{4+6\sigma+5\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_{2+3\sigma+3\epsilon}(\zeta^{-1}\lambda)+\mathcal D_{8+12\sigma+8\epsilon}(\lambda)",
-       paper="eq:c4", how=r"$T_8(u+4)T_5(u-1)=T_6(u-2)+T_4(u)$.")
+       paper=('eq:c4', 'eq:E8-polys'), how=r"$T_8(u+4)T_5(u-1)=T_6(u-2)+T_4(u)$.")
 def c4(ctx, out):
     ctx.require(5, 6)
     X, T5, T6 = ctx.X, ctx.T[5], ctx.T[6]
@@ -254,7 +257,7 @@ def c4(ctx, out):
 
 @claim("c1", "construction", "Node 1",
        r"\mathcal D_{1+\sigma}(\zeta^{3}\lambda)\,\mathcal D_{1+\sigma}(\zeta^{-3}\lambda)=\mathcal D_{1+\sigma}(-\lambda)+\mathcal D_{1+\sigma+\epsilon}(\lambda)",
-       paper="eq:c1", how=r"$T_8(u+6)T_8(u-6)=T_8(u+16)+T_1(u)$; note $\zeta^8=-1$.")
+       paper=('eq:c1', 'eq:T-rel4', 'Ising_rel4b', 'eq:E8-polys', 'eq:concl-A22'), how=r"$T_8(u+6)T_8(u-6)=T_8(u+16)+T_1(u)$; note $\zeta^8=-1$.")
 def c1(ctx, out):
     X = ctx.X
     Z = fuse(X.shift(+6), X.shift(-6))              # D(zeta^3 lambda) D(zeta^{-3} lambda)
@@ -265,7 +268,7 @@ def c1(ctx, out):
 
 @claim("c3", "construction", "Node 3",
        r"\mathcal D_{1+\sigma+\epsilon}(\zeta^{1/2}\lambda)\,\mathcal D_{1+\sigma+\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_1+\mathcal D_{2+4\sigma+3\epsilon}(\lambda)",
-       paper="eq:c3", how=r"$T_1(u+1)T_1(u-1)=1+T_3(u)$.")
+       paper=('eq:c3', 'eq:E8-polys-3'), how=r"$T_1(u+1)T_1(u-1)=1+T_3(u)$.")
 def c3(ctx, out):
     ctx.require(1)
     T1 = ctx.T[1]
@@ -277,7 +280,7 @@ def c3(ctx, out):
 
 @claim("c2", "construction", "Node 2",
        r"\mathcal D_{1+\sigma}(\zeta^{5/2}\lambda)\,\mathcal D_{1+\sigma+\epsilon}(\zeta^{-3/2}\lambda)=\mathcal D_{1+\sigma}(\zeta^{-9/2}\lambda)+\mathcal D_{1+2\sigma+2\epsilon}(\lambda)",
-       paper="eq:c2", how=r"$T_8(u+5)T_1(u-3)=T_8(u-9)+T_2(u)$.")
+       paper=('eq:c2', 'eq:E8-polys'), how=r"$T_8(u+5)T_1(u-3)=T_8(u-9)+T_2(u)$.")
 def c2(ctx, out):
     ctx.require(1)
     X, T1 = ctx.X, ctx.T[1]
@@ -289,7 +292,7 @@ def c2(ctx, out):
 
 @claim("bricks", "construction", "The eight defects are indecomposable",
        r"\mathrm{End}(X_a)=\mathbb C\,\mathbf 1\qquad (a=1,\dots,8)",
-       paper="sec:E8_1",
+       paper=('eq:E8-construction',),
        how=r"A modular Hom dimension is an upper bound for the exact one (ranks can only drop under reduction), "
            r"and $\mathbf 1\in\mathrm{End}(X_a)$. Dimension 1 modulo a prime therefore proves $\mathrm{End}(X_a)=\mathbb C$.")
 def bricks(ctx, out):
@@ -308,7 +311,7 @@ def _cosq(k):                                        # cos(k pi/16) in Q(w)
        r"t_\epsilon=\begin{pmatrix}c_{11}&-\kappa\\-\kappa&c_{22}\end{pmatrix},\\ "
        r"c_{11}=\cos\tfrac{3\pi}{16}-\cos\tfrac{7\pi}{16},\quad c_{22}=(\sqrt2-1)\cos\tfrac{3\pi}{16}+\cos\tfrac{5\pi}{16},\quad "
        r"\kappa=\frac{\cos\frac{\pi}{16}}{\sqrt{2+2\sqrt2-2\cos\frac{\pi}{8}}}\end{gathered}",
-       paper="eq:D1+2s+2e",
+       paper=('t1teps', 'sim_tr1', 'sim_tr2'),
        how=r"Representations are compared through gauge invariants, since the bases differ. For "
            r"$\mathcal D_{1+2\sigma+\epsilon}$, with $\det t_1=\det t_\epsilon=0$, the traces of all words are functions "
            r"of $(\mathrm{tr}\,t_1,\mathrm{tr}\,t_\epsilon,\mathrm{tr}\,t_1t_\epsilon)$; these agree with the paper's "
@@ -345,7 +348,7 @@ def couplings(ctx, out):
 
 @claim("spectra", "construction", "Real non-negative loop spectra",
        r"\mathrm{spec}\,t_1,\ \mathrm{spec}\,t_\epsilon\subset\mathbb R_{\ge0}\qquad\text{for all eight defects}",
-       paper="sec:E8_1",
+       paper=('sec:E8_1',),
        how=r"Eigenvalues are computed numerically in double precision from the exact matrices (paper gauge). "
            r"This check is numerical.")
 def spectra(ctx, out):
@@ -386,10 +389,10 @@ for _a in [8, 7, 1, 2, 6, 3, 5, 4]:
     _nb = " ".join(f"T_{{{b}}}(u)" for b in NBR_ORDER[_a])
     claim(f"t{_a}", "tsystem", f"Node {_a}",
           rf"T_{{{_a}}}(u+1)\,T_{{{_a}}}(u-1)=1+{_nb}",
-          paper="eq:E8-Tsystem",
+          paper=("eq:E8-Tsystem", "eq:E8-Tsystem-explicit"),
           how={8: "Two-dimensional fusion; the quotient is $X_7$.",
                7: "The neighbour product $T_6T_8$ has dimension vector $(5,8,6)$.",
-               1: "The quotient is $X_3$, by construction (c3); here it is re-derived independently.",
+               1: r"The quotient is $X_3$, by construction \eqref{eq:c3}; here it is re-derived independently.",
                2: "The quotient is isomorphic to $X_4$, constructed through the chain 7, 6, 5, 4.",
                6: "Neighbour product $T_5T_7$, 72-dimensional: cyclic-vector method.",
                3: "Neighbour product $T_1T_4$, 96-dimensional.",
@@ -435,7 +438,7 @@ def _cubic(x, u):
 @claim("groebner", "algebraic", "The cubic relation implies the E8 T-system",
        r"\begin{gathered}n_a=T_a(u+1)T_a(u-1)-1-\prod_{b\sim a}T_b(u):\\ n_8=n_7=n_6=n_5=n_1=0,\quad n_2,n_3\in I,\quad "
        r"g\,n_4\in I,\quad g=x(u-3)^2+x(u-3)+1\end{gathered}",
-       paper="Ising_rel_cubic",
+       paper=('eq:cubic-via-T', 'Ising_rel_cubic', 'eq:E8-Tsystem-explicit'),
        how=r"$I$ is the ideal generated by the 16 shifts of the cubic relation "
            r"$x(u-12)x(u)x(u+12)+x(u+16)+1=x(u-12)x(u-10)+x(u+10)x(u+12)+x(u-6)x(u+6)$. Its Gröbner basis "
            r"(degrevlex over $\mathbb Q$, FLINT's Buchberger algorithm) decides membership by normal forms. "
@@ -464,13 +467,35 @@ def groebner(ctx, out):
     out.check("(T-rel5) at u-12 is the cubic: c(0) = x(-12) T_1(6) - T_1(0) - T_7(11)",
               _cubic(x, 0) == x(-12) * T[1](6) - T[1](0) - T[7](11))
 
+@claim("a22", "algebraic", r"The $A_2^{(2)}$ chain of $\mathcal D_{1+\sigma}$ and its truncation",
+       r"\begin{gathered}T^{(1)}=x,\quad T^{(2)}=T_1:\qquad x(u+6)\,x(u-6)=T_1(u)+x(u+16),\\"
+       r"T_1(u+6)\,T_1(u-6)-T_1(u)\,x(u)-T_1(u+16)\in I\end{gathered}",
+       paper=("eq:concl-A22", "eq:T-rel1", "eq:T-rel4", "Ising_rel_cubic"),
+       how=r"For Ising, $p=3$, $q=4$: the rotation $e^{i\pi p/2q}=e^{3i\pi/8}$ is 6 units of $\pi/16$ and $-\lambda$ is 16 units. "
+           r"The first relation of \eqref{eq:concl-A22} is \eqref{eq:c1}, i.e. the definition of $T_1$; the second, with the "
+           r"truncation $T^{(3)}=T^{(2)}(\lambda)$ that holds for odd $p$, lies in the ideal $I$ of the 16 shifts of the cubic "
+           r"\eqref{Ising_rel_cubic} (Gröbner normal forms, as in (groebner)). So the cubic is the truncation of the chain, "
+           r"as stated in §\ref{sec:conclusions}.")
+def a22(ctx, out):
+    R, x = _ring()
+    T = _polys(x)
+    G, done = flint.fmpz_mpoly_vec([_cubic(x, 2 * k) for k in range(16)], R).buchberger_naive(limits=(2000, 200000, 4000))
+    G = G.autoreduction()
+    us = range(0, 32, 2)
+    out.check(r"$m=1$: $x(u+6)x(u-6)=T^{(2)}(u)+x(u+16)$ with $T^{(2)}=T_1$, identically",
+              all(T[8](u + 6) * T[8](u - 6) - T[1](u) - T[8](u + 16) == 0 for u in us))
+    c2 = [T[1](u + 6) * T[1](u - 6) - T[1](u) * T[8](u) - T[1](u + 16) for u in us]
+    out.check(r"$m=2$ with $T^{(3)}=T^{(2)}(\lambda)$: $T_1(u+6)T_1(u-6)=T_1(u)\,x(u)+T_1(u+16)$ modulo the cubic, all 16 shifts",
+              done and all(c.reduction_primitive_part(G) == 0 for c in c2))
+    out.check(r"it is not an identity of the variables alone: the truncation needs the cubic", all(c != 0 for c in c2))
+
 def _ising_mul(a, b):
     a1, s1, e1 = a; a2, s2, e2 = b
     return (a1 * a2 + s1 * s2 + e1 * e2, a1 * s2 + s1 * a2 + s1 * e2 + e1 * s2, a1 * e2 + e1 * a2 + s1 * s2)
 
 @claim("ginv", "algebraic", "The factor g is invertible; exceptional solutions of the cubic",
        r"g\big|_{\lambda=0}=4+3\sigma+\epsilon,\qquad (4+3\sigma+\epsilon)^{-1}=\tfrac{1}{21}(11-9\sigma+4\epsilon)",
-       paper="sec:E8_1",
+       paper=('eq:E8-Tsystem-explicit',),
        how=r"At $\lambda=0$, $x=1+\sigma$ in the Ising fusion ring, so $g=x^2+x+1=4+3\sigma+\epsilon$, which is invertible. "
            r"Hence $g(\lambda)$ is invertible near $\lambda=0$, $n_4=0$ there, and everywhere by analyticity. "
            r"The points $y_{\rm even}=-1-\omega$, $y_{\rm odd}=\omega$ with $\omega^2+\omega+1=0$ solve the cubic but not "
@@ -493,7 +518,7 @@ def ginv(ctx, out):
 
 @claim("uv", "algebraic", "UV contents and constant solutions",
        r"X_a\big|_{\lambda=0}\ \text{as in the table},\qquad X_a^2=1+\prod_{b\sim a}X_b\ \text{in the Ising fusion ring}",
-       paper="eq:E8-polys",
+       paper=('fig:E8', 'tab:E8nodes'),
        how=r"At $\lambda=0$ the polynomials reduce to the fusion ring, with $\sigma^2=1+\epsilon$, $\sigma\epsilon=\sigma$, "
            r"$\epsilon^2=1$. Evaluating with the three characters $(\sigma,\epsilon)\mapsto(\sqrt2,1),(-\sqrt2,1),(0,-1)$ gives the "
            r"constant solutions of the T-system in the three bulk sectors.")
@@ -522,9 +547,9 @@ def uv(ctx, out):
 @claim("generic", "algebraic", "Identities of generic T-system solutions",
        r"\begin{gathered}T_a(u+32)=T_a(u),\quad T_8(u+6)T_8(u-6)=T_8(u+16)+T_1(u),\ \dots,\ \text{cubic};\\"
        r"\text{but }(0,1,-1,0,1,0,-1,0)\ \text{solves the T-system and not the cubic}\end{gathered}",
-       paper="Ising_rel4",
+       paper=('eq:Tperiod', 'eq:T-rel', 'eq:cubic-via-T'),
        how=r"Random complex initial data on the two parity classes are propagated with "
-           r"$T_a(u+1)=(1+\prod_bT_b(u))/T_a(u-1)$, and the relations of §6.2 are evaluated at $u\in[80,112)$. "
+           r"$T_a(u+1)=(1+\prod_bT_b(u))/T_a(u-1)$, and the relations of §\ref{sec:E8_1} are evaluated at $u\in[80,112)$. "
            r"This check is numerical; the counterexample is exact.")
 def generic(ctx, out):
     rng = random.Random(7)
@@ -567,7 +592,7 @@ section("masses", "Masses and fusing angles",
 
 @claim("pf", "masses", "Perron–Frobenius masses and the wedge",
        r"2\cos\tfrac{\pi}{30}\,f_a=\sum_bI_{ab}f_b\ \Rightarrow\ \frac{f_a}{f}=\frac{m_a}{m_1},\qquad |\arg\lambda|<\tfrac{15\pi}{16}",
-       paper="eq:PF2",
+       paper=('eq:PF2', 'eq:fa-masses', 'tab:E8nodes'),
        how=r"Numerical diagonalisation of the $E_8$ incidence matrix. The product dominates the 1 in the T-system iff "
            r"$\mathrm{Re}(2\cos\frac{\pi}{30}m_ae^{i\pi u/30})>0$, i.e. $|u|<15$, i.e. $|\arg\lambda|<15\pi/16$.")
 def pf(ctx, out):
@@ -583,16 +608,16 @@ def pf(ctx, out):
 @claim("angles", "masses", "Both terms of every constructing relation are bound states",
        r"\begin{gathered}T_a(u+s)T_b(u-r)=T_d(u+v)+T_c(u):\\ m_ae^{i\pi s/30}+m_be^{-i\pi r/30}=m_c,\quad "
        r"m_ae^{i\pi(s-32)/30}+m_be^{-i\pi r/30}=m_de^{i\pi v/30}\end{gathered}",
-       paper="sec:E8_1",
+       paper=('eq:generic-rel', 'eq:triangle', 'eq:triangle2'),
        how=r"The first channel is the mass triangle at fusing angle $U=(s+r)\pi/30$. Shifting the first factor by a full "
            r"turn leaves the defect operator unchanged but moves the asymptotic expansion to another sheet; the second "
            r"term is then the bound state at angle $(32-s-r)\pi/30$ (the vacuum at angle $\pi$). Numerical.")
 def angles(ctx, out):
     m, _ = masses()
     st = math.pi / 30
-    rels = [("(c7)", 8, 1, 8, 1, 7, 0, 0), ("(c6)", 8, 2, 7, 1, 6, 8, -2), ("(c5)", 8, 3, 6, 1, 5, 7, -2),
-            ("(c4)", 8, 4, 5, 1, 4, 6, -2), ("(c1)", 8, 6, 8, 6, 1, 8, -16), ("(c3)", 1, 1, 1, 1, 3, 0, 0),
-            ("(c2)", 8, 5, 1, 3, 2, 8, -9), ("(Ising_rel6)", 8, 12, 1, 6, 1, 7, -11)]
+    rels = [(r"\eqref{eq:c7}", 8, 1, 8, 1, 7, 0, 0), (r"\eqref{eq:c6}", 8, 2, 7, 1, 6, 8, -2), (r"\eqref{eq:c5}", 8, 3, 6, 1, 5, 7, -2),
+            (r"\eqref{eq:c4}", 8, 4, 5, 1, 4, 6, -2), (r"\eqref{eq:c1}", 8, 6, 8, 6, 1, 8, -16), (r"\eqref{eq:c3}", 1, 1, 1, 1, 3, 0, 0),
+            (r"\eqref{eq:c2}", 8, 5, 1, 3, 2, 8, -9), (r"\eqref{Ising_rel6}", 8, 12, 1, 6, 1, 7, -11)]
     rows = []
     for name, a, s, b, r, c, d, v in rels:
         z1 = m[a] * cmath.exp(1j * st * s) + m[b] * cmath.exp(-1j * st * r)
@@ -604,7 +629,7 @@ def angles(ctx, out):
 
 @claim("poles", "masses", "Bound-state poles of S_11 and S_12",
        r"S_{11}:\ U\in\{2,12,20\}\to m_3,m_2,m_1;\qquad S_{12}:\ U\in\{8,14,18,24\}\to m_4,m_3,m_2,m_1\qquad(\times\tfrac{\pi}{30})",
-       paper="sec:E8_1",
+       paper=('sssec:ZamE8',),
        how=r"All triangles $e^{i\pi s/30}+m_be^{-i\pi(U-s)/30}=m_c$ with integer angles are enumerated. The same positions "
            r"appear algebraically as the reducible products in the explorer below. Numerical.")
 def poles(ctx, out):
@@ -626,7 +651,7 @@ def poles(ctx, out):
 # 6. frieze
 # ----------------------------------------------------------------------------------------------
 section("frieze", "Multiplicities of subleading defects",
-    r"The multiplicities $t_k[n]$ of the defects that appear in the 32 sectors (§6.3) form an $E_8$ frieze.")
+    r"The multiplicities $t_k[n]$ of the defects that appear in the 32 sectors (§\ref{sec:E8_2}) form an $E_8$ frieze.")
 
 TABLE_TK = {  # Table tab:solutionII, n = 0..15
     1: [1, 2, 3, 3, 5, 8, 13, 34, 58, 37, 39, 63, 102, 165, 166, 103],
@@ -641,7 +666,7 @@ TABLE_TK = {  # Table tab:solutionII, n = 0..15
 
 @claim("frieze", "frieze", "The table is an E8 frieze generated by a seed of 1's",
        r"t_k[n+1]\,t_k[n-1]=1+\prod_{l\sim k}t_l[n],\qquad t_k[-1]=t_k[0]=1,\qquad t_k[31-n]=t_k[n]",
-       paper="tab:solutionII",
+       paper=('T-mult', 'tab:solutionII', 'sec:conclusions'),
        how=r"Exact integer arithmetic: the mesh rule holds in all 32 sectors, and the recursion from the seed is integral "
            r"at every step and reproduces the table.")
 def frieze(ctx, out):
@@ -667,45 +692,52 @@ def frieze(ctx, out):
 # 7. sub-leading towers in 3d
 # ----------------------------------------------------------------------------------------------
 section("towers", "Sub-leading towers in 3d",
-    r"In the sector $S_n=(\frac{n\pi}{16},\frac{(n+1)\pi}{16})$ of $\theta=\arg\lambda\in(0,2\pi)$, "
-    r"$\mathcal D_{X_a}(\lambda)\sim\sum_{c\in C_a(n)}\mathrm{mult}(c)\,e^{c\,\mu\lambda^{8/15}}\,\mathcal D_1$ with $\mu>0$. "
-    r"A step $u\to u+1$ moves one sector and multiplies $\lambda^{8/15}$ by $\omega=e^{i\pi/30}$, so for the multisets of "
-    r"exponents the T-system reads $\omega\,C_a(n+1)\oplus\omega^{-1}C_a(n-1)=\{0\}\cup\bigoplus_{b\sim a}C_b(n)$ "
-    r"($\oplus$: sums, with multiplicities), with the seed $C_a(-1)=C_a(0)=\{M_a\}$, $M_a$ the mass at node $a$ ($M_8=m_1=1$). For $Y_a(n)=\omega^nC_a(n)$ and "
-    r"$y_a(n)=\sum_{c\in Y_a(n)}e^c$ this is $y_a(n+1)\,y_a(n-1)=1+\prod_{b\sim a}y_b(n)$ over $\mathbb N[\mathbb C]$. It is "
-    r"solved exactly as Laurent polynomials in $u_b=y_b(-1)$, $v_b=y_b(0)$, specialised to $u_b=e^{\omega^{-1}M_b}$, "
-    r"$v_b=e^{M_b}$; the multiplicities $|C_a(n)|$ are the frieze above. A tower $c$ is drawn as "
-    r"$\theta\mapsto(\theta,\mathrm{Im}\,f_c,\mathrm{Re}\,f_c)$, $f_c(\theta)=-\frac{c}{M_a}e^{8i\theta/15}$, on the sectors "
-    r"where it is present: an arc of a helix of radius $|c|/M_a$. Since $|e^{c\mu\lambda^{8/15}}|=e^{-M_a\mu\,\mathrm{Re}f_c\,|\lambda|^{8/15}}$, "
-    r"larger $\mathrm{Re}\,f_c$ means more suppressed.")
+    r"In sector $n$, $\frac{n\pi}{16}<\theta<\frac{(n+1)\pi}{16}$ with $\theta=\arg\lambda\in(0,2\pi)$ \eqref{Ising_sectors}, "
+    r"the defect of node $k$ behaves as $\sum_iN^1_{ink}\,\mathcal D_1\,e^{-f\,b_1(i,n,k)\,\lambda^{8/15}}$ \eqref{Ising_sub_exp2}, "
+    r"with $f=f_8<0$ as in \eqref{eq:E8-leading}. Write $b$ for an exponent $b_1(i,n,k)$ and $\mathcal B_k[n]$ for the exponents "
+    r"of sector $n$, counted with their multiplicities $N^1_{ink}$, so that $|\mathcal B_k[n]|=t_k[n]$. "
+    r"A step $u\to u+1$ moves one sector and multiplies $\lambda^{8/15}$ by $\omega=e^{i\pi/30}$, so for the exponents the T-system "
+    r"reads $\omega\,\mathcal B_k[n+1]\oplus\omega^{-1}\mathcal B_k[n-1]=\{0\}\cup\bigoplus_{l\sim k}\mathcal B_l[n]$ ($\oplus$: sums, "
+    r"with multiplicities), with the seed $\mathcal B_k[-1]=\mathcal B_k[0]=\{f_k/f\}$, $f_k/f=m_{i(k)}/m_1$ \eqref{eq:fa-masses}. "
+    r"For $y_k[n]=\sum_{b\in\omega^n\mathcal B_k[n]}e^b$ this is $y_k[n+1]\,y_k[n-1]=1+\prod_{l\sim k}y_l[n]$ over "
+    r"$\mathbb N[\mathbb C]$, which at $e^b\to1$ is the frieze \eqref{T-mult}. It is solved exactly as Laurent polynomials in "
+    r"$u_l=y_l[-1]$, $v_l=y_l[0]$, specialised to $u_l=e^{\omega^{-1}f_l/f}$, $v_l=e^{f_l/f}$. "
+    r"A tower is one exponent $b$ (the $b^{(k)}_s$ of the paper) followed through its window $\chi_{n,m}$, the sectors "
+    r"$\frac{n\pi}{16}<\theta<\frac{m\pi}{16}$ where it is present. It is drawn as "
+    r"$\theta\mapsto(\theta,\mathrm{Im}\,\mathcal E_b,\mathrm{Re}\,\mathcal E_b)$ with $\mathcal E_b(\theta)=\frac{f}{|f_k|}\,b\,e^{8i\theta/15}$, "
+    r"the free energy density of the term in units of $|f_k|$ (Figure \ref{fig:complete_Sauron} for $k=8$): an arc of a helix "
+    r"of radius $|b|\,f/f_k$. Since $|e^{-fb\lambda^{8/15}}|=e^{-|f_k|\,\mathrm{Re}\,\mathcal E_b\,|\lambda|^{8/15}}$, larger "
+    r"$\mathrm{Re}\,\mathcal E_b$ means more suppressed.")
 
 def _cfmt(z): return f"{z.real:.4f}{z.imag:+.4f}i"
 
 @claim("towers", "towers", "The 170 towers of the fundamental defect",
-       r"\textstyle\bigcup_{n=0}^{31}C_8(n)\ \text{has 170 elements: } m_1\ (S_0\text{–}S_{30}),\ "
-       r"w\,m_1\ (S_1\text{–}S_{31}),\ w=e^{-16\pi i/15},\ \text{and 168 sub-leading towers}",
-       how=r"The part of the T-system that reaches $C_8(14)$ and $C_8(15)$ (94 entries) is computed exactly as Laurent "
-           r"polynomials in the seed variables; $S_{16},\dots,S_{31}$ follow from the reflection "
-           r"$C_a(31-n)=w\,\overline{C_a(n)}$, proved in (march). Exponents are compared exactly in "
-           r"$\mathbb Z[\omega]=\mathbb Z[x]/\Phi_{60}(x)$. A tower $c$ switching on or off at the ray $\theta=r\pi/16$ must be "
-           r"phase-aligned with and subdominant to a tower $d$ present on both sides, $f_c-f_d\in\mathbb R_{>0}$, i.e. "
-           r"$(d-c)\,\omega^r\in\mathbb R_{>0}$: tested exactly. The eye inequalities are sampled at 7 interior points of "
-           r"every sector of every window.")
+       r"\textstyle\bigcup_{n=0}^{31}\mathcal B_8[n]\ \text{has 170 distinct exponents: } b=1\ (\chi_{0,31}),\ "
+       r"b=\omega^{28}=e^{-16\pi i/15}\ (\chi_{1,32}),\ \text{and 168 sub-leading towers}",
+       how=r"The part of the T-system that reaches $\mathcal B_8[14]$ and $\mathcal B_8[15]$ (94 entries) is computed exactly as "
+           r"Laurent polynomials in the seed variables; sectors $16,\dots,31$ follow from the reflection "
+           r"$\mathcal B_k[31-n]=\omega^{28}\,\overline{\mathcal B_k[n]}$ \eqref{bconj2}, proved in (march). Exponents are compared "
+           r"exactly in $\mathbb Z[\omega]=\mathbb Z[x]/\Phi_{60}(x)$. A tower $b$ switching on or off at the ray $\theta=r\pi/16$ must "
+           r"be phase-aligned with and subdominant to a tower $b'$ present on both sides, $\mathcal E_b-\mathcal E_{b'}\in\mathbb R_{>0}$ "
+           r"there, i.e. $(b'-b)\,\omega^r\in\mathbb R_{>0}$: tested exactly. The eye inequalities are sampled at 7 interior points "
+           r"of every sector of every window.",
+       paper=('fig:complete_Sauron', 'sec:conclusions'))
+
 def towers(ctx, out):
     from . import towers as TW
-    out.check(r"masses: $\sum_{b\sim a}m_b=2\cos\frac{\pi}{30}\,m_a$, exactly in $\mathbb Z[\omega]$", TW.perron_frobenius_ok())
+    out.check(r"$\sum_{l\sim k}f_l=2\cos\frac{\pi}{30}\,f_k$ \eqref{eq:PF2}, exactly in $\mathbb Z[\omega]$", TW.perron_frobenius_ok())
     y = TW.march(targets=[(8, 14), (8, 15)])
     ent = [(a, n) for a in y for n in y[a] if n >= 1]
     out.check(f"all {len(ent)} entries are Laurent polynomials (exact divisions) with positive coefficients",
               all(TW.is_positive(y[a][n]) for a, n in ent))
     C = TW.sectors(y, 8, full=False)
     full = TABLE_TK[8] + TABLE_TK[8][::-1]
-    out.check(r"$|C_8(n)|$, with multiplicities, is $t_8[n]$ of the frieze table, $n=0,\dots,31$",
+    out.check(r"$|\mathcal B_8[n]|$, with multiplicities, is $t_8[n]$ of Table \ref{tab:solutionII}, $n=0,\dots,31$",
               [sum(C[n].values()) for n in range(32)] == full)
     T = TW.towers(C)
     blue, red = TW.MASS[8], TW.W
     sub = {c: v for c, v in T.items() if c not in (blue, red)}
-    out.check(r"170 distinct exponents: $m_1$ on $S_0$–$S_{30}$, $w\,m_1$ on $S_1$–$S_{31}$, and 168 sub-leading",
+    out.check(r"170 distinct exponents: $b=1$ on $\chi_{0,31}$, $b=\omega^{28}$ on $\chi_{1,32}$, and 168 sub-leading",
               len(T) == 170 and len(sub) == 168 and [n for n, _ in T[blue]] == list(range(31))
               and [n for n, _ in T[red]] == list(range(1, 32)))
     out.check("every tower is present on a contiguous range of sectors", TW.contiguous(T))
@@ -715,32 +747,32 @@ def towers(ctx, out):
            and abs(TW.zval(c2) - complex(1, 1 / math.tan(math.pi / 30))) < 1e-12
            and TW.is_positive_real(TW.zmul(c2, TW.wpow(16 + 30)))
            and abs(TW.zval(TW.zmul(c2, TW.wpow(46))).real - 1 / math.sin(math.pi / 30)) < 1e-12)
-    out.check(r"all multiplicities are 1 except $c=m_1\bigl(1+i\cot\frac{\pi}{30}\bigr)$ on $S_{15},S_{16}$, multiplicity 2: "
-              r"$f_c(\pi)=1/\sin\frac{\pi}{30}$ is real", ok2)
+    out.check(r"all multiplicities are $N=1$ except $b=1+i\cot\frac{\pi}{30}$ on $\chi_{15,17}$, with $N=2$: "
+              r"$\mathcal E_b(\pi)=1/\sin\frac{\pi}{30}$ is real", ok2)
     num, bad = TW.switchings(C)
     out.check(f"each of the {num} changes at a ray is phase-aligned with and subdominant to a tower present on both sides",
               num == 338 and not bad)
     pts, badeye = TW.eye(T, 8)
-    out.check(rf"inside the eye: $\mathrm{{Im}}\,f_{{\rm blue}}<\mathrm{{Im}}\,f_c<\mathrm{{Im}}\,f_{{\rm red}}$ at all {pts} sample points",
+    out.check(rf"inside the eye: $\mathrm{{Im}}\,\mathcal E_{{\rm blue}}<\mathrm{{Im}}\,\mathcal E_b<\mathrm{{Im}}\,\mathcal E_{{\rm red}}$ at all {pts} sample points",
               badeye == 0)
     lengths = {}
     for v in sub.values(): lengths[len(v)] = lengths.get(len(v), 0) + 1
-    out.table(["sectors in the window"] + [str(k) for k in sorted(lengths)],
+    out.table([r"sectors in the window $\chi_{n,m}$, $m-n$"] + [str(k) for k in sorted(lengths)],
               [["sub-leading towers"] + [str(lengths[k]) for k in sorted(lengths)]])
     col = TW.least_suppressed(C, 8)
     out.text(f"{len(col)} sub-leading towers are, somewhere in their window, the least suppressed after blue and red "
-             "(smallest Re f). They are coloured in the plot, in this order:")
-    out.table(["", "$c/m_1$", "sectors", r"$|c|/m_1$"],
-              [[str(k + 1), _cfmt(TW.zval(c)), f"$S_{{{T[c][0][0]}}}$–$S_{{{T[c][-1][0]}}}$", f"{abs(TW.zval(c)):.4f}"]
+             r"(smallest $\mathrm{Re}\,\mathcal E_b$). They are coloured in the plot, in this order:")
+    out.table(["", "$b$", "window", r"$|b|$"],
+              [[str(k + 1), _cfmt(TW.zval(c)), f"$\\chi_{{{T[c][0][0]},{T[c][-1][0] + 1}}}$", f"{abs(TW.zval(c)):.4f}"]
                for k, c in enumerate(col)])
 
 @claim("march", "towers", "Exact exponents of all eight defects in all 32 sectors",
-       r"y_a(n)\in\mathbb Z_{\ge0}[u^{\pm1},v^{\pm1}],\quad y_a(n+32)=y_a(n),\quad |C_a(n)|=t_a[n],\quad "
-       r"C_a(31-n)=w\,\overline{C_a(n)}",
-       paper="tab:solutionII",
+       r"y_k[n]\in\mathbb Z_{\ge0}[u^{\pm1},v^{\pm1}],\quad y_k[n+32]=y_k[n],\quad |\mathcal B_k[n]|=t_k[n],\quad "
+       r"\mathcal B_k[31-n]=\omega^{28}\,\overline{\mathcal B_k[n]}",
+       paper=('Ising_sub_exp2', 'bconj2', 'tab:solutionII', 'sec:conclusions'),
        how=r"The full march $n=1,\dots,32$ for all eight nodes, exactly (node 4 has 26908 monomials and multiplicity "
-           r"2820839 in $S_{15}$; about 2 minutes natively, too heavy for the browser). Periodicity "
-           r"$y_a(31)=u_a$, $y_a(32)=v_a$ means $C_a(31)=C_a(32)=\{w\,M_a\}$: the march closes on the seed continued once "
+           r"2820839 in sector 15; about 2 minutes natively, too heavy for the browser). Periodicity "
+           r"$y_k[31]=u_k$, $y_k[32]=v_k$ means $\mathcal B_k[31]=\mathcal B_k[32]=\{\omega^{28}f_k/f\}$: the march closes on the seed continued once "
            r"around $\lambda=0$. With the uniqueness of the deconvolution this gives the reflection used in (towers); it is "
            r"also checked directly. For the three defects in the plot the tower properties of (towers) are checked as well.",
        live=False, cost="native")
@@ -749,9 +781,9 @@ def march(ctx, out):
     y = TW.march()
     out.check("all 256 entries are Laurent polynomials (exact divisions) with positive coefficients",
               all(TW.is_positive(y[a][n]) for a in range(1, 9) for n in range(1, 33)))
-    out.check(r"periodicity: $y_a(31)=u_a$ and $y_a(32)=v_a$ for all $a$",
+    out.check(r"periodicity: $y_k[31]=u_k$ and $y_k[32]=v_k$ for all $k$",
               all(y[a][31] == y[a][-1] and y[a][32] == y[a][0] for a in range(1, 9)))
-    out.check(r"$|C_a(n)|=t_a[n]$ (frieze table) for all $a$ and $n=0,\dots,31$",
+    out.check(r"$|\mathcal B_k[n]|=t_k[n]$ (Table \ref{tab:solutionII}) for all $k$ and $n=0,\dots,31$",
               all([TW.size(y[a][n]) for n in range(32)] == TABLE_TK[a] + TABLE_TK[a][::-1] for a in range(1, 9)))
     C, inj = {}, True
     for a in range(1, 9):
@@ -759,7 +791,7 @@ def march(ctx, out):
         for n in range(32):
             C[a][n], ok = TW.exponents(y[a][n], n); inj &= ok
     out.check("distinct monomials give distinct exponents, in every entry", inj)
-    out.check(r"reflection $C_a(31-n)=w\,\overline{C_a(n)}$ for all $a$ and $n$",
+    out.check(r"reflection $\mathcal B_k[31-n]=\omega^{28}\,\overline{\mathcal B_k[n]}$ \eqref{bconj2} for all $k$ and $n$",
               all(C[a][31 - n] == TW.reflect(C[a][n]) for a in range(1, 9) for n in range(32)))
     rows = []
     for a, expect in [(8, 170), (1, 886), (7, 1896)]:
@@ -768,12 +800,12 @@ def march(ctx, out):
         pts, badeye = TW.eye(T, a)
         nmult = sum(1 for v in T.values() if any(k > 1 for _, k in v))
         njump = sum(1 for v in T.values() if len({k for _, k in v}) > 1)
-        out.check(f"node {a}: {expect} towers, contiguous windows, every change at a ray (switching on or off, or a jump "
+        out.check(f"node $k={a}$: {expect} towers, contiguous windows, every change at a ray (switching on or off, or a jump "
                   "of the multiplicity) phase-aligned and subdominant, inside the eye",
                   len(T) == expect and TW.contiguous(T) and not bad and badeye == 0)
         rows.append([str(a), f"${CONTENT_TEX[a]}$", str(len(T)), str(nmult), str(njump), str(num),
                      str(len(TW.least_suppressed(C[a], a)))])
-    out.table(["node", "defect", "towers", "IR defect $k\\mathcal D_1$, $k>1$", "multiplicity jumps", "changes at rays",
+    out.table(["node $k$", "defect", "towers", "IR defect $N\\mathcal D_1$, $N>1$", "multiplicity jumps", "changes at rays",
                "least suppressed"], rows)
 
 CONTENT_TEX = {8: r"\mathcal D_{1+\sigma}", 1: r"\mathcal D_{1+\sigma+\epsilon}", 7: r"\mathcal D_{1+2\sigma+\epsilon}"}
@@ -808,17 +840,17 @@ def _scan_report(ctx, out, a, b, expected):
 
 @claim("scan88", "explorer", "Reducible products of two fundamental defects",
        r"T_8(\Delta)\,T_8(0)\ \text{is reducible exactly for}\ \Delta\in\{2,12,20,30\}",
-       paper="Ising_rel1",
-       how=r"$\Delta=2,30$ give (c7) and its mirror, with bound states $m_3$ at $U=2$ and the vacuum at $U=30$; "
-           r"$\Delta=12,20$ give (c1)/(Ising_rel4b) and (Ising_rel4), with $m_2$ at $U=12$ and $m_1$ at $U=20$: "
+       paper=('Ising_rel_all', 'Ising_rel1', 'Ising_rel4b'),
+       how=r"$\Delta=2,30$ give \eqref{eq:c7} and its mirror, with bound states $m_3$ at $U=2$ and the vacuum at $U=30$; "
+           r"$\Delta=12,20$ give \eqref{eq:c1}/\eqref{Ising_rel4b} and \eqref{Ising_rel4}, with $m_2$ at $U=12$ and $m_1$ at $U=20$: "
            r"the three poles of $S_{11}$.")
 def scan88(ctx, out):
     _scan_report(ctx, out, 8, 8, [2, 12, 20, 30])
 
 @claim("scan81", "explorer", "Reducible products with the node-1 defect",
        r"T_8(\Delta)\,T_1(0)\ \text{is reducible exactly for}\ \Delta\in\{8,14,18,24\}",
-       paper="Ising_rel5",
-       how=r"$\Delta=8,24$ give (c2) and its mirror ($m_4$ at $U=8$, $m_1$ at $U=24$); $\Delta=14,18$ give "
-           r"(Ising_rel5), (Ising_rel6) ($m_3$ at $U=14$, $m_2$ at $U=18$): the four poles of $S_{12}$.")
+       paper=('Ising_rel5', 'Ising_rel6', 'eq:T-rel5'),
+       how=r"$\Delta=8,24$ give \eqref{eq:c2} and its mirror ($m_4$ at $U=8$, $m_1$ at $U=24$); $\Delta=14,18$ give "
+           r"\eqref{Ising_rel5}, \eqref{Ising_rel6} ($m_3$ at $U=14$, $m_2$ at $U=18$): the four poles of $S_{12}$.")
 def scan81(ctx, out):
     _scan_report(ctx, out, 8, 1, [8, 14, 18, 24])

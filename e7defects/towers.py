@@ -1,23 +1,31 @@
 """
 towers.py -- sub-leading asymptotics of the seven defects: exact exponents and IR defects in the 20 sectors.
 
-A step u -> u+1 of T_a(u) rotates every coupling by e^{i pi/20}: it moves one sector S_n = (n pi/20, (n+1) pi/20) of
-theta = arg lambda (lambda the coupling of D_sigma) and multiplies lambda^{10/9} by omega = e^{i pi/18}.  In S_n
+Notation as in §7 (eq. E7-leading, where T_a ~ D_{IR,a} exp(f_a lambda^{10/9}) with f_a > 0), extended to the sub-leading
+terms in the way §6.3 does for E8.  A step u -> u+1 of T_a(u) rotates every coupling by e^{i pi/20}: it moves one sector
+n pi/20 < theta < (n+1) pi/20 of theta = arg lambda (lambda the coupling of D_sigma) and multiplies lambda^{10/9} by
+omega = e^{i pi/18}.  In sector n
 
-    T_a ~ sum_{c in C_a(n)} e^{c mu lambda^{10/9}} (A_c D_1 + B_c J),      J = D_{eps''},  mu > 0,
+    T_a ~ sum_{b in B_a[n]} exp(f_7 b lambda^{10/9}) (A_b D_1 + B_b J),      J = D_{eps''},
 
-and for Y_a(n) = omega^n C_a(n), y_a(n) = sum_{c in Y_a(n)} e^c (A_c + B_c J) the twisted T-system becomes
+and for y_a[n] = sum_{b in omega^n B_a[n]} e^b (A_b + B_b J) the twisted T-system becomes
 
-    y_a(n+1) y_a(n-1) = J^{n_a} + prod_{b~a} y_b(n)          in N[Z_2][C],  n_a = 1 at nodes 2, 5, 7,
+    y_a[n+1] y_a[n-1] = J^{n_a} + prod_{b~a} y_b[n]          in N[Z_2][C],  n_a = 1 at nodes 2, 5, 7,
 
-with the seed C_a(-1) = C_a(0) = {M_a}, IR defect D_1 (M_a = mass at node a, M_7 = m_1 = 1).  The T-system is invariant under
-T_a -> J T_a on nodes 2, 5, 7, so the other seed (IR defect J on those nodes) only multiplies their IR defects by J.
-Z[Z_2] embeds in Z x Z by J -> +1, -1, i.e. (A + B, A - B).  In each sector J = +-1 the T-system is solved exactly as
-Laurent polynomials with integer coefficients in u_b = y_b(-1), v_b = y_b(0) (flint fmpz_mpoly, exact division; Z[C] is a
-domain, so the quotients are unique), specialised to u_b -> e^{omega^{-1} M_b}, v_b -> e^{M_b}; then A, B = (t+ +- t-)/2.
-Exponents live in Z[omega] = Z[x]/Phi_36(x), 12 integer coordinates, so coincidences are decided exactly.
-D_a(-lambda) = J^{n_a} D_a(lambda): theta in (0, pi), 20 sectors, is a full period (it is the whole circle of lambda^2, the coupling
-of D_{1+eps}); theta in (pi, 2 pi) repeats the same exponents with IR defects multiplied by J^{n_a}.
+with the seed B_a[-1] = B_a[0] = {f_a/f_7}, IR defect D_1 (f_a/f_7 = m_{i(a)}/m_1, eq. E7-masses).  The T-system is
+invariant under T_a -> J T_a on nodes 2, 5, 7, so the other seed (IR defect J on those nodes) only multiplies their IR
+defects by J.  Z[Z_2] embeds in Z x Z by J -> +1, -1, i.e. (A + B, A - B).  In each sector J = +-1 the T-system is solved
+exactly as Laurent polynomials with integer coefficients in u_b = y_b[-1], v_b = y_b[0] (flint fmpz_mpoly, exact division;
+Z[C] is a domain, so the quotients are unique), specialised to u_b -> e^{omega^{-1} f_b/f_7}, v_b -> e^{f_b/f_7}; then
+A, B = (t+ +- t-)/2.  Exponents live in Z[omega] = Z[x]/Phi_36(x), 12 integer coordinates, so coincidences are decided
+exactly.  D_a(-lambda) = J^{n_a} D_a(lambda): theta in (0, pi), 20 sectors, is a full period (it is the whole circle of
+lambda^2, the coupling of D_{1+eps}); theta in (pi, 2 pi) repeats the same exponents with IR defects multiplied by J^{n_a}.
+
+A tower b is drawn as theta -> (theta, Im E_b, Re E_b), E_b(theta) = -(f_7/f_a) b e^{10 i theta/9}, the free energy density
+of the term in units of f_a: |exp(f_7 b lambda^{10/9})| = exp(-f_a Re E_b |lambda|^{10/9}).  Blue is b = f_a/f_7, red is
+b = omega^16 f_a/f_7, omega^16 = e^{-10 pi i/9}.
+
+In the code an exponent is `c` (= b), B_a[n] is `C[a][n]`, MASS[a] = f_a/f_7 in Z[omega] and W = omega^16.
 """
 import cmath, math
 import numpy as np
@@ -73,7 +81,7 @@ MASS = {7: ONE, 1: _two_cos(5), 2: _two_cos(2), 6: _two_cos(1), 3: zmul(_two_cos
         5: zmul(_two_cos(2), _two_cos(4)), 4: zmul(_two_cos(1), _two_cos(2))}
 
 def perron_frobenius_ok():
-    """sum_{b~a} M_b = 2 cos(pi/18) M_a, exactly"""
+    """sum_{b~a} f_b = 2 cos(pi/18) f_a, exactly"""
     ok = True
     for a in range(1, 8):
         s = ZERO
@@ -158,7 +166,7 @@ def solve():
     return {"yp": yp, "ym": ym, "C": C, "integral": ok, "injective": inj}
 
 def reflect(Cn, a):
-    """C_a(19-n) = w conj C_a(n), IR defects times J^{n_a} (reality and D(-lambda) = J^{n_a} D(lambda))"""
+    """B_a[19-n] = omega^16 conj B_a[n], IR defects times J^{n_a} (reality and D(-lambda) = J^{n_a} D(lambda))"""
     return {zmul(W, zconj(c)): ((k[1], k[0]) if TWIST[a] else k) for c, k in Cn.items()}
 
 def weight(k, J): return k[0] + J * k[1]
@@ -190,7 +198,7 @@ def f_value(c, a, theta):
     return -zval(c) / zval(MASS[a]).real * cmath.exp(1j * ALPHA * theta)
 
 def eye(T, a, J, samples=8):
-    """Im f_blue < Im f_c < Im f_red inside every window, for the towers present in the sector J"""
+    """Im E_blue < Im E_b < Im E_red inside every window, for the towers present in the sector J"""
     blue, red = MASS[a], zmul(W, MASS[a])
     pts = bad = 0
     for c, v in T.items():
@@ -263,8 +271,8 @@ NODE_NAME = {7: ("D(σ)", "σ"), 1: ("D(1+ε)", "1+ε"), 2: ("D(σ+σ′)", "σ+
 MASS_INDEX = {7: 1, 1: 2, 2: 3}
 
 # colours by IR defect: blue family D_1, red family J, purple both; borders thick, least suppressed sub-leading thicker
-STYLE = {"blue": ["#1c2fd8", 7, "D<sub>1</sub>: leading tower, c = M<sub>a</sub>", 1],
-         "red": ["#e3241b", 7, "J = D<sub>ε″</sub>: c = w M<sub>a</sub>", 2],
+STYLE = {"blue": ["#1c2fd8", 7, "D<sub>1</sub>: leading tower, b = f<sub>a</sub>/f<sub>7</sub>", 1],
+         "red": ["#e3241b", 7, "J = D<sub>ε″</sub>: b = ω<sup>16</sup> f<sub>a</sub>/f<sub>7</sub>", 2],
          "D1": ["#6f8fe6", 2, "D<sub>1</sub>", 3], "J": ["#e58a8a", 2, "J = D<sub>ε″</sub>", 4],
          "both": ["#8e44ad", 3, "D<sub>1</sub> + J", 5],
          "D1*": ["#2f5fe0", 5, "D<sub>1</sub>, least suppressed", 6], "J*": ["#d9423a", 5, "J, least suppressed", 7],
@@ -297,6 +305,6 @@ def plot_data(S=None, nodes=(7, 1, 2)):
             name, sub = NODE_NAME[a]
             variants.append({"key": f"{a},{J}", "label": f"{name}, node {a}, J = {'+1' if J > 0 else '−1'}",
                              "title": f"Tricritical Ising, D<sub>{sub}</sub> (node {a}), sector J = {'+1' if J > 0 else '−1'}: "
-                                      f"towers θ ↦ (θ, Im f, Re f),  f = −(c/m<sub>{MASS_INDEX[a]}</sub>) e<sup>iαθ</sup>,  α = 10/9",
-                             "mass_label": f"m<sub>{MASS_INDEX[a]}</sub>", "towers": rows})
+                                      f"towers θ ↦ (θ, Im ℰ<sub>b</sub>, Re ℰ<sub>b</sub>),  ℰ<sub>b</sub> = −(f<sub>7</sub>/f<sub>{a}</sub>) b e<sup>iαθ</sup>,  α = 10/9",
+                             "value_label": "b" if a == 7 else f"b f<sub>7</sub>/f<sub>{a}</sub>", "towers": rows})
     return {"alpha": ALPHA, "alpha_text": "10/9", "nsect": NSECT, "theta_max": 1, "variants": variants}

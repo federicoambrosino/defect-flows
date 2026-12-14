@@ -1,7 +1,8 @@
 """
 e8defects -- the E8 T-system from (1,2)-perturbed defects of the Ising model.
 
-Companion code to Section 6.2 and the appendix "Details of the E8 construction" of
+Companion code to the sections "The E8 T-system from perturbed defects" (label sec:E8_1) and "Subleading
+asymptotic defects" (sec:E8_2) of
 F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts,
 "Infrared fixed points of defect flows from fusing relations".
 

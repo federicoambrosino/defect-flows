@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discussion and outlook: the exceptional series and M(2,q) — interactive companion</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #5d6470; --line: #e3e0d8;
+  --accent: #1f4e8c; --accent-soft: #e8eef7; --ok: #1a7f37; --ok-soft: #e6f4ea; --bad: #b42318;
+  --bad-soft: #fdecea; --warn: #9a6700; --warn-soft: #fff4d6; --code-bg: #f6f5f1;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.55; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+
+/* header */
+header.top { background: #17202e; color: #f3f1ea; padding: 28px 0 22px; }
+header.top .wrap { display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+header.top h1 { font-weight: 500; font-size: 30px; margin: 0 0 6px; letter-spacing: 0.2px; }
+header.top .sub { font-size: 15.5px; color: #c9c6bd; max-width: 720px; }
+header.top .sub em { color: #f3f1ea; font-style: italic; }
+.engine { font-family: var(--sans); font-size: 13px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: #2a3546; color: #e6e3da; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #8a93a3; }
+.pill.loading .dot { background: #f2b84b; animation: pulse 1s infinite; }
+.pill.ready .dot { background: #4cc274; }
+.pill.error .dot { background: #f06a5f; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.engine .btns { display: flex; gap: 8px; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; padding-top: 28px; }
+nav.toc { position: sticky; top: 16px; align-self: start; font-family: var(--sans); font-size: 13.5px; max-height: calc(100vh - 32px); overflow: auto; }
+nav.toc .h { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; color: var(--muted); margin: 0 0 8px; }
+nav.toc a { display: block; color: var(--ink); padding: 4px 8px; border-left: 2px solid transparent; }
+nav.toc a:hover { background: var(--accent-soft); text-decoration: none; }
+nav.toc a.active { border-left-color: var(--accent); color: var(--accent); }
+nav.toc .sum { margin-top: 14px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav.toc { position: static; max-height: none; } }
+
+main h2 { font-weight: 500; font-size: 25px; margin: 46px 0 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+main h2 .num { color: var(--muted); margin-right: 8px; }
+.intro { color: #333a44; margin: 0 0 18px; }
+.lead { font-size: 18px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+.box h3 { margin: 0 0 6px; font-size: 16px; font-family: var(--sans); font-weight: 600; }
+.box p { margin: 6px 0; }
+.method { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; font-size: 15.5px; }
+.method > div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.method b { font-family: var(--sans); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); display: block; margin-bottom: 4px; }
+@media (max-width: 900px) { .method { grid-template-columns: 1fr; } }
+
+/* Dynkin diagram */
+.dynkin { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .dynkin { grid-template-columns: 1fr; } }
+#dynkin-svg > svg { width: 100%; height: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+#dynkin-svg > svg .node { cursor: pointer; }
+#dynkin-svg > svg .node circle { fill: #fff; stroke: var(--accent); stroke-width: 2; transition: fill .15s; }
+#dynkin-svg > svg .node:hover circle { fill: var(--accent-soft); }
+#dynkin-svg > svg .node circle.hl { fill: #c4e6f1; }
+#dynkin-svg > svg .node circle.ring { fill: none; stroke: #9b3b3b; stroke-width: 1.5; }
+#dynkin-svg > svg .node.sel circle { fill: var(--accent); }
+#dynkin-svg > svg .node.sel circle.hl { fill: var(--accent); }
+#dynkin-svg > svg .node.sel text.lab { fill: #fff; }
+#dynkin-svg > svg text { font-family: var(--sans); }
+.nodepanel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 15px; }
+.nodepanel h3 { margin: 0 0 6px; font-family: var(--sans); font-size: 15px; }
+.nodepanel table { border-collapse: collapse; width: 100%; }
+.nodepanel td { padding: 3px 6px; vertical-align: top; border-bottom: 1px solid #f0eee8; }
+.nodepanel td:first-child { color: var(--muted); font-family: var(--sans); font-size: 13px; white-space: nowrap; width: 1%; }
+
+/* claim cards */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; overflow: hidden; }
+.card.flash { box-shadow: 0 0 0 3px var(--accent-soft); }
+.card .head { display: flex; align-items: center; gap: 10px; padding: 12px 16px 8px; flex-wrap: wrap; }
+.card .cid { font-family: var(--mono); font-size: 12.5px; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 6px; }
+.card .title { font-family: var(--sans); font-weight: 600; font-size: 15.5px; flex: 1 1 auto; }
+.card .cites { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.card .paper { font-family: var(--mono); font-size: 11.5px; color: var(--accent); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; background: #fff; }
+.card .paper:hover { background: var(--accent-soft); text-decoration: none; }
+.card .paper.beyond { color: var(--muted); border-style: dashed; }
+.card details.inpaper { border-top: none; background: #faf8f2; margin: 0 16px 6px; border-left: 3px solid var(--accent-soft); border-radius: 0 6px 6px 0; }
+.card details.inpaper > summary { padding: 6px 10px; }
+.card details.inpaper > .body { padding: 0 10px 6px; overflow-x: auto; }
+.card details.inpaper .src { font-family: var(--serif); font-size: 13.5px; color: var(--muted); }
+a.pref { white-space: nowrap; }
+.status { font-family: var(--sans); font-size: 12px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.status.pass { background: var(--ok-soft); color: var(--ok); }
+.status.fail { background: var(--bad-soft); color: var(--bad); }
+.status.run { background: var(--warn-soft); color: var(--warn); }
+.status.none { background: #eef0f3; color: var(--muted); }
+.card .statement { padding: 4px 16px 6px; overflow-x: auto; }
+.card .statement .katex-display { margin: 6px 0; }
+.card .how { padding: 0 16px 10px; font-size: 15.5px; color: #333a44; }
+.card details { border-top: 1px solid var(--line); }
+.card summary { cursor: pointer; padding: 8px 16px; font-family: var(--sans); font-size: 13px; color: var(--muted); user-select: none; display: flex; gap: 10px; align-items: center; }
+.card summary:hover { color: var(--ink); }
+.card summary .src { margin-left: auto; font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.card .body { padding: 4px 16px 14px; }
+.btn { font-family: var(--sans); font-size: 13px; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 7px; padding: 5px 12px; cursor: pointer; }
+.btn:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.light { background: #2a3546; border-color: #3a4659; color: #e6e3da; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+/* report items */
+.items { display: flex; flex-direction: column; gap: 6px; }
+.chk { font-family: var(--sans); font-size: 13.5px; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px; }
+.chk .mark { font-weight: 700; }
+.chk.ok .mark { color: var(--ok); }
+.chk.no .mark { color: var(--bad); }
+.chk .det { color: var(--muted); font-size: 12.5px; }
+.it-text { font-size: 15px; }
+.it-math { overflow-x: auto; }
+.it-math .cap { font-family: var(--sans); font-size: 12.5px; color: var(--muted); }
+.rep { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: #fdfcf9; }
+.rep .rt { font-family: var(--sans); font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+.rep .grid { display: flex; flex-direction: column; gap: 2px; }
+.rep .mat { overflow-x: auto; overflow-y: hidden; min-width: 0; max-width: 100%; padding: 2px 0; }
+.rep .mat .katex-display { margin: 4px 0; text-align: left; }
+.rep .mat .katex-display > .katex { text-align: left; font-size: 1.05em; }
+.rep .lbl { font-size: 14px; margin-top: 6px; }
+.rep .lbl .v { font-family: var(--sans); font-size: 12px; color: var(--muted); margin-right: 6px; }
+table.t { border-collapse: collapse; font-size: 14px; margin: 4px 0; }
+table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 3px 9px; text-align: left; }
+table.t th { font-family: var(--sans); font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.console { font-family: var(--mono); font-size: 12px; background: #11161f; color: #d9dde5; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; max-height: 260px; overflow: auto; margin-top: 8px; }
+.meta { font-family: var(--sans); font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* code */
+pre.code { margin: 0; font-family: var(--mono); font-size: 12.8px; line-height: 1.5; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+.tok-k { color: #8a3ffc; } .tok-s { color: #1a7f37; } .tok-c { color: #6e7781; font-style: italic; }
+.tok-n { color: #b35900; } .tok-f { color: #0b5cad; } .tok-d { color: #9a6700; }
+
+/* explorer */
+.explorer .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-family: var(--sans); font-size: 14px; }
+.explorer select { font-family: var(--sans); font-size: 14px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+.explorer .res { margin-top: 12px; }
+.explorer table.t td { vertical-align: middle; }
+.explorer .rel { overflow-x: auto; max-width: 640px; }
+.tag { font-family: var(--sans); font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: #eef0f3; color: var(--muted); }
+.tag.rec { background: var(--accent-soft); color: var(--accent); }
+.tag.live { background: var(--ok-soft); color: var(--ok); }
+
+/* library */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tabs button { font-family: var(--mono); font-size: 12.5px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+.tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.libview pre.code { max-height: 620px; }
+footer { margin: 60px 0 40px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 13px; color: var(--muted); }
+
+/* guide */
+.gtoc { font-family: var(--sans); font-size: 14px; columns: 2; margin: 6px 0 18px; }
+@media (max-width: 900px) { .gtoc { columns: 1; } }
+.gstep { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 18px 14px; margin: 16px 0; }
+.gstep h3 { font-family: var(--sans); font-size: 16px; margin: 12px 0 4px; }
+.gstep p { font-size: 15.5px; margin: 8px 0; }
+.gcell { margin: 10px 0 14px; }
+textarea.cell { width: 100%; font-family: var(--mono); font-size: 12.8px; line-height: 1.5; background: var(--code-bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; resize: vertical; overflow: hidden; tab-size: 4; color: var(--ink); }
+textarea.cell:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.gbar { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.cellout { border-left: 3px solid var(--accent-soft); padding: 2px 0 2px 12px; }
+pre.out { font-family: var(--mono); font-size: 12.5px; margin: 4px 0; white-space: pre-wrap; color: #24292f; }
+pre.err { font-family: var(--mono); font-size: 12.5px; margin: 4px 0; white-space: pre-wrap; color: var(--bad); background: var(--bad-soft); padding: 6px 8px; border-radius: 6px; }
+.nodepanel .katex-display { margin: 2px 0; text-align: left; overflow-x: auto; overflow-y: hidden; }
+.nodepanel .katex-display > .katex { text-align: left; }
+.nodepanel dl.np { margin: 0; }
+.nodepanel dl.np dt { color: var(--muted); font-family: var(--sans); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-top: 8px; }
+.nodepanel dl.np dd { margin: 1px 0 0; padding-bottom: 6px; border-bottom: 1px solid #f0eee8; }
+#dynkin-svg > svg text.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
+
+/* 3d plot of the asymptotic towers */
+.box.towers .towers-plot { min-height: 880px; margin: 10px -12px 0; }
+.box.towers .towers-plot > .meta { padding: 20px; }
+#dynkin-svg > svg .node circle.odd { stroke: #9b3b3b; }
+#dynkin-svg > svg .node.sel circle.odd { fill: #9b3b3b; }
+
+/* navigation between the pages of the site */
+.sitenav { font-family: var(--sans); font-size: 13px; margin: 0 0 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sitenav a { color: inherit; opacity: 0.85; padding: 2px 9px; border: 1px solid rgba(127,127,127,0.35); border-radius: 999px; }
+.sitenav a:hover { opacity: 1; text-decoration: none; }
+.sitenav a.here { opacity: 1; font-weight: 600; border-color: currentColor; }
+
+/* paper -> code page */
+.paper-main { padding: 24px 0 60px; max-width: 1000px; }
+.paper-main h2 { font-weight: 500; font-size: 24px; margin: 38px 0 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.paper-main h2 .mlink { font-family: var(--sans); font-size: 13px; font-weight: 400; margin-left: 10px; }
+.paper-main h3 { font-weight: 500; font-size: 18px; margin: 22px 0 4px; color: #333a44; }
+.paper-main .open { background: var(--warn-soft); border: 1px solid #f0d58a; border-radius: 10px; padding: 10px 16px; margin: 16px 0; font-size: 15.5px; }
+.paper-main .open ul, ul.plain { margin: 6px 0 0; padding-left: 20px; }
+ul.plain li { margin: 4px 0; }
+.pe { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.pe.flash { box-shadow: 0 0 0 3px var(--accent-soft); }
+.pe .pn { font-family: var(--sans); font-size: 14px; }
+.pe .pn a { font-weight: 600; }
+.pe .pn .lab { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); word-break: break-all; margin-top: 2px; }
+.pe .pb { min-width: 0; }
+.pe .eq { overflow-x: auto; }
+.pe .eq .katex-display { margin: 2px 0 6px; text-align: left; }
+.pe .cap { font-size: 15px; color: #333a44; margin-bottom: 6px; }
+.pe .where { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.pe .ps { font-family: var(--sans); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.pe .ps .note { color: var(--muted); font-size: 13px; }
+.st { padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 11.5px; }
+.st.checked { background: var(--ok-soft); color: var(--ok); }
+.st.definition, .st.argument, .st.literature, .st.numerics { background: #eef0f3; color: var(--muted); }
+.st.todo, .st.unclassified { background: var(--warn-soft); color: var(--warn); }
+a.chk { font-family: var(--mono); font-size: 11.5px; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; background: #fff; }
+a.chk:hover { background: var(--accent-soft); text-decoration: none; }
+
+/* outlook page: figures from the checks */
+.it-html .polys { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.it-html figure { margin: 0; text-align: center; }
+.it-html figcaption { font-family: var(--sans); font-size: 12.5px; color: var(--muted); margin-top: -6px; }
+.sub a.pref { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <nav class="sitenav"><a href="../index.html">all pages</a> <a href="../e8/index.html">E<sub>8</sub> · Ising</a> <a href="../e7/index.html">E<sub>7</sub> · tricritical Ising</a> <a class="here" href="../outlook/index.html">§8 · outlook</a> <a href="../paper/index.html">paper → code</a></nav>
+      <h1>Discussion and outlook: the exceptional series and <i>M</i>(2,<i>q</i>)</h1>
+      <div class="sub">Interactive companion to §<a class="pref" href="../paper/index.html#sec:conclusions">8</a> of F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts, <em>Infrared fixed points of defect flows from fusing relations</em>. Every statement below comes with the Python code that checks it, and cites the equation of the paper it checks.</div>
+    </div>
+    <div class="engine">
+      <span class="pill" id="engine-pill"><span class="dot"></span><span class="txt">Python engine: not started</span></span>
+      <div class="btns">
+        <button class="btn light" id="engine-start" title="download Pyodide, numpy and python-flint (about 25 MB, cached by the browser)">Start Python engine</button>
+        <button class="btn light" id="run-all" title="re-run every browser-sized check in order">Run all checks</button>
+        <button class="btn light" id="engine-restart" title="stop a running computation">Restart</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc">
+    <div class="h">Contents</div>
+    <a href="#overview">Overview</a>
+    <div id="toc-links"></div>
+    <div class="sum" id="toc-sum"></div>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <div id="static-intro">
+        <p class="lead intro">§<a class="pref" href="../paper/index.html#sec:conclusions">8</a> places the $E_8$ and $E_7$ T-systems of the other two pages in a
+          wider picture. This page checks the statements there that do not need a perturbed defect: why the fundamental
+          defects are $\mathcal D_{1+\sigma}$ and $\mathcal D_{1+\epsilon}$ (the exceptional series), and the sub-leading
+          solution of $\phi_{1,3}$ in $M(2,q)$: the multiplicities form the Conway–Coxeter frieze of a triangulation of the
+          $q$-gon, and the exponents are given by $F$-polynomials of type $A_{q-3}$. The $A_2^{(2)}$ chain is checked on the
+          $E_8$ and $E_7$ pages. All arithmetic is exact.</p>
+        <div class="method">
+          <div><b>Compute</b>Nothing is searched: each statement is a finite computation, run for every model in the stated range.</div>
+          <div><b>Certify</b>All arithmetic is exact: fractions for the exceptional series; integer Laurent polynomials (FLINT) for the friezes and $F$-polynomials; exponents compared as cyclotomic integers in $\mathbb Z[x]/\Phi_{2(q-2)}(x)$, never as floating-point numbers.</div>
+          <div><b>Run</b>The outputs shown were recorded with the native code (2026-12-14 20:13 UTC, python-flint 0.9.0, exact arithmetic). <em>Run</em> re-executes a check in
+            your browser: Pyodide (Python in WebAssembly) with numpy and python-flint, started on first use. If it does not
+            start from a page opened from disk, serve the folder (<code>python3 -m http.server</code> in <code>site/</code>).</div>
+        </div>
+      </div>
+      <div class="dynkin">
+        <div id="dynkin-svg"></div>
+        <div class="nodepanel" id="nodepanel"></div>
+      </div>
+    </section>
+
+    <div id="sections"></div>
+
+    <section id="guide">
+
+      <div id="guide-box"></div>
+    </section>
+
+    <section id="library">
+      <h2>Library source</h2>
+      <p class="intro">The modules that the checks call; they are the files loaded into the browser's Python.</p>
+      <div id="library-box"></div>
+    </section>
+
+    <footer>
+      Built 2026-12-14 20:13 UTC from outlook; 8 of 8 checks recorded (2026-12-14 20:13 UTC, python-flint 0.9.0, exact arithmetic). Python in the browser: Pyodide (WebAssembly) with numpy and python-flint.
+    </footer>
+  </main>
+</div>
+
+<script id="page-data" type="application/json">{"meta":{"recorded_date":"2026-12-14 20:13 UTC","environment":{"python":"3.14.5","platform":"darwin","numpy":"2.5.5","python_flint":"0.9.0","modulus_bits":null},"commit":"3e898d0","built":"2026-12-14 20:13 UTC","large_note":"","run_cmd":"python run_all.py --model outlook"},"config":{"pyodide_url":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","flint":["python-flint==0.9.0","https://files.pythonhosted.org/packages/2f/6b/660e6982354b07080fc23459b0e30e02b84076dc7876c48de07e30e1da4b/python_flint-0.9.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"],"plotly_url":"https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js","package":"outlook","plotly_urls":["https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js","https://unpkg.com/plotly.js-dist-min@4.1.1/plotly.min.js"]},"sections":[{"id":"deligne","title":"The exceptional series and the adjoint coset field","intro":"\u00a7<a class=\"pref\" href=\"../paper/index.html#sec:conclusions\">8<\/a> explains why the fundamental defects of the $E_8$ and $E_7$ pages are $\\mathcal D_{1+\\sigma}$ and $\\mathcal D_{1+\\epsilon}$: in the coset $(G)_1\\times(G)_1/(G)_2$ the adjoint field has $h_{\\rm adj}$ and $c$ as in <a class=\"pref\" href=\"../paper/index.html#eq:concl-coset\">(8.3)<\/a>; asking for a null vector at level 2 gives <a class=\"pref\" href=\"../paper/index.html#eq:cfixed\">(8.4)<\/a>, hence <a class=\"pref\" href=\"../paper/index.html#eq:concl-dimg\">(8.5)<\/a>, which singles out the exceptional series. Everything below is exact rational arithmetic.","claims":["deligne","fields","dseries","intermediate"]},{"id":"mtwo","title":"\u03c6\u2081,\u2083 in M(2,q): friezes, triangulations and F-polynomials","intro":"For $\\phi_{1,3}$ in $M(2,q)$ a unit step of the Hirota relation <a class=\"pref\" href=\"../paper/index.html#eq:concl-A1\">(8.1)<\/a> (proved in the maths paper) moves $\\lambda$ by one sector, $\\frac{2\\pi n}{q}<\\arg\\lambda<\\frac{2\\pi(n+1)}{q}$, exactly as for $E_8$ and $E_7$. Write $T_s(n)$ for $\\mathcal D_{(1,s+1)}$ in sector $n$, $s=1,\\dots,q-3$: then $T_s(n+1)T_s(n-1)=1+T_{s-1}(n)T_{s+1}(n)$ is the $A_{q-3}$ T-system. With one exponential next to $\\lambda>0$, $T_s(-1)=e^{\\zeta^{-1}a_s}$, $T_s(0)=e^{a_s}$, $\\zeta=e^{i\\pi/(q-2)}$ and $a_s=\\sin\\frac{s\\pi}{q-2}\\big/\\sin\\frac{\\pi}{q-2}$ (the $A_{q-3}$ masses), every $T_s(n)$ is a Laurent polynomial in the seed, as on the other pages. Setting every exponential to 1 gives the multiplicities; the T-system splits by the parity of $s+n$ into two cluster algebras of type $A_{q-3}$, and the exponents are read off from $F$-polynomials. Everything is checked for $q=5,7,\\dots,21$.","claims":["mfrieze","triang","fpoly","distinct"]},{"id":"a22","title":"The A\u2082\u207d\u00b2\u207e chain","intro":"For $\\phi_{1,2}$ the restrictions $T^{(m)}$ of the symmetric powers of $\\mathbf 3$ obey <a class=\"pref\" href=\"../paper/index.html#eq:concl-A22\">(8.2)<\/a>. In the Ising and tricritical Ising models the chain lives inside the $E_8$ and $E_7$ T-systems; it is checked there: <a href=\\\"../e8/index.html#claim-a22\\\">(a22) on the $E_8$ page<\/a> (the chain of $\\mathcal D_{1+\\sigma}$ and its truncation, the cubic <a class=\"pref\" href=\"../paper/index.html#Ising_rel_cubic\">(6.10)<\/a>) and <a href=\\\"../e7/index.html#claim-quartic\\\">(quartic) on the $E_7$ page<\/a> (the chain of $\\mathcal D_{1+\\epsilon}$ and its truncation, the quartic <a class=\"pref\" href=\"../paper/index.html#eq:TIMq2\">(7.31)<\/a>). For general $M(p,q)$ the paper's statement rests on separate certified code (exact fusion of perturbed defects in the $(1,s)$ row of $M(p,q)$), not yet part of this site.","claims":[]}],"claims":{"deligne":{"id":"deligne","title":"The level-2 null vector selects the exceptional series","statement":"c=\\frac{2h_{\\rm adj}(5-8h_{\\rm adj})}{2h_{\\rm adj}+1}\\ \\Longleftrightarrow\\ \\dim\\mathfrak g=\\frac{2(h^\\vee+1)(5h^\\vee-6)}{h^\\vee+6}\\ \\Longleftrightarrow\\ \\mathfrak g\\in\\{A_1,A_2,G_2,D_4,F_4,E_6,E_7,E_8\\}","paper":[{"label":"eq:concl-coset","number":"8.3","kind":"equation","tex":"h_{\\rm adj}=\\frac{2}{h^\\vee+2}\\,,\\qquad c=\\frac{2\\dim\\mathfrak g}{(h^\\vee+1)(h^\\vee+2)}\\,.","where":"T-systems"},{"label":"eq:cfixed","number":"8.4","kind":"equation","tex":"c=\\frac{2h_{\\rm adj}(5-8h_{\\rm adj})}{(2h_{\\rm adj}+1)}\\, .","where":"T-systems"},{"label":"eq:concl-dimg","number":"8.5","kind":"equation","tex":"\\dim\\mathfrak g=\\frac{2(h^\\vee+1)(5h^\\vee-6)}{(h^\\vee+6)}","where":"T-systems"}],"how":"With $h_{\\rm adj}=2/(h^\\vee+2)$ and $c=2\\dim\\mathfrak g/((h^\\vee+1)(h^\\vee+2))$ <a class=\"pref\" href=\"../paper/index.html#eq:concl-coset\">(8.3)<\/a>, <a class=\"pref\" href=\"../paper/index.html#eq:cfixed\">(8.4)<\/a> is linear in $\\dim\\mathfrak g$; its solution is <a class=\"pref\" href=\"../paper/index.html#eq:concl-dimg\">(8.5)<\/a>. It is evaluated for every simple Lie algebra up to rank 12, and for $E_{7+\\frac12}$ ($h^\\vee=24$, $\\dim=190$).","live":true,"cost":"fast","section":"deligne","source":"def deligne(ctx, out):\n    rows, ok_eq = [], True\n    for name, tex, h, dim, comarks, Z in DL.SERIES:\n        ha, c = DL.h_adj(h), DL.c_coset(h, dim)\n        good = DL.c_null(ha) == c and DL.dim_formula(h) == dim\n        ok_eq &= good\n        rows.append([f\"${tex}$\", str(h), str(dim), f\"${DL.frac_tex(ha)}$\", f\"${DL.frac_tex(c)}$\", str(h + 2), \"\u2713\" if good else \"\u2717\"])\n    out.check(r\"\\eqref{eq:cfixed} and \\eqref{eq:concl-dimg} hold for the eight algebras of the series\", ok_eq)\n    sols = [n for n, h, d in CLASSICAL(12) if DL.dim_formula(h) == d]\n    out.check(r\"among all simple Lie algebras of rank $\\le12$, \\eqref{eq:concl-dimg} holds exactly for $A_1,A_2,G_2,D_4,F_4,E_6,E_7,E_8$\",\n              sorted(sols) == sorted([\"A_{1}\", \"A_{2}\", \"G_2\", \"D_{4}\", \"F_4\", \"E_6\", \"E_7\", \"E_8\"]), \", \".join(sols))\n    name, tex, h, dim = DL.INTERMEDIATE\n    out.check(r\"$E_{7+\\frac12}$ ($h^\\vee=24$, $\\dim=190$) satisfies it as well\", DL.dim_formula(h) == dim)\n    out.table([r\"$\\mathfrak g$\", r\"$h^\\vee$\", r\"$\\dim\\mathfrak g$\", r\"$h_{\\rm adj}=\\frac{2}{h^\\vee+2}$\", \"$c$\",\n               r\"period $h^\\vee+2=2/h_{\\rm adj}$\", \"(8.4), (8.5)\"], rows)\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"\\eqref{eq:cfixed} and \\eqref{eq:concl-dimg} hold for the eight algebras of the series","ok":true,"detail":""},{"kind":"check","label":"among all simple Lie algebras of rank $\\le12$, \\eqref{eq:concl-dimg} holds exactly for $A_1,A_2,G_2,D_4,F_4,E_6,E_7,E_8$","ok":true,"detail":"A_{1}, A_{2}, D_{4}, G_2, F_4, E_6, E_7, E_8"},{"kind":"check","label":"$E_{7+\\frac12}$ ($h^\\vee=24$, $\\dim=190$) satisfies it as well","ok":true,"detail":""},{"kind":"table","header":["$\\mathfrak g$","$h^\\vee$","$\\dim\\mathfrak g$","$h_{\\rm adj}=\\frac{2}{h^\\vee+2}$","$c$","period $h^\\vee+2=2/h_{\\rm adj}$","(8.4), (8.5)"],"rows":[["$A_1$","2","3","$\\tfrac{1}{2}$","$\\tfrac{1}{2}$","4","\u2713"],["$A_2$","3","8","$\\tfrac{2}{5}$","$\\tfrac{4}{5}$","5","\u2713"],["$G_2$","4","14","$\\tfrac{1}{3}$","$\\tfrac{14}{15}$","6","\u2713"],["$D_4$","6","28","$\\tfrac{1}{4}$","$1$","8","\u2713"],["$F_4$","9","52","$\\tfrac{2}{11}$","$\\tfrac{52}{55}$","11","\u2713"],["$E_6$","12","78","$\\tfrac{1}{7}$","$\\tfrac{6}{7}$","14","\u2713"],["$E_7$","18","133","$\\tfrac{1}{10}$","$\\tfrac{7}{10}$","20","\u2713"],["$E_8$","30","248","$\\tfrac{1}{16}$","$\\tfrac{1}{2}$","32","\u2713"]],"caption":null}],"elapsed":0.0,"id":"deligne"}},"fields":{"id":"fields","title":"The adjoint field is $\\phi_{1,2}$ or $\\phi_{2,1}$ of a minimal model","statement":"\\phi_{\\rm adj}=\\phi_{2,1}\\ \\text{in}\\ M(3,4),M(5,6),M(9,10)\\ (A_1,A_2,G_2),\\quad \\phi_{1,2}\\ \\text{in}\\ M(10,11),M(6,7),M(4,5),M(3,4)\\ (F_4,E_6,E_7,E_8),\\quad c=1\\ (D_4)","paper":[{"label":"sec:conclusions","number":"8","kind":"section"}],"how":"For each algebra, every minimal model $M(p,q)$ with $q<40$ and the central charge <a class=\"pref\" href=\"../paper/index.html#eq:concl-coset\">(8.3)<\/a> is searched for a field $\\phi_{1,2}$ or $\\phi_{2,1}$ of weight $h_{\\rm adj}$. The page of $E_8$ ($\\sigma$, $h=\\frac1{16}$, 32 sectors) and of $E_7$ ($\\epsilon$, $h=\\frac1{10}$, 20 sectors) are the last two.","live":true,"cost":"fast","section":"deligne","source":"def fields(ctx, out):\n    expect = {\"A1\": [(3, 4, \"2,1\")], \"A2\": [(5, 6, \"2,1\")], \"G2\": [(9, 10, \"2,1\")], \"D4\": [], \"F4\": [(10, 11, \"1,2\")],\n              \"E6\": [(6, 7, \"1,2\")], \"E7\": [(4, 5, \"1,2\")], \"E8\": [(3, 4, \"1,2\")]}\n    rows, ok = [], True\n    for name, tex, h, dim, comarks, Z in DL.SERIES:\n        ha, c = DL.h_adj(h), DL.c_coset(h, dim)\n        got = DL.identify(ha, c)\n        ok &= got == expect[name]\n        rows.append([f\"${tex}$\", f\"${DL.frac_tex(c)}$\", f\"${DL.frac_tex(ha)}$\",\n                     \", \".join(f\"$\\\\phi_{{{f}}}$ in $M({p},{q})$\" for p, q, f in got) or \"none ($c=1$)\"])\n    out.check(\"the adjoint field of every member of the series, as listed in the paper\", ok)\n    out.check(r\"$E_8$: $\\sigma$ of the Ising model, $h=\\frac1{16}$, period $2/h=32$; $E_7$: $\\epsilon$ of tricritical Ising, \"\n              r\"$h=\\frac1{10}$, period $20$\",\n              DL.h_kac(3, 4, 1, 2) == Fr(1, 16) and DL.h_kac(4, 5, 1, 2) == Fr(1, 10)\n              and 2 / DL.h_adj(30) == 32 and 2 / DL.h_adj(18) == 20)\n    name, tex, h, dim = DL.INTERMEDIATE\n    got = DL.identify(DL.h_adj(h), DL.c_coset(h, dim))\n    out.check(r\"$E_{7+\\frac12}$: $\\phi_{1,2}$ in $M(10,13)$ (footnote)\", got == [(10, 13, \"1,2\")])\n    rows.append([f\"${tex}$\", f\"${DL.frac_tex(DL.c_coset(h, dim))}$\", f\"${DL.frac_tex(DL.h_adj(h))}$\",\n                 \", \".join(f\"$\\\\phi_{{{f}}}$ in $M({p},{q})$\" for p, q, f in got)])\n    out.table([r\"$\\mathfrak g$\", \"$c$\", r\"$h_{\\rm adj}$\", \"field\"], rows)\n    out.text(r\"That the other intermediate algebras give no level-2 null vector (the same footnote) is checked in \"\n             r\"(intermediate) below.\")\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"the adjoint field of every member of the series, as listed in the paper","ok":true,"detail":""},{"kind":"check","label":"$E_8$: $\\sigma$ of the Ising model, $h=\\frac1{16}$, period $2/h=32$; $E_7$: $\\epsilon$ of tricritical Ising, $h=\\frac1{10}$, period $20$","ok":true,"detail":""},{"kind":"check","label":"$E_{7+\\frac12}$: $\\phi_{1,2}$ in $M(10,13)$ (footnote)","ok":true,"detail":""},{"kind":"table","header":["$\\mathfrak g$","$c$","$h_{\\rm adj}$","field"],"rows":[["$A_1$","$\\tfrac{1}{2}$","$\\tfrac{1}{2}$","$\\phi_{2,1}$ in $M(3,4)$"],["$A_2$","$\\tfrac{4}{5}$","$\\tfrac{2}{5}$","$\\phi_{2,1}$ in $M(5,6)$"],["$G_2$","$\\tfrac{14}{15}$","$\\tfrac{1}{3}$","$\\phi_{2,1}$ in $M(9,10)$"],["$D_4$","$1$","$\\tfrac{1}{4}$","none ($c=1$)"],["$F_4$","$\\tfrac{52}{55}$","$\\tfrac{2}{11}$","$\\phi_{1,2}$ in $M(10,11)$"],["$E_6$","$\\tfrac{6}{7}$","$\\tfrac{1}{7}$","$\\phi_{1,2}$ in $M(6,7)$"],["$E_7$","$\\tfrac{7}{10}$","$\\tfrac{1}{10}$","$\\phi_{1,2}$ in $M(4,5)$"],["$E_8$","$\\tfrac{1}{2}$","$\\tfrac{1}{16}$","$\\phi_{1,2}$ in $M(3,4)$"],["$E_{7+\\frac12}$","$\\tfrac{38}{65}$","$\\tfrac{1}{13}$","$\\phi_{1,2}$ in $M(10,13)$"]],"caption":null},{"kind":"text","text":"That the other intermediate algebras give no level-2 null vector (the same footnote) is checked in (intermediate) below."}],"elapsed":0.004,"id":"fields"}},"dseries":{"id":"dseries","title":"The $D$-series members of the series","statement":"h_J=\\tfrac{(m-2)(m-1)}4=3,14,5,18,\\qquad \\frac{n_1^2\\,n_2}{|Z(G)|^2}=6,16,9,20=\\#\\{\\text{primaries of }M(m,m+1)_D\\}\\quad (A_2,G_2,E_6,F_4)","paper":[{"label":"sec:conclusions","number":"8","kind":"section"}],"how":"Two independent counts. Coset side: $n_k$ is the number of integrable highest weights of $(G)_k$, the solutions of $\\sum_i a_i^\\vee\\lambda_i=k$, $\\lambda_i\\ge0$, with the dual Kac labels $a_i^\\vee$ (affine node included). Minimal model side: the $D$-series invariant along the label $N\\equiv2$ mod 4 is $Z=\\frac12\\sum_{r,\\ s\\ \\rm odd}|\\chi_{r,s}+\\chi_{r,N-s}|^2$; its extended primaries are its blocks, the fixed point $s=N/2$ counting twice. $h_J$ is read off from the vacuum block, $(1,N-1)$, with the Kac formula, and every block must be $T$-invariant. The $A$-series of $M(m,m+1)$ has $m(m-1)/2$ primaries.","live":true,"cost":"fast","section":"deligne","source":"def dseries(ctx, out):\n    order = [\"A2\", \"G2\", \"E6\", \"F4\"]                       # the paper's order\n    rows, ok_rule, ok_T, ok_h, ok_n = [], True, True, True, True\n    data = {}\n    for name, tex, h, dim, comarks, Z in DL.SERIES:\n        got = DL.identify(DL.h_adj(h), DL.c_coset(h, dim))\n        if not got: continue\n        p, q, f = got[0]\n        dmod = (p if f == \"1,2\" else q) % 4 == 2\n        ok_rule &= dmod == (name in order)\n        if dmod: data[name] = (tex, p, q, comarks, Z)\n    for name in order:\n        tex, p, q, comarks, Z = data[name]\n        m = p\n        hJ = Fr((m - 2) * (m - 1), 4)\n        n1, n2 = DL.level_count(comarks, 1), DL.level_count(comarks, 2)\n        cnt = Fr(n1 * n1 * n2, Z * Z)\n        nd = DL.dseries_primaries(p, q)\n        ok_T &= DL.dseries_integral(p, q)\n        ok_h &= DL.dseries_hJ(p, q) == hJ and hJ.denominator == 1\n        ok_n &= cnt == nd\n        rows.append([f\"${tex}$\", f\"$M({p},{q})$\", str(hJ), str(DL.dseries_hJ(p, q)), str(n1), str(n2), str(Z), str(cnt),\n                     str(nd), str(m * (m - 1) // 2)])\n    out.check(r\"$p\\equiv2$ mod 4 (for $\\phi_{1,2}$) or $q\\equiv2$ mod 4 (for $\\phi_{2,1}$) exactly for $A_2,G_2,E_6,F_4$\", ok_rule)\n    out.check(r\"every block of the $D$-series invariant is $T$-invariant\", ok_T)\n    out.check(r\"$h_J=\\frac{(m-2)(m-1)}4=3,14,5,18$, the weight of $(1,N-1)$ in the vacuum block\", ok_h)\n    out.check(r\"coset primaries $n_1^2n_2/|Z(G)|^2=6,16,9,20$ = primaries of the $D$-series invariant\", ok_n)\n    out.table([r\"$\\mathfrak g$\", \"model\", r\"$h_J=\\frac{(m-2)(m-1)}4$\", r\"$h_{1,N-1}$\", \"$n_1$\", \"$n_2$\", \"$|Z(G)|$\",\n               r\"$n_1^2n_2/|Z|^2$\", r\"$M(p,q)_D$ primaries\", \"$A$-series\"], rows)\n    N, M, blocks = DL.dseries_blocks(5, 6)\n    terms = sorted(blocks.items(), key=lambda kv: sorted(kv[0]))\n    out.math(\"Z_{M(5,6)_D}=\" + \"+\".join((\"2\" if mult == 2 else \"\") + \"|\" + \"+\".join(f\"\\\\chi_{{({r},{s})}}\" for r, s in sorted(b)) + \"|^2\"\n                                    for b, mult in terms),\n             r\"Example: the three-state Potts model, $M(5,6)_D$, in Kac labels $(r,s)$, $1\\le r\\le4$, $1\\le s\\le5$; \"\n             r\"two blocks plus two fixed points counted twice: $2+2\\cdot2=6$ extended primaries.\")\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"$p\\equiv2$ mod 4 (for $\\phi_{1,2}$) or $q\\equiv2$ mod 4 (for $\\phi_{2,1}$) exactly for $A_2,G_2,E_6,F_4$","ok":true,"detail":""},{"kind":"check","label":"every block of the $D$-series invariant is $T$-invariant","ok":true,"detail":""},{"kind":"check","label":"$h_J=\\frac{(m-2)(m-1)}4=3,14,5,18$, the weight of $(1,N-1)$ in the vacuum block","ok":true,"detail":""},{"kind":"check","label":"coset primaries $n_1^2n_2/|Z(G)|^2=6,16,9,20$ = primaries of the $D$-series invariant","ok":true,"detail":""},{"kind":"table","header":["$\\mathfrak g$","model","$h_J=\\frac{(m-2)(m-1)}4$","$h_{1,N-1}$","$n_1$","$n_2$","$|Z(G)|$","$n_1^2n_2/|Z|^2$","$M(p,q)_D$ primaries","$A$-series"],"rows":[["$A_2$","$M(5,6)$","3","3","3","6","3","6","6","10"],["$G_2$","$M(9,10)$","14","14","2","4","1","16","16","36"],["$E_6$","$M(6,7)$","5","5","3","9","3","9","9","15"],["$F_4$","$M(10,11)$","18","18","2","5","1","20","20","45"]],"caption":null},{"kind":"math","latex":"Z_{M(5,6)_D}=|\\chi_{(1,1)}+\\chi_{(1,5)}|^2+2|\\chi_{(1,3)}|^2+|\\chi_{(2,1)}+\\chi_{(2,5)}|^2+2|\\chi_{(2,3)}|^2","caption":"Example: the three-state Potts model, $M(5,6)_D$, in Kac labels $(r,s)$, $1\\le r\\le4$, $1\\le s\\le5$; two blocks plus two fixed points counted twice: $2+2\\cdot2=6$ extended primaries."}],"elapsed":0.004,"id":"dseries"}},"intermediate":{"id":"intermediate","title":"Of the intermediate algebras only $E_{7+\\frac12}$ has the level-2 null vector","statement":"\\dim\\mathfrak g(\\mathbb S,B)-\\frac{2(h^\\vee+1)(5h^\\vee-6)}{h^\\vee+6}\\Big|_{h^\\vee=h^\\vee(\\mathbb S,B)}=\\frac{(b+2)(8-b)}{b+4}","paper":[{"label":"sec:conclusions","number":"8","kind":"section"},{"label":"eq:concl-dimg","number":"8.5","kind":"equation","tex":"\\dim\\mathfrak g=\\frac{2(h^\\vee+1)(5h^\\vee-6)}{(h^\\vee+6)}","where":"T-systems"}],"how":"Landsberg and Manivel's intermediate algebras form the sextonionic row $\\mathfrak g(\\mathbb S,B)$, $a=\\dim\\mathbb S=6$, of their magic chart (J. M. Landsberg, L. Manivel, <em>The sextonions and $E_{7\\frac12}$<\/em>, Adv. Math. 201 (2006) 143, eq. (14) and \u00a74): $C_{3+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb R)$, $A_{5+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb C)$, $D_{6+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb H)$, $E_{7+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb O)$, and below them $b<1$. Their eq. (14) gives $\\dim\\mathfrak g(A,B)=\\frac{3(4a+ab+4b-4)(2a+ab+2b)}{(a+4)(b+4)}$; the dual Coxeter number on the chart is $h^\\vee=\\frac{(a+4)(b+4)}4-6$, which reproduces every simple algebra of the chart with $a,b\\ge2$ and $C_3$, $F_4$ (it is not stated in the paper for the intermediate ones; it gives $24$ for $E_{7+\\frac12}$, Vogel's $t=-2+10+16$). Since <a class=\"pref\" href=\"../paper/index.html#eq:cfixed\">(8.4)<\/a> is equivalent to <a class=\"pref\" href=\"../paper/index.html#eq:concl-dimg\">(8.5)<\/a>, the null vector exists iff the difference above vanishes. Both sides times $b+4$ are polynomials of degree 2 in $b$, so agreement at more than 2 values of $b$ proves the identity for all $b$; it is checked at 13.","live":true,"cost":"fast","section":"deligne","source":"def intermediate(ctx, out):\n    ok = all(DL.lm_dim(a, b) == d and DL.lm_hvee(a, b) == h for (a, b), (n, h, d) in DL.MAGIC.items())\n    out.check(r\"eq. (14) of Landsberg\u2013Manivel and $h^\\vee=\\frac{(a+4)(b+4)}4-6$ reproduce \" +\n              \", \".join(f\"${n}$\" for n, h, d in DL.MAGIC.values()), ok)\n    bs = [Fr(k, 3) for k in range(-6, 31, 3)] + [Fr(-2, 3)]\n    out.check(r\"the column $b=8$ (the exceptional series) satisfies \\eqref{eq:concl-dimg} identically in $a$\",\n              all(DL.lm_dim(a, 8) == DL.dim_formula(DL.lm_hvee(a, 8)) for a in bs))\n    diff = lambda b: DL.lm_dim(6, b) - DL.dim_formula(DL.lm_hvee(6, b))\n    out.check(r\"on the sextonionic row: $\\dim-\\frac{2(h^\\vee+1)(5h^\\vee-6)}{h^\\vee+6}=\\frac{(b+2)(8-b)}{b+4}$ identically\",\n              all(diff(b) == (b + 2) * (8 - b) / (b + 4) for b in bs))\n    out.check(r\"so the null vector exists only for $b=8$, $E_{7+\\frac12}$ ($\\dim=190$, $h^\\vee=24$), and for the trivial $b=-2$\",\n              DL.lm_dim(6, 8) == 190 and DL.lm_hvee(6, 8) == 24 and DL.lm_dim(6, -2) == 0)\n    names = {Fr(-2, 3): \"\", 0: r\"$(3A_1).H_8$\", 1: r\"$C_{3+\\frac12}=C_3.H_{14}$\", 2: r\"$A_{5+\\frac12}=A_5.H_{20}$\",\n             4: r\"$D_{6+\\frac12}=D_6.H_{32}$\", 6: r\"$D_6.H_{32}.H_{44}$\", 8: r\"$E_{7+\\frac12}=E_7.H_{56}$\"}\n    rows = []\n    for b in [Fr(-2, 3), 0, 1, 2, 4, 6, 8]:\n        b = Fr(b); h = DL.lm_hvee(6, b); dim = DL.lm_dim(6, b)\n        ha, c = DL.h_adj(h), DL.c_coset(h, dim)\n        rows.append([f\"${DL.frac_tex(b)}$\", names[b], f\"${DL.frac_tex(dim)}$\", f\"${DL.frac_tex(h)}$\", f\"${DL.frac_tex(ha)}$\",\n                     f\"${DL.frac_tex(c)}$\", f\"${DL.frac_tex(DL.c_null(ha))}$\", \"yes\" if c == DL.c_null(ha) else \"no\"])\n    out.table([\"$b$\", r\"$\\mathfrak g(\\mathbb S,B)$\", r\"$\\dim$\", r\"$h^\\vee$\", r\"$h_{\\rm adj}$\", \"$c$ (8.3)\", \"$c$ (8.4)\",\n               \"null vector\"], rows, r\"The sextonionic row; the names in the form $G.H_{2n}$ are Landsberg\u2013Manivel's.\")\n    out.text(r\"Which values $b<1$ the footnote's $UA_{1+\\frac12}$, $AG_{1+\\frac12}$, $AD_{3+\\frac12}$ stand for is not taken \"\n             r\"from Landsberg\u2013Manivel (the names are not theirs); since the identity holds for every $b$, they fail as long \"\n             r\"as they lie on the sextonionic row with $b\\ne8$.\")\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"eq. (14) of Landsberg\u2013Manivel and $h^\\vee=\\frac{(a+4)(b+4)}4-6$ reproduce $A_2\\times A_2$, $A_5$, $E_6$, $D_6$, $E_7$, $E_8$, $C_3$, $F_4$","ok":true,"detail":""},{"kind":"check","label":"the column $b=8$ (the exceptional series) satisfies \\eqref{eq:concl-dimg} identically in $a$","ok":true,"detail":""},{"kind":"check","label":"on the sextonionic row: $\\dim-\\frac{2(h^\\vee+1)(5h^\\vee-6)}{h^\\vee+6}=\\frac{(b+2)(8-b)}{b+4}$ identically","ok":true,"detail":""},{"kind":"check","label":"so the null vector exists only for $b=8$, $E_{7+\\frac12}$ ($\\dim=190$, $h^\\vee=24$), and for the trivial $b=-2$","ok":true,"detail":""},{"kind":"table","header":["$b$","$\\mathfrak g(\\mathbb S,B)$","$\\dim$","$h^\\vee$","$h_{\\rm adj}$","$c$ (8.3)","$c$ (8.4)","null vector"],"rows":[["$\\tfrac{-2}{3}$","","$8$","$\\tfrac{7}{3}$","$\\tfrac{6}{13}$","$\\tfrac{72}{65}$","$\\tfrac{204}{325}$","no"],["$0$","$(3A_1).H_8$","$18$","$4$","$\\tfrac{1}{3}$","$\\tfrac{6}{5}$","$\\tfrac{14}{15}$","no"],["$1$","$C_{3+\\frac12}=C_3.H_{14}$","$36$","$\\tfrac{13}{2}$","$\\tfrac{4}{17}$","$\\tfrac{96}{85}$","$\\tfrac{424}{425}$","no"],["$2$","$A_{5+\\frac12}=A_5.H_{20}$","$56$","$9$","$\\tfrac{2}{11}$","$\\tfrac{56}{55}$","$\\tfrac{52}{55}$","no"],["$4$","$D_{6+\\frac12}=D_6.H_{32}$","$99$","$14$","$\\tfrac{1}{8}$","$\\tfrac{33}{40}$","$\\tfrac{4}{5}$","no"],["$6$","$D_6.H_{32}.H_{44}$","$144$","$19$","$\\tfrac{2}{21}$","$\\tfrac{24}{35}$","$\\tfrac{356}{525}$","no"],["$8$","$E_{7+\\frac12}=E_7.H_{56}$","$190$","$24$","$\\tfrac{1}{13}$","$\\tfrac{38}{65}$","$\\tfrac{38}{65}$","yes"]],"caption":"The sextonionic row; the names in the form $G.H_{2n}$ are Landsberg\u2013Manivel's."},{"kind":"text","text":"Which values $b<1$ the footnote's $UA_{1+\\frac12}$, $AG_{1+\\frac12}$, $AD_{3+\\frac12}$ stand for is not taken from Landsberg\u2013Manivel (the names are not theirs); since the identity holds for every $b$, they fail as long as they lie on the sextonionic row with $b\\ne8$."}],"elapsed":0.001,"id":"intermediate"}},"mfrieze":{"id":"mfrieze","title":"The multiplicities: a frieze of type $A_{q-3}$ and the Fibonacci formula","statement":"M_s(n)=F_{\\min(2s,\\,2m+1)},\\quad m=\\min(n,q-1-n),\\quad 2\\le s\\le\\tfrac{q-1}2;\\qquad M_{q-s}=M_s","paper":[{"label":"eq:concl-Fib","number":"8.6","kind":"equation","tex":"\\begin{aligned}M_s(n)=\\begin{cases}F_{2m+1}\\,,&m<s\\,,\\\\F_{2s}\\,,&m\\ge s\\,,\\end{cases}\\qquad m=\\min(n,q-1-n)\\,,\\end{aligned}","where":"Sub-leading terms"}],"how":"Exact integer recursion from two columns of 1's; integrality at every step, period $q=h+2$, and the formula for every $q\\le21$. As printed, <a class=\"pref\" href=\"../paper/index.html#eq:concl-Fib\">(8.6)<\/a> applies to $s\\le\\frac{q-1}2$; for larger $s$ use $\\mathcal D_{(1,s)}=\\mathcal D_{(1,q-s)}$.","live":true,"cost":"fast","section":"mtwo","source":"def mfrieze(ctx, out):\n    ok_int = ok_per = ok_lo = ok_sym = True\n    hi_fails = []\n    for q in QS:\n        t, exact = K.frieze(q)\n        ok_int &= exact\n        ok_per &= all(t[s][q - 1] == 1 and t[s][q] == 1 for s in t)\n        M = lambda s, n: t[s - 1][n]                       # D_(1,s) is node s-1\n        ok_lo &= all(M(s, n) == K.count_formula(s, n, q) for s in range(2, (q - 1) // 2 + 1) for n in range(q))\n        ok_sym &= all(M(s, n) == M(q - s, n) for s in range(2, q - 1) for n in range(q))\n        if any(M(s, n) != K.count_formula(s, n, q) for s in range((q - 1) // 2 + 1, q - 1) for n in range(q)): hi_fails.append(q)\n    out.check(r\"every division exact: positive integers in all sectors, $q=5,\\dots,21$\", ok_int)\n    out.check(r\"period $q=h+2$: the number of sectors\", ok_per)\n    t5, _ = K.frieze(5)\n    out.check(r\"Lee\u2013Yang, $M(2,5)$: multiplicities $1,2,3,2,1$\", [t5[1][n] for n in range(5)] == [1, 2, 3, 2, 1])\n    out.check(r\"\\eqref{eq:concl-Fib} for $2\\le s\\le\\frac{q-1}2$ and all $n$\", ok_lo)\n    out.check(r\"$M_s(n)=M_{q-s}(n)$, i.e. $\\mathcal D_{(1,s)}=\\mathcal D_{(1,q-s)}$\", ok_sym)\n    out.text(r\"As printed, \\eqref{eq:concl-Fib} does not hold for $s>\\frac{q-1}2$ \"\n             f\"(fails for q = {', '.join(map(str, hi_fails))}): there it has to be read with $s\\\\to q-s$.\")\n    t7, _ = K.frieze(7)\n    out.table([\"$n$\"] + [f\"$\\\\mathcal D_{{(1,{s + 1})}}$\" for s in range(1, 5)],\n              [[str(n)] + [str(t7[s][n]) for s in range(1, 5)] for n in range(7)], r\"$M(2,7)$: multiplicities in the 7 sectors\")\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"every division exact: positive integers in all sectors, $q=5,\\dots,21$","ok":true,"detail":""},{"kind":"check","label":"period $q=h+2$: the number of sectors","ok":true,"detail":""},{"kind":"check","label":"Lee\u2013Yang, $M(2,5)$: multiplicities $1,2,3,2,1$","ok":true,"detail":""},{"kind":"check","label":"\\eqref{eq:concl-Fib} for $2\\le s\\le\\frac{q-1}2$ and all $n$","ok":true,"detail":""},{"kind":"check","label":"$M_s(n)=M_{q-s}(n)$, i.e. $\\mathcal D_{(1,s)}=\\mathcal D_{(1,q-s)}$","ok":true,"detail":""},{"kind":"text","text":"As printed, \\eqref{eq:concl-Fib} does not hold for $s>\\frac{q-1}2$ (fails for q = 5, 7, 9, 11, 13, 15, 17, 19, 21): there it has to be read with $s\\to q-s$."},{"kind":"table","header":["$n$","$\\mathcal D_{(1,2)}$","$\\mathcal D_{(1,3)}$","$\\mathcal D_{(1,4)}$","$\\mathcal D_{(1,5)}$"],"rows":[["0","1","1","1","1"],["1","2","2","2","2"],["2","3","5","5","3"],["3","3","8","8","3"],["4","3","5","5","3"],["5","2","2","2","2"],["6","1","1","1","1"]],"caption":"$M(2,7)$: multiplicities in the 7 sectors"}],"elapsed":0.001,"id":"mfrieze"}},"triang":{"id":"triang","title":"The frieze is the Conway\u2013Coxeter frieze of a triangulation of the $q$-gon","statement":"a_k=M_2(2k+1),\\quad \\sum_ka_k=3(q-2),\\qquad T_s(n)=m_{\\frac{n-s}2-1,\\,\\frac{n+s}2}\\ \\ (\\text{indices mod }q)","paper":[{"label":"sec:conclusions","number":"8","kind":"section"}],"how":"The row of $\\mathcal D_{(1,2)}$ read at odd $n$ is a quiddity sequence $a_0,\\dots,a_{q-1}$. Ear clipping (cut a vertex with $a_k=1$) must triangulate the $q$-gon, with $a_k$ triangles at vertex $k$. The Conway\u2013Coxeter frieze $m_{i,i}=0$, $m_{i,i+1}=1$, $m_{i,j+1}=a_jm_{i,j}-m_{i,j-1}$ must then reproduce every multiplicity, with the halving taken mod $q$.","live":true,"cost":"fast","section":"mtwo","source":"def triang(ctx, out):\n    ok_sum = ok_tri = ok_deg = ok_map = True\n    figs = []\n    for q in QS:\n        t, _ = K.frieze(q)\n        a = K.quiddity(q, t)\n        ok_sum &= sum(a) == 3 * (q - 2)\n        diags, ok = K.triangulate(a)\n        ok_tri &= ok and len(diags) == q - 3\n        ok_deg &= K.triangles_at(q, diags) == a\n        m = K.conway_coxeter(a)\n        ok_map &= all(t[s][n] == K.cc_entry(m, K.half(n - s, q) - 1, K.half(n + s, q), q)\n                      for s in range(1, q - 2) for n in range(q))\n        if q in (5, 7, 9, 11): figs.append((q, K.polygon_svg(q, diags, a, size=200)))\n    out.check(r\"$\\sum_ka_k=3(q-2)$ for $q=5,\\dots,21$\", ok_sum)\n    out.check(r\"ear clipping triangulates the $q$-gon ($q-3$ diagonals)\", ok_tri)\n    out.check(r\"$a_k$ = number of triangles at vertex $k$\", ok_deg)\n    out.check(r\"the Conway\u2013Coxeter frieze of the triangulation is the frieze of multiplicities\", ok_map)\n    html = '<div class=\"polys\">' + \"\".join(f'<figure>{svg}<figcaption>M(2,{q})<\/figcaption><\/figure>' for q, svg in figs) + \"<\/div>\"\n    out.html(html, r\"The triangulations; vertex $k$ is labelled by $a_k$, the multiplicity of $\\mathcal D_{(1,2)}$ in sector \"\n                   r\"$2k+1$ mod $q$.\")\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"$\\sum_ka_k=3(q-2)$ for $q=5,\\dots,21$","ok":true,"detail":""},{"kind":"check","label":"ear clipping triangulates the $q$-gon ($q-3$ diagonals)","ok":true,"detail":""},{"kind":"check","label":"$a_k$ = number of triangles at vertex $k$","ok":true,"detail":""},{"kind":"check","label":"the Conway\u2013Coxeter frieze of the triangulation is the frieze of multiplicities","ok":true,"detail":""},{"kind":"html","html":"<div class=\"polys\"><figure><svg viewBox=\"0 0 200 200\" width=\"200\" height=\"200\" xmlns=\"http://www.w3.org/2000/svg\" class=\"poly\"><polygon fill=\"#fbfaf6\" stroke=\"#1f2328\" stroke-width=\"1.6\" points=\"100.0,28.0 168.5,77.8 142.3,158.2 57.7,158.2 31.5,77.8\"/><line x1=\"168.5\" y1=\"77.8\" x2=\"57.7\" y2=\"158.2\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"100.0\" y1=\"28.0\" x2=\"57.7\" y2=\"158.2\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><circle cx=\"100.0\" cy=\"28.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"100.0\" y=\"17.6\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"168.5\" cy=\"77.8\" r=\"3\" fill=\"#1f2328\"/><text x=\"182.2\" y=\"77.3\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"142.3\" cy=\"158.2\" r=\"3\" fill=\"#1f2328\"/><text x=\"150.8\" y=\"173.9\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><circle cx=\"57.7\" cy=\"158.2\" r=\"3\" fill=\"#1f2328\"/><text x=\"49.2\" y=\"173.9\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"31.5\" cy=\"77.8\" r=\"3\" fill=\"#1f2328\"/><text x=\"17.8\" y=\"77.3\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><\/svg><figcaption>M(2,5)<\/figcaption><\/figure><figure><svg viewBox=\"0 0 200 200\" width=\"200\" height=\"200\" xmlns=\"http://www.w3.org/2000/svg\" class=\"poly\"><polygon fill=\"#fbfaf6\" stroke=\"#1f2328\" stroke-width=\"1.6\" points=\"100.0,28.0 156.3,55.1 170.2,116.0 131.2,164.9 68.8,164.9 29.8,116.0 43.7,55.1\"/><line x1=\"170.2\" y1=\"116.0\" x2=\"68.8\" y2=\"164.9\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"156.3\" y1=\"55.1\" x2=\"68.8\" y2=\"164.9\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"156.3\" y1=\"55.1\" x2=\"29.8\" y2=\"116.0\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"100.0\" y1=\"28.0\" x2=\"29.8\" y2=\"116.0\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><circle cx=\"100.0\" cy=\"28.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"100.0\" y=\"17.6\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"156.3\" cy=\"55.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"167.6\" y=\"50.1\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"170.2\" cy=\"116.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"184.2\" y=\"123.2\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"131.2\" cy=\"164.9\" r=\"3\" fill=\"#1f2328\"/><text x=\"137.5\" y=\"181.8\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><circle cx=\"68.8\" cy=\"164.9\" r=\"3\" fill=\"#1f2328\"/><text x=\"62.5\" y=\"181.8\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"29.8\" cy=\"116.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"15.8\" y=\"123.2\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"43.7\" cy=\"55.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"32.4\" y=\"50.1\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><\/svg><figcaption>M(2,7)<\/figcaption><\/figure><figure><svg viewBox=\"0 0 200 200\" width=\"200\" height=\"200\" xmlns=\"http://www.w3.org/2000/svg\" class=\"poly\"><polygon fill=\"#fbfaf6\" stroke=\"#1f2328\" stroke-width=\"1.6\" points=\"100.0,28.0 146.3,44.8 170.9,87.5 162.4,136.0 124.6,167.7 75.4,167.7 37.6,136.0 29.1,87.5 53.7,44.8\"/><line x1=\"162.4\" y1=\"136.0\" x2=\"75.4\" y2=\"167.7\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"170.9\" y1=\"87.5\" x2=\"75.4\" y2=\"167.7\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"170.9\" y1=\"87.5\" x2=\"37.6\" y2=\"136.0\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"146.3\" y1=\"44.8\" x2=\"37.6\" y2=\"136.0\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"146.3\" y1=\"44.8\" x2=\"29.1\" y2=\"87.5\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"100.0\" y1=\"28.0\" x2=\"29.1\" y2=\"87.5\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><circle cx=\"100.0\" cy=\"28.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"100.0\" y=\"17.6\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"146.3\" cy=\"44.8\" r=\"3\" fill=\"#1f2328\"/><text x=\"155.5\" y=\"37.8\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"170.9\" cy=\"87.5\" r=\"3\" fill=\"#1f2328\"/><text x=\"185.1\" y=\"89.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"162.4\" cy=\"136.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"174.8\" y=\"147.2\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"124.6\" cy=\"167.7\" r=\"3\" fill=\"#1f2328\"/><text x=\"129.6\" y=\"185.2\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><circle cx=\"75.4\" cy=\"167.7\" r=\"3\" fill=\"#1f2328\"/><text x=\"70.4\" y=\"185.2\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"37.6\" cy=\"136.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"25.2\" y=\"147.2\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"29.1\" cy=\"87.5\" r=\"3\" fill=\"#1f2328\"/><text x=\"14.9\" y=\"89.0\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"53.7\" cy=\"44.8\" r=\"3\" fill=\"#1f2328\"/><text x=\"44.5\" y=\"37.8\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><\/svg><figcaption>M(2,9)<\/figcaption><\/figure><figure><svg viewBox=\"0 0 200 200\" width=\"200\" height=\"200\" xmlns=\"http://www.w3.org/2000/svg\" class=\"poly\"><polygon fill=\"#fbfaf6\" stroke=\"#1f2328\" stroke-width=\"1.6\" points=\"100.0,28.0 138.9,39.4 165.5,70.1 171.3,110.2 154.4,147.1 120.3,169.1 79.7,169.1 45.6,147.1 28.7,110.2 34.5,70.1 61.1,39.4\"/><line x1=\"154.4\" y1=\"147.1\" x2=\"79.7\" y2=\"169.1\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"171.3\" y1=\"110.2\" x2=\"79.7\" y2=\"169.1\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"171.3\" y1=\"110.2\" x2=\"45.6\" y2=\"147.1\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"165.5\" y1=\"70.1\" x2=\"45.6\" y2=\"147.1\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"165.5\" y1=\"70.1\" x2=\"28.7\" y2=\"110.2\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"138.9\" y1=\"39.4\" x2=\"28.7\" y2=\"110.2\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"138.9\" y1=\"39.4\" x2=\"34.5\" y2=\"70.1\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><line x1=\"100.0\" y1=\"28.0\" x2=\"34.5\" y2=\"70.1\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/><circle cx=\"100.0\" cy=\"28.0\" r=\"3\" fill=\"#1f2328\"/><text x=\"100.0\" y=\"17.6\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"138.9\" cy=\"39.4\" r=\"3\" fill=\"#1f2328\"/><text x=\"146.7\" y=\"31.3\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"165.5\" cy=\"70.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"178.6\" y=\"68.1\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"171.3\" cy=\"110.2\" r=\"3\" fill=\"#1f2328\"/><text x=\"185.5\" y=\"116.3\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"154.4\" cy=\"147.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"165.3\" y=\"160.6\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">2<\/text><circle cx=\"120.3\" cy=\"169.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"124.3\" y=\"186.9\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><circle cx=\"79.7\" cy=\"169.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"75.7\" y=\"186.9\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"45.6\" cy=\"147.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"34.7\" y=\"160.6\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"28.7\" cy=\"110.2\" r=\"3\" fill=\"#1f2328\"/><text x=\"14.5\" y=\"116.3\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"34.5\" cy=\"70.1\" r=\"3\" fill=\"#1f2328\"/><text x=\"21.4\" y=\"68.1\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">3<\/text><circle cx=\"61.1\" cy=\"39.4\" r=\"3\" fill=\"#1f2328\"/><text x=\"53.3\" y=\"31.3\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">1<\/text><\/svg><figcaption>M(2,11)<\/figcaption><\/figure><\/div>","caption":"The triangulations; vertex $k$ is labelled by $a_k$, the multiplicity of $\\mathcal D_{(1,2)}$ in sector $2k+1$ mod $q$."}],"elapsed":0.001,"id":"triang"}},"fpoly":{"id":"fpoly","title":"The exponents are given by $F$-polynomials of type $A_{q-3}$","statement":"\\begin{gathered}T_s(n)=x^{\\mathbf g}\\,F_{s,n}(\\hat y),\\quad \\hat y_j=\\prod_ix_i^{b_{ij}},\\\\ F_{s,n}\\in\\mathbb Z_{\\ge0}[y]\\ \\text{with all coefficients }1,\\qquad F_{s,n}(1,\\dots,1)=M_{s+1}(n)\\end{gathered}","paper":[{"label":"sec:conclusions","number":"8","kind":"section"},{"label":"eq:concl-Fib","number":"8.6","kind":"equation","tex":"\\begin{aligned}M_s(n)=\\begin{cases}F_{2m+1}\\,,&m<s\\,,\\\\F_{2s}\\,,&m\\ge s\\,,\\end{cases}\\qquad m=\\min(n,q-1-n)\\,,\\end{aligned}","where":"Sub-leading terms"}],"how":"In each parity class the initial cluster is $x_s=T_s(n_s)$, $n_s\\in\\{-1,0\\}$, and the exchange matrix is bipartite. Mutating alternately the two halves with principal coefficients (tropical $c$-vectors) produces every $T_s(n)$ as a Laurent polynomial in $x$ and $y$. Its $F$-polynomial (set $x=1$) and $g$-vector (its $y^0$ term) must satisfy the separation formula exactly; at $y=1$ it must equal the coefficient-free solution in the $2(q-3)$ seed variables. A monomial $y^{\\mathbf m}$ then contributes the exponential $e^{c}$, $\\zeta^nc=(\\mathbf g+B\\mathbf m)\\cdot\\log x$.","live":true,"cost":"fast","section":"mtwo","source":"def fpoly(ctx, out):\n    ok_sep = ok_cf = ok_one = ok_cnt = True; nvar = 0\n    for q in QS[:5]:\n        N = q - 3\n        L2, T = K.march(q, nmax=q)\n        for cls in (0, 1):\n            L, B0, nseed, X, D = K.sector_data(q, cls)\n            for (s, n), (F, g, sep, mons) in D.items():\n                nvar += 1\n                ok_sep &= sep\n                ok_one &= all(c == 1 for c in F.values())\n                ok_cnt &= sum(F.values()) == K.count_formula(min(s + 1, q - s - 1), n, q)\n                cf = {}\n                for e, c in L.terms(X[(s, n)]).items():\n                    ex = [0] * (2 * N)\n                    for i in range(N): ex[i + (0 if nseed[i + 1] == -1 else N)] += e[i]\n                    cf[tuple(ex)] = cf.get(tuple(ex), 0) + c\n                ok_cf &= cf == L2.terms(T[s][n])\n    out.check(f\"separation formula $x=x^{{\\\\mathbf g}}F(\\\\hat y)$ for all {nvar} cluster variables in the sectors, $q=5,\\\\dots,13$\", ok_sep)\n    out.check(r\"at $y=1$: the coefficient-free T-system solution\", ok_cf)\n    out.check(r\"every coefficient of every $F$-polynomial is 1\", ok_one)\n    out.check(r\"$F_{s,n}(1,\\dots,1)$ is the multiplicity \\eqref{eq:concl-Fib}\", ok_cnt)\n    q = 7\n    L, B0, nseed, X, D = K.sector_data(q, 0)\n    rows = []\n    for (s, n) in sorted(D, key=lambda k: (k[1], k[0])):\n        F, g, sep, mons = D[(s, n)]\n        if n > 3: continue\n        rows.append([f\"$\\\\mathcal D_{{(1,{s + 1})}}$\", str(n), \"$(\" + \",\".join(map(str, g)) + \")$\", f\"${K.fpoly_latex(F, q - 3)}$\", str(len(F))])\n    out.table([\"defect\", \"$n$\", r\"$\\mathbf g$\", \"$F$\", \"terms\"], rows,\n              r\"$M(2,7)$, parity class with $x=(T_1(-1),T_2(0),T_3(-1),T_4(0))$: the sectors $n\\le3$ (the others follow by \"\n              r\"reflection)\")\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"separation formula $x=x^{\\mathbf g}F(\\hat y)$ for all 310 cluster variables in the sectors, $q=5,\\dots,13$","ok":true,"detail":""},{"kind":"check","label":"at $y=1$: the coefficient-free T-system solution","ok":true,"detail":""},{"kind":"check","label":"every coefficient of every $F$-polynomial is 1","ok":true,"detail":""},{"kind":"check","label":"$F_{s,n}(1,\\dots,1)$ is the multiplicity \\eqref{eq:concl-Fib}","ok":true,"detail":""},{"kind":"table","header":["defect","$n$","$\\mathbf g$","$F$","terms"],"rows":[["$\\mathcal D_{(1,3)}$","0","$(0,1,0,0)$","$1$","1"],["$\\mathcal D_{(1,5)}$","0","$(0,0,0,1)$","$1$","1"],["$\\mathcal D_{(1,2)}$","1","$(-1,0,0,0)$","$1+y_{1}$","2"],["$\\mathcal D_{(1,4)}$","1","$(0,0,-1,0)$","$1+y_{3}$","2"],["$\\mathcal D_{(1,3)}$","2","$(0,-1,0,0)$","$1+y_{2}+y_{1}y_{2}+y_{2}y_{3}+y_{1}y_{2}y_{3}$","5"],["$\\mathcal D_{(1,5)}$","2","$(0,0,0,-1)$","$1+y_{4}+y_{3}y_{4}$","3"],["$\\mathcal D_{(1,2)}$","3","$(1,-1,0,0)$","$1+y_{2}+y_{2}y_{3}$","3"],["$\\mathcal D_{(1,4)}$","3","$(0,-1,1,-1)$","$1+y_{2}+y_{4}+y_{1}y_{2}+y_{2}y_{4}+y_{1}y_{2}y_{4}+y_{2}y_{3}y_{4}+y_{1}y_{2}y_{3}y_{4}$","8"]],"caption":"$M(2,7)$, parity class with $x=(T_1(-1),T_2(0),T_3(-1),T_4(0))$: the sectors $n\\le3$ (the others follow by reflection)"}],"elapsed":0.061,"id":"fpoly"}},"distinct":{"id":"distinct","title":"When are the exponentials distinct?","statement":"\\text{the }M_{s}(n)\\text{ exponents of every sector are distinct for }q\\le21\\text{ except }q=11,17","paper":[{"label":"sec:conclusions","number":"8","kind":"section"}],"how":"Each exponent is $\\zeta^{-n}(\\zeta-\\zeta^{-1})^{-1}\\sum_te_t\\,\\zeta^{n_t}(\\zeta^t-\\zeta^{-t})$, compared exactly in $\\mathbb Z[x]/\\Phi_{2(q-2)}(x)$. Where two monomials of $F$ give the same exponential, the coefficient of that exponential is $2\\mathcal D_1$, not $\\mathcal D_1$: the multiplicities <a class=\"pref\" href=\"../paper/index.html#eq:concl-Fib\">(8.6)<\/a> count exponentials with multiplicity.","live":true,"cost":"slow","section":"mtwo","source":"def distinct(ctx, out):\n    rows, ok = [], True\n    for q in QS:\n        coll, where = 0, []\n        for cls in (0, 1):\n            L, B0, nseed, X, D = K.sector_data(q, cls)\n            for (s, n), (F, g, sep, mons) in D.items():\n                keys = {}\n                for e, c in mons.items():\n                    k = K.exact_key(q, e, nseed); keys[k] = keys.get(k, 0) + c\n                extra = sum(v - 1 for v in keys.values() if v > 1)\n                if extra: coll += extra; where.append(f\"$\\\\mathcal D_{{(1,{s + 1})}}$, $n={n}$\")\n        ok &= (coll > 0) == (q in (11, 17))\n        rows.append([f\"$M(2,{q})$\", str(q - 2), str(coll), \", \".join(where[:4]) + (\" \u2026\" if len(where) > 4 else \"\")])\n    out.check(r\"coincident exponentials occur exactly for $q=11,17$ among $q\\le21$\", ok)\n    out.table([\"model\", \"$q-2$\", \"coincidences\", \"where\"], rows)\n    out.text(r\"So the statement that all coefficients are $\\mathcal D_1$ holds term by term in the $F$-polynomials; for \"\n             r\"$q=11,17$ some exponentials appear more than once, with coefficient $k\\,\\mathcal D_1$, $k\\ge2$.\")\n","module":"outlook/claims.py","recorded":{"ok":true,"items":[{"kind":"check","label":"coincident exponentials occur exactly for $q=11,17$ among $q\\le21$","ok":true,"detail":""},{"kind":"table","header":["model","$q-2$","coincidences","where"],"rows":[["$M(2,5)$","3","0",""],["$M(2,7)$","5","0",""],["$M(2,9)$","7","0",""],["$M(2,11)$","9","18","$\\mathcal D_{(1,5)}$, $n=4$, $\\mathcal D_{(1,6)}$, $n=5$, $\\mathcal D_{(1,5)}$, $n=6$, $\\mathcal D_{(1,6)}$, $n=4$ \u2026"],["$M(2,13)$","11","0",""],["$M(2,15)$","13","0",""],["$M(2,17)$","15","826","$\\mathcal D_{(1,7)}$, $n=6$, $\\mathcal D_{(1,9)}$, $n=6$, $\\mathcal D_{(1,8)}$, $n=7$, $\\mathcal D_{(1,10)}$, $n=7$ \u2026"],["$M(2,19)$","17","0",""],["$M(2,21)$","19","0",""]],"caption":null},{"kind":"text","text":"So the statement that all coefficients are $\\mathcal D_1$ holds term by term in the $F$-polynomials; for $q=11,17$ some exponentials appear more than once, with coefficient $k\\,\\mathcal D_1$, $k\\ge2$."}],"elapsed":15.991,"id":"distinct"}}},"nodes":{},"dynkin":null,"explorer":{},"sizes":{},"library":{"outlook/__init__.py":"\"\"\"outlook -- the computational statements of \u00a78 of the paper (Discussion and Outlook) that are not about E8 or E7:\nthe exceptional series and the adjoint coset field, and the sub-leading solution of phi_{1,3} in M(2,q)\n(friezes, Conway-Coxeter triangulations, F-polynomials).\"\"\"\n","outlook/deligne.py":"\"\"\"\ndeligne.py -- the exceptional (Deligne) series and the adjoint coset field of (G)_1 x (G)_1 / (G)_2 (\u00a78, eqs.\nconcl-coset, cfixed, concl-dimg), in exact rational arithmetic.\n\nFor each algebra: the dual Coxeter number h, the dimension, the dual Kac labels (comarks, a_0 = 1 first) and the order of\nthe centre.  E_{7+1/2} (Landsberg-Manivel) has no root system: only h and dim enter.\n\"\"\"\nfrom fractions import Fraction as Fr\nfrom math import gcd\n\nSERIES = [  # name, LaTeX, h^vee, dim, comarks (affine first) or None, |Z(G)|\n    (\"A1\", \"A_1\", 2, 3, (1, 1), 2),\n    (\"A2\", \"A_2\", 3, 8, (1, 1, 1), 3),\n    (\"G2\", \"G_2\", 4, 14, (1, 2, 1), 1),\n    (\"D4\", \"D_4\", 6, 28, (1, 1, 2, 1, 1), 4),\n    (\"F4\", \"F_4\", 9, 52, (1, 2, 3, 2, 1), 1),\n    (\"E6\", \"E_6\", 12, 78, (1, 1, 2, 3, 2, 1, 2), 3),\n    (\"E7\", \"E_7\", 18, 133, (1, 2, 3, 4, 3, 2, 1, 2), 2),\n    (\"E8\", \"E_8\", 30, 248, (1, 2, 3, 4, 5, 6, 4, 2, 3), 1),\n]\nINTERMEDIATE = (\"E7.5\", \"E_{7+\\\\frac12}\", 24, 190)\n\ndef h_adj(h): return Fr(2, h + 2)\ndef c_coset(h, dim): return Fr(2 * dim, (h + 1) * (h + 2))\ndef c_null(ha): return 2 * ha * (5 - 8 * ha) / (2 * ha + 1)            # (8.4)\ndef dim_formula(h): return Fr(2 * (h + 1) * (5 * h - 6), h + 6)        # (8.5)\n\ndef c_min(p, q): return 1 - Fr(6 * (p - q) ** 2, p * q)\ndef h_kac(p, q, r, s): return Fr((q * r - p * s) ** 2 - (q - p) ** 2, 4 * p * q)\n\ndef identify(ha, c, pmax=40):\n    \"\"\"minimal models M(p,q), p < q coprime, with central charge c in which h_(1,2) or h_(2,1) equals ha\"\"\"\n    out = []\n    for p in range(2, pmax):\n        for q in range(p + 1, pmax):\n            if gcd(p, q) != 1 or c_min(p, q) != c: continue\n            if h_kac(p, q, 1, 2) == ha: out.append((p, q, \"1,2\"))\n            if h_kac(p, q, 2, 1) == ha: out.append((p, q, \"2,1\"))\n    return out\n\ndef level_count(comarks, k):\n    \"\"\"integrable highest weights of (G)_k: solutions of sum_i a_i lambda_i = k, lambda_i >= 0\"\"\"\n    def rec(i, rest):\n        if i == len(comarks): return 1 if rest == 0 else 0\n        return sum(rec(i + 1, rest - a * m) for m in range(rest // comarks[i] + 1) for a in [comarks[i]])\n    return rec(0, k)\n\ndef frac_tex(x):\n    x = Fr(x)\n    return str(x.numerator) if x.denominator == 1 else rf\"\\tfrac{{{x.numerator}}}{{{x.denominator}}}\"\n\n# ----------------------------------------------------------------------------------------------\n# the D-series modular invariant of M(p,q), counted directly\n# ----------------------------------------------------------------------------------------------\ndef dseries_blocks(p, q):\n    \"\"\"the D-series invariant of M(p,q) along the label N in {p, q} with N = 2 mod 4 (type I, D_{N/2+1}):\n    Z = 1/2 sum_{r, s odd} |chi_{r,s} + chi_{r,N-s}|^2, with (r,s) ~ (M-r, N-s).  Returns (N, M, blocks, mult): each block is\n    the set of Virasoro fields (canonical Kac labels (r,s), r the M-label) in one extended character, mult = 2 for the\n    fixed point s = N/2, whose block resolves into two extended primaries.\"\"\"\n    N, M = (q, p) if q % 4 == 2 else (p, q)\n    assert N % 4 == 2\n    canon = lambda r, s: min((r, s), (M - r, N - s))\n    blocks = {}\n    for r in range(1, M):\n        for s in range(1, N, 2):\n            b = frozenset({canon(r, s), canon(r, N - s)})\n            blocks[b] = 2 if len(b) == 1 else 1\n    return N, M, blocks\n\ndef h_lab(N, M, r, s):\n    \"\"\"h of the field with label r in 1..M-1 and s in 1..N-1 (the Kac formula is symmetric in (M,r) <-> (N,s))\"\"\"\n    return h_kac(M, N, r, s)\n\ndef dseries_primaries(p, q):\n    N, M, blocks = dseries_blocks(p, q)\n    return sum(blocks.values())\n\ndef dseries_integral(p, q):\n    \"\"\"T-invariance: the fields in one extended character differ in h by integers\"\"\"\n    N, M, blocks = dseries_blocks(p, q)\n    return all((h_lab(N, M, *a) - h_lab(N, M, *b)).denominator == 1 for blk in blocks for a in blk for b in blk)\n\ndef dseries_hJ(p, q):\n    \"\"\"the extending current: the other field in the vacuum block, (1, N-1)\"\"\"\n    N, M, _ = dseries_blocks(p, q)\n    return h_lab(N, M, 1, N - 1)\n\n# ----------------------------------------------------------------------------------------------\n# the Freudenthal\u2013Tits magic chart of Landsberg\u2013Manivel: g(A,B), a = dim A, b = dim B; a = 6 is the sextonionic row\n# ----------------------------------------------------------------------------------------------\ndef lm_dim(a, b):\n    \"\"\"Landsberg\u2013Manivel, The sextonions and E_{7 1/2}, eq. (14)\"\"\"\n    a, b = Fr(a), Fr(b)\n    return 3 * (4 * a + a * b + 4 * b - 4) * (2 * a + a * b + 2 * b) / ((a + 4) * (b + 4))\n\ndef lm_hvee(a, b):\n    \"\"\"t = h^vee on the chart (Vogel parameters (-2, a+4, 2a+4) on the column b = 8): (a+4)(b+4)/4 - 6\"\"\"\n    return Fr((a + 4) * (b + 4), 4) - 6\n\nMAGIC = {  # (a, b): (name, h^vee, dim) of the simple algebras in the chart, a, b >= 2 and the row/column a = 1 for b >= 4\n    (2, 2): (\"A_2\\\\times A_2\", 3, 16), (2, 4): (\"A_5\", 6, 35), (2, 8): (\"E_6\", 12, 78),\n    (4, 4): (\"D_6\", 10, 66), (4, 8): (\"E_7\", 18, 133), (8, 8): (\"E_8\", 30, 248),\n    (1, 4): (\"C_3\", 4, 21), (1, 8): (\"F_4\", 9, 52),\n}\n","outlook/cluster.py":"\"\"\"\ncluster.py -- phi_{1,3} in M(2,q): the A_{q-3} T-system of the defects D_(1,s), its frieze, the Conway-Coxeter\ntriangulation of the q-gon, and the F-polynomials that give the sub-leading exponents (\u00a78, eq. concl-Fib).\n\nNode s = 1..N, N = q-3, carries D_(1,s+1); D_(1,1) = 1 and D_(1,q-1) = J = 1 bound the chain.  With T_s(n) the defect in\nsector n, 2 pi n/q < arg(mu) < 2 pi (n+1)/q, the Hirota relation (eq. concl-A1) reads\n\n    T_s(n+1) T_s(n-1) = 1 + T_{s-1}(n) T_{s+1}(n).\n\nExactly as for E8 and E7, with the seed T_s(-1) = e^{zeta^{-1} a_s}, T_s(0) = e^{a_s} (one exponential next to mu > 0),\nzeta = e^{i pi/(q-2)} (one sector multiplies mu^alpha, alpha = q/(2(q-2)), by zeta) and a_s = [s+1]-type masses\na_s = sin(s pi/(q-2)) / sin(pi/(q-2)), every T_s(n) = sum_{c in zeta^n B_s[n]} e^c is a Laurent polynomial in the seed.\n\nThe T-system splits by the parity of s+n into two copies of the cluster algebra of type A_N (bipartite belt).  In each,\nthe cluster variables with principal coefficients obey the separation formula of Fomin-Zelevinsky (CA IV)\n\n    x = x^g F(y^),      y^_j = y_j prod_i x_i^{b_ij},\n\nso every exponent of T_s(n) is (g + B m) . log(seed) for a monomial y^m of the F-polynomial F.  Integer multiplicities\nare the coefficients of F, and setting every exponential to 1 gives the frieze.\n\"\"\"\nimport cmath, math\nimport flint\n\n# ----------------------------------------------------------------------------------------------\n# integers: frieze, Fibonacci, Conway-Coxeter\n# ----------------------------------------------------------------------------------------------\ndef fib(k):\n    a, b = 0, 1\n    for _ in range(k): a, b = b, a + b\n    return a\n\ndef frieze(q, nmax=None):\n    \"\"\"t[s][n], s = 1..q-3, n = -1..nmax: the T-system from 1's (every exponential -> 1); also whether every division is exact\"\"\"\n    N, nmax = q - 3, nmax if nmax is not None else 2 * q\n    t = {s: {-1: 1, 0: 1} for s in range(1, N + 1)}\n    exact = True\n    for n in range(0, nmax):\n        for s in range(1, N + 1):\n            num = 1\n            for l in (s - 1, s + 1):\n                if 1 <= l <= N: num *= t[l][n]\n            exact &= (1 + num) % t[s][n - 1] == 0\n            t[s][n + 1] = (1 + num) // t[s][n - 1]\n    return t, exact\n\ndef count_formula(s, n, q):\n    \"\"\"(8.6): the number of exponentials of D_(1,s) in sector n\"\"\"\n    m = min(n, q - 1 - n)\n    return fib(2 * m + 1) if m < s else fib(2 * s)\n\ndef quiddity(q, t):\n    \"\"\"a_k = t_1(2k+1), k = 0..q-1: the D_(1,2) row read at odd n\"\"\"\n    return [t[1][(2 * k + 1) % q] for k in range(q)]\n\ndef conway_coxeter(a):\n    \"\"\"m[(i, j)], 0 <= i < q, i <= j <= i + q: the frieze of the quiddity sequence a\"\"\"\n    q, m = len(a), {}\n    for i in range(q):\n        m[(i, i)], m[(i, i + 1)] = 0, 1\n        for j in range(i + 1, i + q):\n            m[(i, j + 1)] = a[j % q] * m[(i, j)] - m[(i, j - 1)]\n    return m\n\ndef half(x, q):\n    \"\"\"x/2 mod q (q odd)\"\"\"\n    return (x * (q + 1) // 2) % q\n\ndef cc_entry(m, i, j, q):\n    i %= q; j = i + ((j - i) % q)\n    return m[(i, j)]\n\ndef triangulate(a):\n    \"\"\"ear clipping: a vertex with a_k = 1 is an ear; returns (diagonals, ok)\"\"\"\n    a = list(a); verts = list(range(len(a))); diags = []\n    while len(verts) > 3:\n        k = next((idx for idx, v in enumerate(verts) if a[v] == 1), None)\n        if k is None: return diags, False\n        p, nx = verts[k - 1], verts[(k + 1) % len(verts)]\n        diags.append(tuple(sorted((p, nx)))); a[p] -= 1; a[nx] -= 1; verts.pop(k)\n    return diags, all(a[v] == 1 for v in verts)\n\ndef triangles_at(q, diags):\n    \"\"\"number of triangles of the triangulation incident to each vertex\"\"\"\n    deg = [0] * q\n    for i, j in diags: deg[i] += 1; deg[j] += 1\n    return [d + 1 for d in deg]\n\ndef polygon_svg(q, diags, labels, size=230):\n    \"\"\"the q-gon with its diagonals; vertex k labelled with labels[k]\"\"\"\n    r, c = size * 0.36, size / 2\n    pt = lambda k: (c + r * math.sin(2 * math.pi * k / q), c - r * math.cos(2 * math.pi * k / q))\n    s = [f'<svg viewBox=\"0 0 {size} {size}\" width=\"{size}\" height=\"{size}\" xmlns=\"http://www.w3.org/2000/svg\" class=\"poly\">']\n    P = [pt(k) for k in range(q)]\n    s.append('<polygon fill=\"#fbfaf6\" stroke=\"#1f2328\" stroke-width=\"1.6\" points=\"' +\n             \" \".join(f\"{x:.1f},{y:.1f}\" for x, y in P) + '\"/>')\n    for i, j in diags:\n        s.append(f'<line x1=\"{P[i][0]:.1f}\" y1=\"{P[i][1]:.1f}\" x2=\"{P[j][0]:.1f}\" y2=\"{P[j][1]:.1f}\" stroke=\"#2f7f95\" stroke-width=\"1.6\"/>')\n    for k, (x, y) in enumerate(P):\n        lx, ly = c + (x - c) * 1.2, c + (y - c) * 1.2\n        s.append(f'<circle cx=\"{x:.1f}\" cy=\"{y:.1f}\" r=\"3\" fill=\"#1f2328\"/>')\n        s.append(f'<text x=\"{lx:.1f}\" y=\"{ly + 4:.1f}\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1f2328\">{labels[k]}<\/text>')\n    s.append(\"<\/svg>\")\n    return \"\".join(s)\n\n# ----------------------------------------------------------------------------------------------\n# Laurent polynomials (P, E) = P * z^E over flint's fmpz_mpoly\n# ----------------------------------------------------------------------------------------------\nclass Laurent:\n    def __init__(self, nvars):\n        self.ctx = flint.fmpz_mpoly_ctx.get((\"z\", nvars), \"degrevlex\")\n        self.n = nvars\n        self.zero_e = (0,) * nvars\n    def mono(self, e): return self.ctx.term(exp_vec=tuple(e))\n    def one(self): return (self.ctx.constant(1), self.zero_e)\n    def var(self, i, power=1):\n        e = [0] * self.n; e[i] = power\n        return (self.ctx.constant(1), tuple(e))\n    def monomial(self, e):\n        \"\"\"z^e with e any integer vector\"\"\"\n        return (self.ctx.constant(1), tuple(e))\n    def norm(self, P, E):\n        if P == 0: return P, self.zero_e\n        g = P.term_content(); gm = g.monoms()[0]\n        if any(gm): P = P / g; E = tuple(a + b for a, b in zip(E, gm))\n        return P, E\n    def mul(self, A, B): return A[0] * B[0], tuple(a + b for a, b in zip(A[1], B[1]))\n    def add(self, A, B):\n        E = tuple(min(a, b) for a, b in zip(A[1], B[1]))\n        return self.norm(A[0] * self.mono([a - e for a, e in zip(A[1], E)]) + B[0] * self.mono([b - e for b, e in zip(B[1], E)]), E)\n    def div(self, A, B):\n        \"\"\"exact; raises if the quotient is not a Laurent polynomial\"\"\"\n        return self.norm(A[0] / B[0], tuple(a - b for a, b in zip(A[1], B[1])))\n    def terms(self, A):\n        \"\"\"{exponent vector: coefficient}\"\"\"\n        P, E = A\n        return {tuple(int(m) + int(x) for m, x in zip(mm, E)): int(c) for mm, c in zip(P.monoms(), P.coeffs())}\n\n# ----------------------------------------------------------------------------------------------\n# the coefficient-free T-system in the 2N seed variables u_s = T_s(-1), v_s = T_s(0)\n# ----------------------------------------------------------------------------------------------\ndef march(q, nmax=None):\n    \"\"\"T[s][n], n = -1..nmax, as Laurent polynomials in z_0..z_{N-1} = u_1..u_N, z_N..z_{2N-1} = v_1..v_N\"\"\"\n    N = q - 3; nmax = nmax if nmax is not None else q\n    L = Laurent(2 * N)\n    T = {s: {-1: L.var(s - 1), 0: L.var(N + s - 1)} for s in range(1, N + 1)}\n    for n in range(0, nmax):\n        for s in range(1, N + 1):\n            P = L.one()\n            for l in (s - 1, s + 1):\n                if 1 <= l <= N: P = L.mul(P, T[l][n])\n            T[s][n + 1] = L.div(L.add(L.one(), P), T[s][n - 1])\n    return L, T\n\n# ----------------------------------------------------------------------------------------------\n# principal coefficients in the bipartite belt\n# ----------------------------------------------------------------------------------------------\ndef belt(q, cls, nmax=None):\n    \"\"\"The parity class s + n = cls mod 2 as a cluster algebra of type A_N with principal coefficients.\n    Initial cluster x_s = T_s(n_s), n_s in {-1, 0} with s + n_s = cls mod 2; nodes with n_s = -1 mutate first.\n    Returns (L, B0, nseed, X) with X[(s, n)] the cluster variable T_s(n) as a Laurent polynomial in\n    z_0..z_{N-1} = x_1..x_N and z_N..z_{2N-1} = y_1..y_N.\"\"\"\n    N = q - 3; nmax = nmax if nmax is not None else q\n    L = Laurent(2 * N)\n    nseed = {s: (-1 if (s - 1 + cls) % 2 == 0 else 0) for s in range(1, N + 1)}\n    first = {s for s in nseed if nseed[s] == -1}\n    B = [[0] * N for _ in range(N)]\n    for i in range(1, N + 1):\n        for k in (i - 1, i + 1):\n            if 1 <= k <= N: B[i - 1][k - 1] = 1 if k in first else -1          # b_ik\n    B0 = [row[:] for row in B]\n    C = [[1 if i == j else 0 for j in range(N)] for i in range(N)]             # C[j] = c-vector of y_j\n    x = {s: L.var(s - 1) for s in range(1, N + 1)}\n    at = dict(nseed)                                                            # current n of node s\n    X = {(s, nseed[s]): x[s] for s in range(1, N + 1)}\n    order = sorted(first) + sorted(set(nseed) - first)\n    while min(at.values()) < nmax - 1:\n        for group in (sorted(first), sorted(set(nseed) - first)):\n            for k in group:\n                kk = k - 1\n                ck = C[kk]\n                plus, minus = L.monomial([0] * N + [max(c, 0) for c in ck]), L.monomial([0] * N + [max(-c, 0) for c in ck])\n                for i in range(N):\n                    b = B[i][kk]\n                    if b > 0: plus = L.mul(plus, x[i + 1])\n                    elif b < 0: minus = L.mul(minus, x[i + 1])\n                xk = L.div(L.add(plus, minus), x[k])\n                # mutate the c-vectors and B\n                newC = [row[:] for row in C]\n                newC[kk] = [-c for c in ck]\n                for j in range(N):\n                    if j == kk: continue\n                    bkj = B[kk][j]\n                    newC[j] = [C[j][r] + max(bkj, 0) * ck[r] - bkj * min(ck[r], 0) for r in range(N)]\n                newB = [row[:] for row in B]\n                for i in range(N):\n                    for j in range(N):\n                        if i == kk or j == kk: newB[i][j] = -B[i][j]\n                        else: newB[i][j] = B[i][j] + (1 if B[i][kk] > 0 else -1 if B[i][kk] < 0 else 0) * max(B[i][kk] * B[kk][j], 0)\n                C, B = newC, newB\n                x[k] = xk; at[k] += 2\n                X[(k, at[k])] = xk\n    return L, B0, nseed, X\n\ndef separate(L, B0, A, N):\n    \"\"\"F-polynomial and g-vector of a principal-coefficient cluster variable A; also whether A = x^g F(y^)\"\"\"\n    terms = L.terms(A)\n    F, g = {}, None\n    for e, c in terms.items():\n        ex, ey = e[:N], e[N:]\n        F[ey] = F.get(ey, 0) + c\n        if not any(ey): g = ex\n    if g is None: return None, None, False\n    rebuilt = {}\n    for m, c in F.items():\n        ex = tuple(g[i] + sum(B0[i][j] * m[j] for j in range(N)) for i in range(N))\n        rebuilt[ex + m] = rebuilt.get(ex + m, 0) + c\n    return F, g, rebuilt == terms\n\ndef fpoly_latex(F, N):\n    \"\"\"F as LaTeX in y_1..y_N, terms by total degree\"\"\"\n    def mono(m):\n        s = \"\".join(f\"y_{{{j + 1}}}\" + (f\"^{{{k}}}\" if k > 1 else \"\") for j, k in enumerate(m) if k)\n        return s or \"1\"\n    items = sorted(F.items(), key=lambda t: (sum(t[0]), [-k for k in t[0]]))\n    out = []\n    for m, c in items:\n        out.append((str(c) if c != 1 else \"\") + mono(m) if mono(m) != \"1\" else str(c))\n    return \"+\".join(out)\n\ndef masses(q):\n    \"\"\"a_s = sin(s pi/(q-2)) / sin(pi/(q-2)), s = 1..q-3 (node s = D_(1,s+1))\"\"\"\n    return {s: math.sin(s * math.pi / (q - 2)) / math.sin(math.pi / (q - 2)) for s in range(1, q - 2)}\n\ndef exponents(q, s, n, terms, nseed):\n    \"\"\"B_s[n] = zeta^{-n} {log of each monomial}, for terms over the cluster x_t = T_t(n_t) (dict exponent -> mult)\"\"\"\n    zeta = cmath.exp(1j * math.pi / (q - 2)); a = masses(q); N = q - 3\n    logx = [zeta ** nseed[t] * a[t] for t in range(1, N + 1)]\n    out = []\n    for e, c in terms.items():\n        z = sum(e[i] * logx[i] for i in range(N))\n        out += [z * zeta ** (-n)] * c\n    return out\n\ndef exact_key(q, e, nseed):\n    \"\"\"an exact label of the exponent of the monomial x^e (up to the common factor zeta^{-n}/(zeta - zeta^{-1})):\n    sum_t e_t zeta^{n_t} (zeta^t - zeta^{-t}) in Z[zeta] = Z[x]/Phi_{2(q-2)}, zeta = e^{i pi/(q-2)}\"\"\"\n    M = 2 * (q - 2)\n    coef = [0] * M\n    for t, k in enumerate(e, start=1):\n        if not k: continue\n        coef[(nseed[t] + t) % M] += k\n        coef[(nseed[t] - t) % M] -= k\n    r = flint.fmpz_poly(coef) % flint.fmpz_poly.cyclotomic(M)\n    return tuple(int(c) for c in r.coeffs())\n\ndef sector_data(q, cls):\n    \"\"\"{(s, n): (F, g, separated, terms over the cluster)} for 0 <= n <= q-1 in the parity class cls\"\"\"\n    N = q - 3\n    L, B0, nseed, X = belt(q, cls, nmax=q)\n    out = {}\n    for (s, n), A in X.items():\n        if not 0 <= n <= q - 1: continue\n        F, g, sep = separate(L, B0, A, N)\n        mons = {}\n        for m, c in F.items():\n            ex = tuple(g[i] + sum(B0[i][j] * m[j] for j in range(N)) for i in range(N))\n            mons[ex] = mons.get(ex, 0) + c\n        out[(s, n)] = (F, g, sep, mons)\n    return L, B0, nseed, X, out\n","outlook/report.py":"\"\"\"\nreport.py -- structured output of a check (items rendered by the web page, plain text on the console).\nText items may contain inline LaTeX between $...$; html items are SVG/HTML drawn by the page as given.\n\"\"\"\nimport sys, time, re\n\ndef _plain(s):\n    s = s.replace(\"$\", \"\")\n    s = re.sub(r\"\\\\t?frac\\{([^{}]*)\\}\\{([^{}]*)\\}\", r\"(\\1)/(\\2)\", s)\n    s = re.sub(r\"\\\\(mathrm|text)\\{([^{}]*)\\}\", r\"\\2\", s)\n    for a, b in [(r\"\\mathcal D\", \"D\"), (r\"\\to\", \" -> \"), (r\"\\in\", \" in \"), (r\"\\le\", \"<=\"), (r\"\\ge\", \">=\"), (r\"\\ne\", \"!=\"),\n                 (r\"\\phi\", \"phi\"), (r\"\\zeta\", \"zeta\"), (r\"\\,\", \" \"), (r\"\\ \", \" \"), (r\"\\cdot\", \"*\"), (r\"\\dim\", \"dim\"),\n                 (r\"\\mathfrak g\", \"g\"), (r\"\\vee\", \"v\"), (r\"\\sigma\", \"s\"), (r\"\\epsilon\", \"e\")]:\n        s = s.replace(a, b)\n    return s\n\nclass Report:\n    def __init__(self, echo=True):\n        self.items, self.ok, self.echo, self.t0 = [], True, echo, time.time()\n    def _print(self, s):\n        if self.echo: print(s); sys.stdout.flush()\n    def check(self, label, ok, detail=\"\"):\n        ok = bool(ok); self.ok = self.ok and ok\n        self.items.append({\"kind\": \"check\", \"label\": label, \"ok\": ok, \"detail\": detail})\n        self._print(f\"  [{'PASS' if ok else 'FAIL'}] {_plain(label)}\" + (f\"   ({detail})\" if detail else \"\"))\n        return ok\n    def text(self, s):\n        self.items.append({\"kind\": \"text\", \"text\": s}); self._print(\"  \" + _plain(s))\n    def math(self, latex, caption=None):\n        self.items.append({\"kind\": \"math\", \"latex\": latex, \"caption\": caption})\n        if caption: self._print(\"  \" + _plain(caption))\n    def table(self, header, rows, caption=None):\n        self.items.append({\"kind\": \"table\", \"header\": header, \"rows\": rows, \"caption\": caption})\n        if caption: self._print(\"  \" + _plain(caption))\n        for r in rows: self._print(\"    \" + \" | \".join(_plain(str(c)) for c in r))\n    def html(self, html, caption=None):\n        self.items.append({\"kind\": \"html\", \"html\": html, \"caption\": caption})\n        if caption: self._print(\"  \" + _plain(caption) + \"  [figure]\")\n    def elapsed(self): return time.time() - self.t0\n    def to_dict(self): return {\"ok\": self.ok, \"items\": self.items, \"elapsed\": round(self.elapsed(), 3)}\n","outlook/claims.py":"r\"\"\"\nclaims.py -- the computational statements of \u00a7\\ref{sec:conclusions} outside E8 and E7, each with the code that checks it.\n\nEvery claim is a function f(ctx, out) registered with @claim(...); out is a Report.  Everything here is exact: rational\narithmetic for the exceptional series, integer Laurent polynomials (flint) and cyclotomic integers for M(2,q).\n\"\"\"\nfrom collections import OrderedDict\nfrom fractions import Fraction as Fr\nimport math\n\nfrom . import deligne as DL\nfrom . import cluster as K\n\nSECTIONS = OrderedDict()\nCLAIMS = OrderedDict()\n\ndef section(id, title, intro):\n    SECTIONS[id] = {\"id\": id, \"title\": title, \"intro\": intro}\n\nclass Claim:\n    def __init__(self, fn, **kw):\n        self.fn = fn; self.__dict__.update(kw)\n\ndef claim(id, section, title, statement, paper=None, how=\"\", live=True, cost=\"fast\", params=None):\n    def deco(fn):\n        CLAIMS[id] = Claim(fn, id=id, section=section, title=title, statement=statement,\n                           paper=(paper,) if isinstance(paper, str) else tuple(paper or ()),\n                           how=how, live=live, cost=cost, params=params or {})\n        return fn\n    return deco\n\nclass Context:\n    \"\"\"nothing to precompute: every check is a few seconds at most\"\"\"\n    pass\n\nQS = (5, 7, 9, 11, 13, 15, 17, 19, 21)          # M(2,q), q odd\n\n# ----------------------------------------------------------------------------------------------\n# 1. the exceptional series\n# ----------------------------------------------------------------------------------------------\nsection(\"deligne\", \"The exceptional series and the adjoint coset field\",\n    r\"\u00a7\\ref{sec:conclusions} explains why the fundamental defects of the $E_8$ and $E_7$ pages are $\\mathcal D_{1+\\sigma}$ and \"\n    r\"$\\mathcal D_{1+\\epsilon}$: in the coset $(G)_1\\times(G)_1/(G)_2$ the adjoint field has $h_{\\rm adj}$ and $c$ as in \"\n    r\"\\eqref{eq:concl-coset}; asking for a null vector at level 2 gives \\eqref{eq:cfixed}, hence \\eqref{eq:concl-dimg}, which \"\n    r\"singles out the exceptional series. Everything below is exact rational arithmetic.\")\n\nCLASSICAL = lambda rmax: ([(f\"A_{{{n}}}\", n + 1, n * (n + 2)) for n in range(1, rmax + 1)] +\n                          [(f\"B_{{{n}}}\", 2 * n - 1, n * (2 * n + 1)) for n in range(2, rmax + 1)] +\n                          [(f\"C_{{{n}}}\", n + 1, n * (2 * n + 1)) for n in range(3, rmax + 1)] +\n                          [(f\"D_{{{n}}}\", 2 * n - 2, n * (2 * n - 1)) for n in range(4, rmax + 1)] +\n                          [(r\"G_2\", 4, 14), (r\"F_4\", 9, 52), (r\"E_6\", 12, 78), (r\"E_7\", 18, 133), (r\"E_8\", 30, 248)])\n\n@claim(\"deligne\", \"deligne\", \"The level-2 null vector selects the exceptional series\",\n       r\"c=\\frac{2h_{\\rm adj}(5-8h_{\\rm adj})}{2h_{\\rm adj}+1}\\ \\Longleftrightarrow\\ \"\n       r\"\\dim\\mathfrak g=\\frac{2(h^\\vee+1)(5h^\\vee-6)}{h^\\vee+6}\\ \\Longleftrightarrow\\ \"\n       r\"\\mathfrak g\\in\\{A_1,A_2,G_2,D_4,F_4,E_6,E_7,E_8\\}\",\n       paper=(\"eq:concl-coset\", \"eq:cfixed\", \"eq:concl-dimg\"),\n       how=r\"With $h_{\\rm adj}=2/(h^\\vee+2)$ and $c=2\\dim\\mathfrak g/((h^\\vee+1)(h^\\vee+2))$ \\eqref{eq:concl-coset}, \"\n           r\"\\eqref{eq:cfixed} is linear in $\\dim\\mathfrak g$; its solution is \\eqref{eq:concl-dimg}. It is evaluated for \"\n           r\"every simple Lie algebra up to rank 12, and for $E_{7+\\frac12}$ ($h^\\vee=24$, $\\dim=190$).\")\ndef deligne(ctx, out):\n    rows, ok_eq = [], True\n    for name, tex, h, dim, comarks, Z in DL.SERIES:\n        ha, c = DL.h_adj(h), DL.c_coset(h, dim)\n        good = DL.c_null(ha) == c and DL.dim_formula(h) == dim\n        ok_eq &= good\n        rows.append([f\"${tex}$\", str(h), str(dim), f\"${DL.frac_tex(ha)}$\", f\"${DL.frac_tex(c)}$\", str(h + 2), \"\u2713\" if good else \"\u2717\"])\n    out.check(r\"\\eqref{eq:cfixed} and \\eqref{eq:concl-dimg} hold for the eight algebras of the series\", ok_eq)\n    sols = [n for n, h, d in CLASSICAL(12) if DL.dim_formula(h) == d]\n    out.check(r\"among all simple Lie algebras of rank $\\le12$, \\eqref{eq:concl-dimg} holds exactly for $A_1,A_2,G_2,D_4,F_4,E_6,E_7,E_8$\",\n              sorted(sols) == sorted([\"A_{1}\", \"A_{2}\", \"G_2\", \"D_{4}\", \"F_4\", \"E_6\", \"E_7\", \"E_8\"]), \", \".join(sols))\n    name, tex, h, dim = DL.INTERMEDIATE\n    out.check(r\"$E_{7+\\frac12}$ ($h^\\vee=24$, $\\dim=190$) satisfies it as well\", DL.dim_formula(h) == dim)\n    out.table([r\"$\\mathfrak g$\", r\"$h^\\vee$\", r\"$\\dim\\mathfrak g$\", r\"$h_{\\rm adj}=\\frac{2}{h^\\vee+2}$\", \"$c$\",\n               r\"period $h^\\vee+2=2/h_{\\rm adj}$\", \"(8.4), (8.5)\"], rows)\n\n@claim(\"fields\", \"deligne\", \"The adjoint field is $\\\\phi_{1,2}$ or $\\\\phi_{2,1}$ of a minimal model\",\n       r\"\\phi_{\\rm adj}=\\phi_{2,1}\\ \\text{in}\\ M(3,4),M(5,6),M(9,10)\\ (A_1,A_2,G_2),\\quad \"\n       r\"\\phi_{1,2}\\ \\text{in}\\ M(10,11),M(6,7),M(4,5),M(3,4)\\ (F_4,E_6,E_7,E_8),\\quad c=1\\ (D_4)\",\n       paper=(\"sec:conclusions\",),\n       how=r\"For each algebra, every minimal model $M(p,q)$ with $q<40$ and the central charge \\eqref{eq:concl-coset} is \"\n           r\"searched for a field $\\phi_{1,2}$ or $\\phi_{2,1}$ of weight $h_{\\rm adj}$. The page of $E_8$ ($\\sigma$, $h=\\frac1{16}$, \"\n           r\"32 sectors) and of $E_7$ ($\\epsilon$, $h=\\frac1{10}$, 20 sectors) are the last two.\")\ndef fields(ctx, out):\n    expect = {\"A1\": [(3, 4, \"2,1\")], \"A2\": [(5, 6, \"2,1\")], \"G2\": [(9, 10, \"2,1\")], \"D4\": [], \"F4\": [(10, 11, \"1,2\")],\n              \"E6\": [(6, 7, \"1,2\")], \"E7\": [(4, 5, \"1,2\")], \"E8\": [(3, 4, \"1,2\")]}\n    rows, ok = [], True\n    for name, tex, h, dim, comarks, Z in DL.SERIES:\n        ha, c = DL.h_adj(h), DL.c_coset(h, dim)\n        got = DL.identify(ha, c)\n        ok &= got == expect[name]\n        rows.append([f\"${tex}$\", f\"${DL.frac_tex(c)}$\", f\"${DL.frac_tex(ha)}$\",\n                     \", \".join(f\"$\\\\phi_{{{f}}}$ in $M({p},{q})$\" for p, q, f in got) or \"none ($c=1$)\"])\n    out.check(\"the adjoint field of every member of the series, as listed in the paper\", ok)\n    out.check(r\"$E_8$: $\\sigma$ of the Ising model, $h=\\frac1{16}$, period $2/h=32$; $E_7$: $\\epsilon$ of tricritical Ising, \"\n              r\"$h=\\frac1{10}$, period $20$\",\n              DL.h_kac(3, 4, 1, 2) == Fr(1, 16) and DL.h_kac(4, 5, 1, 2) == Fr(1, 10)\n              and 2 / DL.h_adj(30) == 32 and 2 / DL.h_adj(18) == 20)\n    name, tex, h, dim = DL.INTERMEDIATE\n    got = DL.identify(DL.h_adj(h), DL.c_coset(h, dim))\n    out.check(r\"$E_{7+\\frac12}$: $\\phi_{1,2}$ in $M(10,13)$ (footnote)\", got == [(10, 13, \"1,2\")])\n    rows.append([f\"${tex}$\", f\"${DL.frac_tex(DL.c_coset(h, dim))}$\", f\"${DL.frac_tex(DL.h_adj(h))}$\",\n                 \", \".join(f\"$\\\\phi_{{{f}}}$ in $M({p},{q})$\" for p, q, f in got)])\n    out.table([r\"$\\mathfrak g$\", \"$c$\", r\"$h_{\\rm adj}$\", \"field\"], rows)\n    out.text(r\"That the other intermediate algebras give no level-2 null vector (the same footnote) is checked in \"\n             r\"(intermediate) below.\")\n\n@claim(\"dseries\", \"deligne\", \"The $D$-series members of the series\",\n       r\"h_J=\\tfrac{(m-2)(m-1)}4=3,14,5,18,\\qquad \\frac{n_1^2\\,n_2}{|Z(G)|^2}=6,16,9,20=\\#\\{\\text{primaries of }M(m,m+1)_D\\}\"\n       r\"\\quad (A_2,G_2,E_6,F_4)\",\n       paper=(\"sec:conclusions\",),\n       how=r\"Two independent counts. Coset side: $n_k$ is the number of integrable highest weights of $(G)_k$, the solutions of \"\n           r\"$\\sum_i a_i^\\vee\\lambda_i=k$, $\\lambda_i\\ge0$, with the dual Kac labels $a_i^\\vee$ (affine node included). Minimal \"\n           r\"model side: the $D$-series invariant along the label $N\\equiv2$ mod 4 is \"\n           r\"$Z=\\frac12\\sum_{r,\\ s\\ \\rm odd}|\\chi_{r,s}+\\chi_{r,N-s}|^2$; its extended primaries are its blocks, the fixed point \"\n           r\"$s=N/2$ counting twice. $h_J$ is read off from the vacuum block, $(1,N-1)$, with the Kac formula, and every block \"\n           r\"must be $T$-invariant. The $A$-series of $M(m,m+1)$ has $m(m-1)/2$ primaries.\")\ndef dseries(ctx, out):\n    order = [\"A2\", \"G2\", \"E6\", \"F4\"]                       # the paper's order\n    rows, ok_rule, ok_T, ok_h, ok_n = [], True, True, True, True\n    data = {}\n    for name, tex, h, dim, comarks, Z in DL.SERIES:\n        got = DL.identify(DL.h_adj(h), DL.c_coset(h, dim))\n        if not got: continue\n        p, q, f = got[0]\n        dmod = (p if f == \"1,2\" else q) % 4 == 2\n        ok_rule &= dmod == (name in order)\n        if dmod: data[name] = (tex, p, q, comarks, Z)\n    for name in order:\n        tex, p, q, comarks, Z = data[name]\n        m = p\n        hJ = Fr((m - 2) * (m - 1), 4)\n        n1, n2 = DL.level_count(comarks, 1), DL.level_count(comarks, 2)\n        cnt = Fr(n1 * n1 * n2, Z * Z)\n        nd = DL.dseries_primaries(p, q)\n        ok_T &= DL.dseries_integral(p, q)\n        ok_h &= DL.dseries_hJ(p, q) == hJ and hJ.denominator == 1\n        ok_n &= cnt == nd\n        rows.append([f\"${tex}$\", f\"$M({p},{q})$\", str(hJ), str(DL.dseries_hJ(p, q)), str(n1), str(n2), str(Z), str(cnt),\n                     str(nd), str(m * (m - 1) // 2)])\n    out.check(r\"$p\\equiv2$ mod 4 (for $\\phi_{1,2}$) or $q\\equiv2$ mod 4 (for $\\phi_{2,1}$) exactly for $A_2,G_2,E_6,F_4$\", ok_rule)\n    out.check(r\"every block of the $D$-series invariant is $T$-invariant\", ok_T)\n    out.check(r\"$h_J=\\frac{(m-2)(m-1)}4=3,14,5,18$, the weight of $(1,N-1)$ in the vacuum block\", ok_h)\n    out.check(r\"coset primaries $n_1^2n_2/|Z(G)|^2=6,16,9,20$ = primaries of the $D$-series invariant\", ok_n)\n    out.table([r\"$\\mathfrak g$\", \"model\", r\"$h_J=\\frac{(m-2)(m-1)}4$\", r\"$h_{1,N-1}$\", \"$n_1$\", \"$n_2$\", \"$|Z(G)|$\",\n               r\"$n_1^2n_2/|Z|^2$\", r\"$M(p,q)_D$ primaries\", \"$A$-series\"], rows)\n    N, M, blocks = DL.dseries_blocks(5, 6)\n    terms = sorted(blocks.items(), key=lambda kv: sorted(kv[0]))\n    out.math(\"Z_{M(5,6)_D}=\" + \"+\".join((\"2\" if mult == 2 else \"\") + \"|\" + \"+\".join(f\"\\\\chi_{{({r},{s})}}\" for r, s in sorted(b)) + \"|^2\"\n                                    for b, mult in terms),\n             r\"Example: the three-state Potts model, $M(5,6)_D$, in Kac labels $(r,s)$, $1\\le r\\le4$, $1\\le s\\le5$; \"\n             r\"two blocks plus two fixed points counted twice: $2+2\\cdot2=6$ extended primaries.\")\n\n@claim(\"intermediate\", \"deligne\", r\"Of the intermediate algebras only $E_{7+\\frac12}$ has the level-2 null vector\",\n       r\"\\dim\\mathfrak g(\\mathbb S,B)-\\frac{2(h^\\vee+1)(5h^\\vee-6)}{h^\\vee+6}\\Big|_{h^\\vee=h^\\vee(\\mathbb S,B)}=\\frac{(b+2)(8-b)}{b+4}\",\n       paper=(\"sec:conclusions\", \"eq:concl-dimg\"),\n       how=r\"Landsberg and Manivel's intermediate algebras form the sextonionic row $\\mathfrak g(\\mathbb S,B)$, $a=\\dim\\mathbb S=6$, \"\n           r\"of their magic chart (J. M. Landsberg, L. Manivel, <em>The sextonions and $E_{7\\frac12}$<\/em>, Adv. Math. 201 (2006) 143, eq. (14) and \u00a74): $C_{3+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb R)$, \"\n           r\"$A_{5+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb C)$, $D_{6+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb H)$, \"\n           r\"$E_{7+\\frac12}=\\mathfrak g(\\mathbb S,\\mathbb O)$, and below them $b<1$. Their eq. (14) gives \"\n           r\"$\\dim\\mathfrak g(A,B)=\\frac{3(4a+ab+4b-4)(2a+ab+2b)}{(a+4)(b+4)}$; the dual Coxeter number on the chart is \"\n           r\"$h^\\vee=\\frac{(a+4)(b+4)}4-6$, which reproduces every simple algebra of the chart with $a,b\\ge2$ \"\n           r\"and $C_3$, $F_4$ (it is not stated in the paper for the intermediate ones; it gives $24$ for $E_{7+\\frac12}$, \"\n           r\"Vogel's $t=-2+10+16$). Since \\eqref{eq:cfixed} is equivalent to \\eqref{eq:concl-dimg}, the null vector exists iff \"\n           r\"the difference above vanishes. Both sides times $b+4$ are polynomials of degree 2 in $b$, so agreement at more \"\n           r\"than 2 values of $b$ proves the identity for all $b$; it is checked at 13.\")\ndef intermediate(ctx, out):\n    ok = all(DL.lm_dim(a, b) == d and DL.lm_hvee(a, b) == h for (a, b), (n, h, d) in DL.MAGIC.items())\n    out.check(r\"eq. (14) of Landsberg\u2013Manivel and $h^\\vee=\\frac{(a+4)(b+4)}4-6$ reproduce \" +\n              \", \".join(f\"${n}$\" for n, h, d in DL.MAGIC.values()), ok)\n    bs = [Fr(k, 3) for k in range(-6, 31, 3)] + [Fr(-2, 3)]\n    out.check(r\"the column $b=8$ (the exceptional series) satisfies \\eqref{eq:concl-dimg} identically in $a$\",\n              all(DL.lm_dim(a, 8) == DL.dim_formula(DL.lm_hvee(a, 8)) for a in bs))\n    diff = lambda b: DL.lm_dim(6, b) - DL.dim_formula(DL.lm_hvee(6, b))\n    out.check(r\"on the sextonionic row: $\\dim-\\frac{2(h^\\vee+1)(5h^\\vee-6)}{h^\\vee+6}=\\frac{(b+2)(8-b)}{b+4}$ identically\",\n              all(diff(b) == (b + 2) * (8 - b) / (b + 4) for b in bs))\n    out.check(r\"so the null vector exists only for $b=8$, $E_{7+\\frac12}$ ($\\dim=190$, $h^\\vee=24$), and for the trivial $b=-2$\",\n              DL.lm_dim(6, 8) == 190 and DL.lm_hvee(6, 8) == 24 and DL.lm_dim(6, -2) == 0)\n    names = {Fr(-2, 3): \"\", 0: r\"$(3A_1).H_8$\", 1: r\"$C_{3+\\frac12}=C_3.H_{14}$\", 2: r\"$A_{5+\\frac12}=A_5.H_{20}$\",\n             4: r\"$D_{6+\\frac12}=D_6.H_{32}$\", 6: r\"$D_6.H_{32}.H_{44}$\", 8: r\"$E_{7+\\frac12}=E_7.H_{56}$\"}\n    rows = []\n    for b in [Fr(-2, 3), 0, 1, 2, 4, 6, 8]:\n        b = Fr(b); h = DL.lm_hvee(6, b); dim = DL.lm_dim(6, b)\n        ha, c = DL.h_adj(h), DL.c_coset(h, dim)\n        rows.append([f\"${DL.frac_tex(b)}$\", names[b], f\"${DL.frac_tex(dim)}$\", f\"${DL.frac_tex(h)}$\", f\"${DL.frac_tex(ha)}$\",\n                     f\"${DL.frac_tex(c)}$\", f\"${DL.frac_tex(DL.c_null(ha))}$\", \"yes\" if c == DL.c_null(ha) else \"no\"])\n    out.table([\"$b$\", r\"$\\mathfrak g(\\mathbb S,B)$\", r\"$\\dim$\", r\"$h^\\vee$\", r\"$h_{\\rm adj}$\", \"$c$ (8.3)\", \"$c$ (8.4)\",\n               \"null vector\"], rows, r\"The sextonionic row; the names in the form $G.H_{2n}$ are Landsberg\u2013Manivel's.\")\n    out.text(r\"Which values $b<1$ the footnote's $UA_{1+\\frac12}$, $AG_{1+\\frac12}$, $AD_{3+\\frac12}$ stand for is not taken \"\n             r\"from Landsberg\u2013Manivel (the names are not theirs); since the identity holds for every $b$, they fail as long \"\n             r\"as they lie on the sextonionic row with $b\\ne8$.\")\n\n# ----------------------------------------------------------------------------------------------\n# 2. phi_{1,3} in M(2,q)\n# ----------------------------------------------------------------------------------------------\nsection(\"mtwo\", \"\u03c6\u2081,\u2083 in M(2,q): friezes, triangulations and F-polynomials\",\n    r\"For $\\phi_{1,3}$ in $M(2,q)$ a unit step of the Hirota relation \\eqref{eq:concl-A1} (proved in the maths paper) moves \"\n    r\"$\\lambda$ by one sector, $\\frac{2\\pi n}{q}<\\arg\\lambda<\\frac{2\\pi(n+1)}{q}$, exactly as for $E_8$ and $E_7$. Write \"\n    r\"$T_s(n)$ for $\\mathcal D_{(1,s+1)}$ in sector $n$, $s=1,\\dots,q-3$: then $T_s(n+1)T_s(n-1)=1+T_{s-1}(n)T_{s+1}(n)$ is the \"\n    r\"$A_{q-3}$ T-system. With one exponential next to $\\lambda>0$, $T_s(-1)=e^{\\zeta^{-1}a_s}$, $T_s(0)=e^{a_s}$, \"\n    r\"$\\zeta=e^{i\\pi/(q-2)}$ and $a_s=\\sin\\frac{s\\pi}{q-2}\\big/\\sin\\frac{\\pi}{q-2}$ (the $A_{q-3}$ masses), every \"\n    r\"$T_s(n)$ is a Laurent polynomial in the seed, as on the other pages. Setting every exponential to 1 gives the \"\n    r\"multiplicities; the T-system splits by the parity of $s+n$ into two cluster algebras of type $A_{q-3}$, and the \"\n    r\"exponents are read off from $F$-polynomials. Everything is checked for $q=5,7,\\dots,21$.\")\n\n@claim(\"mfrieze\", \"mtwo\", \"The multiplicities: a frieze of type $A_{q-3}$ and the Fibonacci formula\",\n       r\"M_s(n)=F_{\\min(2s,\\,2m+1)},\\quad m=\\min(n,q-1-n),\\quad 2\\le s\\le\\tfrac{q-1}2;\\qquad M_{q-s}=M_s\",\n       paper=(\"eq:concl-Fib\",),\n       how=r\"Exact integer recursion from two columns of 1's; integrality at every step, period $q=h+2$, and the formula \"\n           r\"for every $q\\le21$. As printed, \\eqref{eq:concl-Fib} applies to $s\\le\\frac{q-1}2$; for larger $s$ use \"\n           r\"$\\mathcal D_{(1,s)}=\\mathcal D_{(1,q-s)}$.\")\ndef mfrieze(ctx, out):\n    ok_int = ok_per = ok_lo = ok_sym = True\n    hi_fails = []\n    for q in QS:\n        t, exact = K.frieze(q)\n        ok_int &= exact\n        ok_per &= all(t[s][q - 1] == 1 and t[s][q] == 1 for s in t)\n        M = lambda s, n: t[s - 1][n]                       # D_(1,s) is node s-1\n        ok_lo &= all(M(s, n) == K.count_formula(s, n, q) for s in range(2, (q - 1) // 2 + 1) for n in range(q))\n        ok_sym &= all(M(s, n) == M(q - s, n) for s in range(2, q - 1) for n in range(q))\n        if any(M(s, n) != K.count_formula(s, n, q) for s in range((q - 1) // 2 + 1, q - 1) for n in range(q)): hi_fails.append(q)\n    out.check(r\"every division exact: positive integers in all sectors, $q=5,\\dots,21$\", ok_int)\n    out.check(r\"period $q=h+2$: the number of sectors\", ok_per)\n    t5, _ = K.frieze(5)\n    out.check(r\"Lee\u2013Yang, $M(2,5)$: multiplicities $1,2,3,2,1$\", [t5[1][n] for n in range(5)] == [1, 2, 3, 2, 1])\n    out.check(r\"\\eqref{eq:concl-Fib} for $2\\le s\\le\\frac{q-1}2$ and all $n$\", ok_lo)\n    out.check(r\"$M_s(n)=M_{q-s}(n)$, i.e. $\\mathcal D_{(1,s)}=\\mathcal D_{(1,q-s)}$\", ok_sym)\n    out.text(r\"As printed, \\eqref{eq:concl-Fib} does not hold for $s>\\frac{q-1}2$ \"\n             f\"(fails for q = {', '.join(map(str, hi_fails))}): there it has to be read with $s\\\\to q-s$.\")\n    t7, _ = K.frieze(7)\n    out.table([\"$n$\"] + [f\"$\\\\mathcal D_{{(1,{s + 1})}}$\" for s in range(1, 5)],\n              [[str(n)] + [str(t7[s][n]) for s in range(1, 5)] for n in range(7)], r\"$M(2,7)$: multiplicities in the 7 sectors\")\n\n@claim(\"triang\", \"mtwo\", \"The frieze is the Conway\u2013Coxeter frieze of a triangulation of the $q$-gon\",\n       r\"a_k=M_2(2k+1),\\quad \\sum_ka_k=3(q-2),\\qquad T_s(n)=m_{\\frac{n-s}2-1,\\,\\frac{n+s}2}\\ \\ (\\text{indices mod }q)\",\n       paper=(\"sec:conclusions\",),\n       how=r\"The row of $\\mathcal D_{(1,2)}$ read at odd $n$ is a quiddity sequence $a_0,\\dots,a_{q-1}$. Ear clipping \"\n           r\"(cut a vertex with $a_k=1$) must triangulate the $q$-gon, with $a_k$ triangles at vertex $k$. The Conway\u2013Coxeter \"\n           r\"frieze $m_{i,i}=0$, $m_{i,i+1}=1$, $m_{i,j+1}=a_jm_{i,j}-m_{i,j-1}$ must then reproduce every multiplicity, with \"\n           r\"the halving taken mod $q$.\")\ndef triang(ctx, out):\n    ok_sum = ok_tri = ok_deg = ok_map = True\n    figs = []\n    for q in QS:\n        t, _ = K.frieze(q)\n        a = K.quiddity(q, t)\n        ok_sum &= sum(a) == 3 * (q - 2)\n        diags, ok = K.triangulate(a)\n        ok_tri &= ok and len(diags) == q - 3\n        ok_deg &= K.triangles_at(q, diags) == a\n        m = K.conway_coxeter(a)\n        ok_map &= all(t[s][n] == K.cc_entry(m, K.half(n - s, q) - 1, K.half(n + s, q), q)\n                      for s in range(1, q - 2) for n in range(q))\n        if q in (5, 7, 9, 11): figs.append((q, K.polygon_svg(q, diags, a, size=200)))\n    out.check(r\"$\\sum_ka_k=3(q-2)$ for $q=5,\\dots,21$\", ok_sum)\n    out.check(r\"ear clipping triangulates the $q$-gon ($q-3$ diagonals)\", ok_tri)\n    out.check(r\"$a_k$ = number of triangles at vertex $k$\", ok_deg)\n    out.check(r\"the Conway\u2013Coxeter frieze of the triangulation is the frieze of multiplicities\", ok_map)\n    html = '<div class=\"polys\">' + \"\".join(f'<figure>{svg}<figcaption>M(2,{q})<\/figcaption><\/figure>' for q, svg in figs) + \"<\/div>\"\n    out.html(html, r\"The triangulations; vertex $k$ is labelled by $a_k$, the multiplicity of $\\mathcal D_{(1,2)}$ in sector \"\n                   r\"$2k+1$ mod $q$.\")\n\n@claim(\"fpoly\", \"mtwo\", \"The exponents are given by $F$-polynomials of type $A_{q-3}$\",\n       r\"\\begin{gathered}T_s(n)=x^{\\mathbf g}\\,F_{s,n}(\\hat y),\\quad \\hat y_j=\\prod_ix_i^{b_{ij}},\\\\ \"\n       r\"F_{s,n}\\in\\mathbb Z_{\\ge0}[y]\\ \\text{with all coefficients }1,\\qquad F_{s,n}(1,\\dots,1)=M_{s+1}(n)\\end{gathered}\",\n       paper=(\"sec:conclusions\", \"eq:concl-Fib\"),\n       how=r\"In each parity class the initial cluster is $x_s=T_s(n_s)$, $n_s\\in\\{-1,0\\}$, and the exchange matrix is \"\n           r\"bipartite. Mutating alternately the two halves with principal coefficients (tropical $c$-vectors) produces every \"\n           r\"$T_s(n)$ as a Laurent polynomial in $x$ and $y$. Its $F$-polynomial (set $x=1$) and $g$-vector (its $y^0$ term) must \"\n           r\"satisfy the separation formula exactly; at $y=1$ it must equal the coefficient-free solution in the $2(q-3)$ seed \"\n           r\"variables. A monomial $y^{\\mathbf m}$ then contributes the exponential $e^{c}$, \"\n           r\"$\\zeta^nc=(\\mathbf g+B\\mathbf m)\\cdot\\log x$.\")\ndef fpoly(ctx, out):\n    ok_sep = ok_cf = ok_one = ok_cnt = True; nvar = 0\n    for q in QS[:5]:\n        N = q - 3\n        L2, T = K.march(q, nmax=q)\n        for cls in (0, 1):\n            L, B0, nseed, X, D = K.sector_data(q, cls)\n            for (s, n), (F, g, sep, mons) in D.items():\n                nvar += 1\n                ok_sep &= sep\n                ok_one &= all(c == 1 for c in F.values())\n                ok_cnt &= sum(F.values()) == K.count_formula(min(s + 1, q - s - 1), n, q)\n                cf = {}\n                for e, c in L.terms(X[(s, n)]).items():\n                    ex = [0] * (2 * N)\n                    for i in range(N): ex[i + (0 if nseed[i + 1] == -1 else N)] += e[i]\n                    cf[tuple(ex)] = cf.get(tuple(ex), 0) + c\n                ok_cf &= cf == L2.terms(T[s][n])\n    out.check(f\"separation formula $x=x^{{\\\\mathbf g}}F(\\\\hat y)$ for all {nvar} cluster variables in the sectors, $q=5,\\\\dots,13$\", ok_sep)\n    out.check(r\"at $y=1$: the coefficient-free T-system solution\", ok_cf)\n    out.check(r\"every coefficient of every $F$-polynomial is 1\", ok_one)\n    out.check(r\"$F_{s,n}(1,\\dots,1)$ is the multiplicity \\eqref{eq:concl-Fib}\", ok_cnt)\n    q = 7\n    L, B0, nseed, X, D = K.sector_data(q, 0)\n    rows = []\n    for (s, n) in sorted(D, key=lambda k: (k[1], k[0])):\n        F, g, sep, mons = D[(s, n)]\n        if n > 3: continue\n        rows.append([f\"$\\\\mathcal D_{{(1,{s + 1})}}$\", str(n), \"$(\" + \",\".join(map(str, g)) + \")$\", f\"${K.fpoly_latex(F, q - 3)}$\", str(len(F))])\n    out.table([\"defect\", \"$n$\", r\"$\\mathbf g$\", \"$F$\", \"terms\"], rows,\n              r\"$M(2,7)$, parity class with $x=(T_1(-1),T_2(0),T_3(-1),T_4(0))$: the sectors $n\\le3$ (the others follow by \"\n              r\"reflection)\")\n\n@claim(\"distinct\", \"mtwo\", \"When are the exponentials distinct?\",\n       r\"\\text{the }M_{s}(n)\\text{ exponents of every sector are distinct for }q\\le21\\text{ except }q=11,17\",\n       paper=(\"sec:conclusions\",),\n       how=r\"Each exponent is $\\zeta^{-n}(\\zeta-\\zeta^{-1})^{-1}\\sum_te_t\\,\\zeta^{n_t}(\\zeta^t-\\zeta^{-t})$, compared exactly in \"\n           r\"$\\mathbb Z[x]/\\Phi_{2(q-2)}(x)$. Where two monomials of $F$ give the same exponential, the coefficient of that \"\n           r\"exponential is $2\\mathcal D_1$, not $\\mathcal D_1$: the multiplicities \\eqref{eq:concl-Fib} count exponentials \"\n           r\"with multiplicity.\",\n       cost=\"slow\")\ndef distinct(ctx, out):\n    rows, ok = [], True\n    for q in QS:\n        coll, where = 0, []\n        for cls in (0, 1):\n            L, B0, nseed, X, D = K.sector_data(q, cls)\n            for (s, n), (F, g, sep, mons) in D.items():\n                keys = {}\n                for e, c in mons.items():\n                    k = K.exact_key(q, e, nseed); keys[k] = keys.get(k, 0) + c\n                extra = sum(v - 1 for v in keys.values() if v > 1)\n                if extra: coll += extra; where.append(f\"$\\\\mathcal D_{{(1,{s + 1})}}$, $n={n}$\")\n        ok &= (coll > 0) == (q in (11, 17))\n        rows.append([f\"$M(2,{q})$\", str(q - 2), str(coll), \", \".join(where[:4]) + (\" \u2026\" if len(where) > 4 else \"\")])\n    out.check(r\"coincident exponentials occur exactly for $q=11,17$ among $q\\le21$\", ok)\n    out.table([\"model\", \"$q-2$\", \"coincidences\", \"where\"], rows)\n    out.text(r\"So the statement that all coefficients are $\\mathcal D_1$ holds term by term in the $F$-polynomials; for \"\n             r\"$q=11,17$ some exponentials appear more than once, with coefficient $k\\,\\mathcal D_1$, $k\\ge2$.\")\n\n# ----------------------------------------------------------------------------------------------\n# 3. A2(2)\n# ----------------------------------------------------------------------------------------------\nsection(\"a22\", \"The A\u2082\u207d\u00b2\u207e chain\",\n    r\"For $\\phi_{1,2}$ the restrictions $T^{(m)}$ of the symmetric powers of $\\mathbf 3$ obey \\eqref{eq:concl-A22}. In the \"\n    r\"Ising and tricritical Ising models the chain lives inside the $E_8$ and $E_7$ T-systems; it is checked there: \"\n    r\"<a href=\\\"../e8/index.html#claim-a22\\\">(a22) on the $E_8$ page<\/a> (the chain of $\\mathcal D_{1+\\sigma}$ and its truncation, \"\n    r\"the cubic \\eqref{Ising_rel_cubic}) and <a href=\\\"../e7/index.html#claim-quartic\\\">(quartic) on the $E_7$ page<\/a> (the chain \"\n    r\"of $\\mathcal D_{1+\\epsilon}$ and its truncation, the quartic \\eqref{eq:TIMq2}). For general $M(p,q)$ the paper's \"\n    r\"statement rests on separate certified code (exact fusion of perturbed defects in the $(1,s)$ row of $M(p,q)$), not \"\n    r\"yet part of this site.\")\n","outlook/runner.py":"\"\"\"\nrunner.py -- entry points used by the command line (run_all.py) and by the web page (Pyodide).\n\"\"\"\nimport json, sys, traceback, platform\nfrom .claims import CLAIMS, Context\nfrom .report import Report\n\n_CTX = None\ndef context():\n    global _CTX\n    if _CTX is None: _CTX = Context()\n    return _CTX\n\ndef environment():\n    import numpy, flint\n    return {\"python\": platform.python_version(), \"platform\": sys.platform, \"numpy\": numpy.__version__,\n            \"python_flint\": flint.__version__, \"modulus_bits\": None}\n\ndef run_claim(cid, echo=True, ctx=None):\n    ctx = ctx or context()\n    c = CLAIMS[cid]\n    out = Report(echo=echo)\n    if echo: print(f\"[{cid}] {c.title}\"); sys.stdout.flush()\n    try:\n        c.fn(ctx, out)\n    except Exception as e:\n        out.check(f\"exception: {type(e).__name__}: {e}\", False)\n        if echo: traceback.print_exc()\n    d = out.to_dict(); d[\"id\"] = cid\n    if echo: print(f\"    -> {'PASS' if d['ok'] else 'FAIL'} in {d['elapsed']:.2f}s\"); sys.stdout.flush()\n    return d\n\ndef run_claim_json(cid):\n    return json.dumps(run_claim(cid))\n"},"guide":[],"towers":null,"paper":{"numbers":{"sec:physicalintro":"2","fig:defect-set-up:a":"1a","fig:defect-set-up:b":"1b","fig:defect-set-up:c":"1c","fig:defect-set-up":"1","eq:pert":"2.1","eq:lambdadef":"2.2","eq:Zratio":"2.5","eq:Zdefect-circle":"2.6","eq:logZ1":"2.8","eq:logZ2":"2.9","eq:ftilde0":"2.11","eq:f01":"2.12","eq:RE0":"2.13","eq:muasymp":"2.15","eq:f02":"2.16","eq:lambdaasympsublead":"2.17","eq:f0i-Q":"2.18","eq:f0i":"2.19","subsec:space_of_pert":"2.2","eq:phi_ab_ij_pic":"2.20","eq:phidef":"2.21","fig:strip-set-up:a":"2a","fig:strip-set-up:b":"2b","fig:strip-set-up:c":"2c","fig:strip-set-up":"2","sec:TCSA":"2.4","eq:znas":"2.23","eq:strip-hamiltonian":"2.24","sec:LY":"3","eq:LYfusions":"3.1","sec:LY_properties":"3.1","eq:LYcc-conventions":"3.4","fig:LYplot1a":"3a","fig:LYplot1b":"3b","fig:YLplots1":"3","fig:LYplot2a":"4a","fig:LYplot2b":"4b","fig:YLplots2":"4","fig:YLsummary":"5","eq:LY-fun-rel":"3.8","sec:LY-leading":"3.2","ass:LY1":"3.1","eq:LYf02b":"3.9","eq:LY-fun-rel2":"3.10","eq:LY-fun-rel3":"3.13","sec:LY-subleading":"3.3","ass:LY2":"3.2","eq:LYasympansatz":"3.15","eq:MNeqns":"3.16","eq:fasymp":"3.20","fig:YLfusion":"6","sec:fusions":"4","top_fusion":"4.2","direct_sum_defect":"4.3","defect_pert":"4.4","hab":"4.5","eq:LY-quiver":"4.6","internal_s_f":"4.7","fusion_couplings":"4.10","2pt_norm":"4.11","eq:4.12":"4.12","fgh":"4.13","sec:gen_asympt":"5","leading_gen":"5.1","ass:asymp":"5.1","eq:defect-asymp":"5.4","sec:Ising":"6","sec:ising":"6.1","Ising_rel_all":"6.3","Ising_rel1":"6.3a","Ising_rel4":"6.3b","Ising_rel4b":"6.3c","1+2+1 defect":"6.5","t1teps":"6.6","Ising_rel5":"6.9a","Ising_rel6":"6.9b","Ising_rel_cubic":"6.10","asympt_Ising1":"6.11","[]":"6.13","fig:Ising_reals":"7","Ising_cpair":"6.19","fig:IsingD110plot13b":"8a","fig:IsingD110plot13a":"8b","fig:IsingD110plot13c":"8c","fig:IsingD110plot13":"8","fig:IsingD121plot13b":"9a","fig:IsingD121plot13a":"9b","fig:IsingD121plot13c":"9c","fig:IsingD121plot14":"9","fig:IsingD111plot13b":"10a","fig:IsingD111plot13a":"10b","fig:IsingD111plot13c":"10c","fig:IsingD111plot13":"10","sec:E8_1":"6.2","eq:Tdef":"6.23","fig:E8":"11","eq:T871":"6.24","eq:Tperiod":"6.25","eq:T-rel":"6.26","eq:T-rel1":"6.26a","eq:T-rel4":"6.26b","eq:T-rel5":"6.26c","eq:cubic-via-T":"6.27","eq:ses":"6.28","eq:E8-construction":"6.29","eq:c7":"6.29a","eq:c6":"6.29b","eq:c5":"6.29c","eq:c4":"6.29d","eq:c1":"6.29e","eq:c3":"6.29f","eq:c2":"6.29g","eq:E8-polys":"6.30","eq:E8-polys-8":"6.30a","eq:E8-polys-3":"6.30f","eq:E8-Tsystem":"6.31","eq:E8-Tsystem-explicit":"6.32","eq:E8-leading":"6.33","eq:PF1":"6.34a","eq:PF2":"6.34b","eq:E8-orbits":"6.35","eq:generic-rel":"6.36","eq:triangle":"6.37","eq:triangle2":"6.38","sssec:ZamE8":"6.2.6","eq:fa-masses":"6.39","eq:E8-Ysystem":"6.42","tab:E8nodes":"1","sssec:Dorey-Lishman":"6.2.7","sec:E8_2":"6.3","Ising_sectors":"6.48","Ising_sub_exp2":"6.49","bconj2":"6.50","tab:solutionII":"2","T-mult":"6.52","fig:complete_Sauron":"12","fig:Ising_sub1":"13","fig:Ising_sub2":"14","fig:Ising_sub3":"15","sec:examples":"7","sec:LY-2par":"7.1","fig:LYplot3a":"16a","fig:LYplot3b":"\\caption@xref {??}{ on input line 2893}","fig:LYplot3c":"16b","fig:YLplots3":"16","sec:TCIM":"7.2","table:TIM":"3","TIM_reflection1":"7.7","TIMrel_all":"7.8","TIMrel1":"7.8a","TIMrel3":"7.8b","TIMrel5":"7.8c","TIM_rel_combo":"7.10","TIM_ansatz1":"7.11","TIM_ansatz2":"7.12","mat_cond":"7.14","fig:TIM_reals1":"17","fig:TIM_reals2":"18","TIMD1eps":"7.20","TIM_sig_asymp":"7.21","TIM_except":"7.22","sec:E7":"7.2.1","fig:E7":"19","eq:E7-Tdef":"7.24","eq:E7-T16":"7.25","eq:E7-construction":"7.26","eq:E7c6":"7.26a","eq:E7c1":"7.26b","eq:E7c5":"7.26c","eq:E7c4":"7.26d","eq:E7c3":"7.26e","eq:E7c2":"7.26f","eq:E7-Tsystem":"7.27","eq:E7-Tsystem-explicit":"7.28","eq:E7-period":"7.29","eq:E7-TIMrel5":"7.30","eq:TIMq2":"7.31","eq:E7-leading":"7.32","eq:E7-masses":"7.33","eq:E7-IR":"7.34","tab:E7nodes":"4","ssec:E7lishman":"7.2.2","ssec:M(p,q)":"7.3","eq:lead13":"7.37","eq:lead13amp":"7.38","sec:M49":"7.3.1","fig:M49plotD12":"20a","fig:M49plotD13":"20b","fig:M49plotD14":"20c","fig:M49plotD15":"20d","fig:M49plotD16":"20e","fig:M49plotD17":"20f","fig:M49plots":"20","tab:m49results":"5","sec:M59":"7.3.2","fig:m59-D12":"21a","fig:m59-D13":"21b","fig:m59-D14":"21c","fig:m59-D15":"21d","fig:m59-D16":"21e","fig:m59-D17":"21f","fig:M59plots":"21","tab:m59results":"6","sec:tsystems":"7.3.2","sec:conclusions":"8","eq:concl-A1":"8.1","eq:concl-A22":"8.2","eq:concl-coset":"8.3","eq:cfixed":"8.4","eq:concl-dimg":"8.5","eq:concl-Fib":"8.6","app:sol":"A","eq:nm0":"A.1","eq:nm1":"A.2","eq:nm2":"A.3","sec_Appendix_Ising":"B","gen_fus_I":"B.1","1+2+1 defect app":"B.5","t1teps0":"B.6","sim_tr1":"B.8","sim_tr2":"B.9","conj2":"B.13","eq:csystem":"C.5","app:f0":"D","eq:d5":"D.5","eq:d5a":"D.5a","eq:d5b":"D.5b","eq:d5c":"D.5c","appendix:TIM":"E","fig:TIM_sigma_ReIm":"22","aStokesTIM:table":"7","fig:TIM_1se_ReIm":"23","fig:TIM_spectrum:b":"24a","fig:TIM_spectrum:a":"24b","fig:TIM_spectrum:c":"24c","fig:TIM_spectrum":"24"},"index":"../paper/index.html","macros":{"\\wt":"\\widetilde","\\bs":"\\boldsymbol","\\cM":"{\\mathcal M}","\\cC":"{\\mathcal C}","\\cZ":"{\\mathcal Z}","\\cG":"{\\mathcal G}","\\cka":"\\checkmark","\\ckb":"\\checkmark\\!\\!\\!\\checkmark","\\lphi":"\\lambda\\psi","\\ot":"\\otimes","\\opl":"\\oplus","\\ov":"\\, \\overline","\\bx":"\\bs x","\\by":"\\bs y","\\cond":"\\left[ \\R{#1#2}{#3} - \\frac{1}{\\R{#1#2}{#3} } \\right]\\, \\frac{\\F{#2#1#1}{#2}{1#3} } {  \\F{#1#2#1}{#2}{#2#3} }","\\conda":"\\left[ \\R{xa}{a} - \\frac{1}{\\R{xa}{a} } \\right]\\, \\frac{\\F{axx}{a}{1a} } {1- \\F{xax}{a}{aa} }","\\condy":"\\left[ R^{(x,y) y} - \\frac{1}{R^{(x,y) y}} \\right]\\, \\frac{F^{(yxx)y}_{1y}}{  F^{(xyx)y}_{yy}  - 1}","\\cD":"\\mathcal{D}","\\defop":"\\mathcal{D}","\\plus":"+","\\minussign":"-","\\minusnotplus":"-","\\ket":"|{#1}\\rangle","\\F":"{\\rm F}^{(#1)#2}_{#3}","\\G":"{\\rm G}^{(#1)#2}_{#3}","\\R":"{\\rm R}^{(#1)#2}","\\One":"\\mathbb{1}","\\new":"#1","\\cH":"{\\mathcal H}","\\BLZ":"\\mathrm{BLZ}","\\CPTD":"{chiral defect}","\\TID":"{TID}","\\rd":"{\\mathrm{d}}","\\DUV":"{D_{\\scriptscriptstyle\\text{UV}}}","\\DIR":"{D_{\\scriptscriptstyle\\text{IR}}}","\\ir":"{{\\scriptscriptstyle\\text{IR}}}","\\st":"{\\scriptstyle\\text{#1}}","\\local":"\\st{local}","\\defect":"\\st{defect}","\\torus":"\\st{torus}","\\strip":"\\st{strip}","\\circl":"\\st{circ}","\\lmu":"\\mu","\\rl":"{L}","\\cal":"\\mathcal","\\allowdisplaybreaks":"","\\tr":"\\mathrm{tr}","\\GWadded":"#1","\\mbox":"\\text"},"commit":"681315a","date":"2026-12-14"}}</script>
+<script id="worker-src" type="text/plain">/* Python engine for the page: Pyodide (CPython compiled to WebAssembly) running in a module Web Worker,
+   with numpy (Pyodide distribution) and python-flint (WebAssembly wheel from PyPI).
+   Messages in:  {type:"init", cfg, sources}, {type:"run", id, claim}, {type:"explore", id, a, b, delta}
+   Messages out: {type:"status", text}, {type:"ready", env}, {type:"stdout", id, text},
+                 {type:"result", id, json}, {type:"error", id, message} */
+let py = null, runner = null, current = null;
+
+function post(m) { self.postMessage(m); }
+
+async function init(cfg, sources) {
+  post({ type: "status", text: "downloading Pyodide …" });
+  const mod = await import(cfg.pyodide_url + "pyodide.mjs");
+  py = await mod.loadPyodide({ indexURL: cfg.pyodide_url });
+  py.setStdout({ batched: (s) => post({ type: "stdout", id: current, text: s }) });
+  py.setStderr({ batched: (s) => post({ type: "stdout", id: current, text: s }) });
+  post({ type: "status", text: "loading numpy …" });
+  await py.loadPackage(["numpy", "micropip"]);
+  post({ type: "status", text: "installing python-flint …" });
+  const micropip = py.pyimport("micropip");
+  let installed = false, lastErr = null;
+  for (const spec of cfg.flint) {
+    try { await micropip.install(spec); installed = true; break; }
+    catch (e) { lastErr = e; }
+  }
+  if (!installed) throw new Error("could not install python-flint: " + lastErr);
+  post({ type: "status", text: "loading " + cfg.package + " …" });
+  for (const [path, code] of Object.entries(sources)) {
+    const full = "/home/pyodide/" + path;
+    py.FS.mkdirTree(full.substring(0, full.lastIndexOf("/")));
+    py.FS.writeFile(full, code);
+  }
+  py.runPython("import sys; sys.path.insert(0, '/home/pyodide')\nfrom " + cfg.package + " import runner");
+  runner = py.globals.get("runner");
+  const env = JSON.parse(py.runPython("import json; json.dumps(runner.environment())"));
+  env.pyodide = py.version;
+  post({ type: "ready", env });
+}
+
+self.onmessage = async (ev) => {
+  const m = ev.data;
+  try {
+    if (m.type === "init") { await init(m.cfg, m.sources); return; }
+    current = m.id;
+    if (m.type === "run") {
+      const json = runner.run_claim_json(m.claim);
+      post({ type: "result", id: m.id, json });
+    } else if (m.type === "exec") {
+      const json = runner.exec_cell_json(m.step, m.code, m.reset ? true : false);
+      post({ type: "result", id: m.id, json });
+    } else if (m.type === "explore") {
+      const json = (m.delta === null || m.delta === undefined) ? runner.explore_json(m.a, m.b)
+                                                               : runner.explore_json(m.a, m.b, m.delta);
+      post({ type: "result", id: m.id, json });
+    }
+  } catch (e) {
+    post({ type: "error", id: m.id === undefined ? null : m.id, message: String(e && e.message ? e.message : e) });
+  } finally {
+    current = null;
+  }
+};
+</script>
+<script>
+/* Interactive companion pages (one per model: E8, E7): renders the claims recorded by build_site.py and re-runs
+   them in the browser through a Pyodide worker.  Everything model-specific comes in DATA. */
+(function () {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("page-data").textContent);
+  const CFG = DATA.config;
+
+  // ------------------------------------------------------------------ utilities
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") e.className = v;
+      else if (k === "html") e.innerHTML = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (v !== null && v !== undefined) e.setAttribute(k, v);
+    }
+    for (const k of kids.flat()) if (k !== null && k !== undefined) e.append(k.nodeType ? k : document.createTextNode(k));
+    return e;
+  }
+  // ------------------------------------------------------------------ paper references
+  // \eqref{label} and \ref{label} in any text are shown as the paper's numbers, linked to the paper -> code page
+  const PAPER = DATA.paper || { numbers: {}, index: "../paper/index.html", macros: {} };
+  const REF = /\\(eqref|ref)\{([^}]*)\}/g;
+  function refShown(kind, lab) {
+    const n = PAPER.numbers[lab];
+    return n ? (kind === "eqref" ? `(${n})` : n) : `[${lab}?]`;
+  }
+  function paperHref(lab) { return PAPER.index + "#" + encodeURIComponent(lab); }
+  function refsMath(s) { return String(s).replace(REF, (_, k, l) => `\\text{${refShown(k, l)}}`); }
+  function refsHTML(s) {
+    let inside = false;
+    return String(s).split(/(?<!\\)(\$)/).map((p) => {
+      if (p === "$") { inside = !inside; return p; }
+      return p.replace(REF, (_, k, l) => inside ? `\\text{${refShown(k, l)}}` : `<a class="pref" href="${paperHref(l)}">${refShown(k, l)}</a>`);
+    }).join("");
+  }
+  function citeLabel(p) {
+    if (p.kind === "table") return "Table " + p.number;
+    if (p.kind === "figure") return "Fig. " + p.number;
+    if (p.kind === "section") return "§" + p.number;
+    return p.number ? `(${p.number})` : p.label + "?";
+  }
+
+  function tex(latex, display, macros) {
+    const span = h(display ? "div" : "span");
+    latex = refsMath(latex);
+    if (window.katex) {
+      try { katex.render(latex, span, { displayMode: !!display, throwOnError: false, strict: "ignore", macros: macros || {} }); return span; }
+      catch (e) { /* fall through */ }
+    }
+    span.textContent = latex;
+    return span;
+  }
+  function inlineMath(node) {
+    if (node.innerHTML.includes("ref{")) node.innerHTML = refsHTML(node.innerHTML);
+    if (window.renderMathInElement) {
+      renderMathInElement(node, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false, strict: "ignore" });
+    }
+    return node;
+  }
+  function richText(s, tag) { const e = h(tag || "div"); e.innerHTML = s; return inlineMath(e); }
+
+  const KW = new Set(("def return for in if elif else while import from as lambda not and or is None True False " +
+    "with try except finally raise assert class yield break continue pass global nonlocal del").split(" "));
+  function hlPython(src) {
+    const re = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfuRBFU]{0,2}"(?:\\.|[^"\\\n])*"|[rbfuRBFU]{0,2}'(?:\\.|[^'\\\n])*')|(@[\w.]+)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      if (m[1]) out += `<span class="tok-c">${esc(m[1])}</span>`;
+      else if (m[2]) out += `<span class="tok-s">${esc(m[2])}</span>`;
+      else if (m[3]) out += `<span class="tok-d">${esc(m[3])}</span>`;
+      else if (m[4]) out += `<span class="tok-n">${m[4]}</span>`;
+      else if (m[5]) {
+        const w = m[5];
+        if (KW.has(w)) out += `<span class="tok-k">${w}</span>`;
+        else if (src[re.lastIndex] === "(") out += `<span class="tok-f">${w}</span>`;
+        else out += w;
+      }
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+  function codeBlock(src) { const pre = h("pre", { class: "code" }); pre.innerHTML = hlPython(src); return pre; }
+  const fmtTime = (t) => t < 1 ? `${Math.round(t * 1000)} ms` : t < 90 ? `${t.toFixed(1)} s` : `${Math.floor(t / 60)} min ${Math.round(t % 60)} s`;
+
+  // ------------------------------------------------------------------ report items
+  function renderItems(items) {
+    const box = h("div", { class: "items" });
+    for (const it of items) {
+      if (it.kind === "check") {
+        const lab = inlineMath(h("span", { html: esc(it.label) }));
+        box.append(h("div", { class: "chk " + (it.ok ? "ok" : "no") },
+          h("span", { class: "mark" }, it.ok ? "✓" : "✗"),
+          h("span", null, lab, it.detail ? h("span", { class: "det" }, "  — " + it.detail) : null)));
+      } else if (it.kind === "text") {
+        const d = richText(it.text, "div"); d.className = "it-text"; box.append(d);
+      } else if (it.kind === "math") {
+        const d = h("div", { class: "it-math" });
+        if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
+        d.append(tex(it.latex, true));
+        box.append(d);
+      } else if (it.kind === "table") {
+        const t = h("table", { class: "t" });
+        t.append(h("tr", null, it.header.map((x) => inlineMath(h("th", { html: x })))));
+        for (const r of it.rows) t.append(h("tr", null, r.map((x) => inlineMath(h("td", { html: x })))));
+        const d = h("div", { class: "it-math" });
+        if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
+        d.append(t);
+        box.append(d);
+      } else if (it.kind === "html") {             // figures drawn by the page's own Python (SVG)
+        const d = h("div", { class: "it-html" });
+        if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
+        const f = h("div"); f.innerHTML = it.html; d.append(f);
+        box.append(d);
+      } else if (it.kind === "rep") {
+        const d = h("div", { class: "rep" });
+        const rt = richText(it.title + `  <span style="font-weight:400;color:var(--muted)">dimension vector (${it.dims.join(", ")})</span>`, "div");
+        rt.className = "rt"; d.append(rt);
+        if (it.note) d.append(richText(it.note, "div"));
+        const g = h("div", { class: "grid" });
+        for (const [k, v] of Object.entries(it.arrows)) g.append(h("div", { class: "mat" }, tex(k + " = " + v, true)));
+        if (it.large) g.append(h("div", { class: "det" }, DATA.meta.large_note));
+        d.append(g);
+        for (const [v, labs] of Object.entries(it.labels || {})) {
+          if (!labs.length) continue;
+          const row = h("div", { class: "lbl" }, h("span", { class: "v" }, "basis of "), tex(`V_{${v}}`, false), h("span", null, ":  "));
+          labs.forEach((x, i) => { if (i) row.append(", "); row.append(tex(x, false)); });
+          d.append(row);
+        }
+        box.append(d);
+      }
+    }
+    return box;
+  }
+
+  // ------------------------------------------------------------------ engine (Pyodide worker)
+  const Engine = {
+    worker: null, ready: null, pending: {}, nextId: 1, env: null,
+    setStatus(cls, text) {
+      const p = document.getElementById("engine-pill");
+      p.className = "pill " + cls;
+      p.querySelector(".txt").textContent = text;
+    },
+    start() {
+      if (this.ready) return this.ready;
+      const src = document.getElementById("worker-src").textContent;
+      // a module worker from a blob: URL works when the page is served over http(s); a page opened
+      // from disk (file://) needs a data: URL instead.
+      const makeWorker = (kind) => kind === "blob"
+        ? new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })), { type: "module" })
+        : new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(src), { type: "module" });
+      this.worker = makeWorker(location.protocol === "file:" ? "data" : "blob");
+      this.setStatus("loading", "starting …");
+      const abs = (u) => new URL(u, location.href).href;
+      const cfg = { pyodide_url: abs(CFG.pyodide_url), package: CFG.package, flint: CFG.flint.map((x) => /\.whl$/.test(x) ? abs(x) : x) };
+      this.ready = new Promise((resolve, reject) => {
+        this.worker.onmessage = (ev) => {
+          const m = ev.data;
+          if (m.type === "status") this.setStatus("loading", m.text);
+          else if (m.type === "ready") {
+            this.env = m.env;
+            this.setStatus("ready", `ready · Pyodide ${m.env.pyodide} · python-flint ${m.env.python_flint} · ${m.env.modulus_bits ? m.env.modulus_bits + "-bit primes" : "exact arithmetic"}`);
+            resolve();
+          } else if (m.type === "stdout") { const p = this.pending[m.id]; if (p && p.onStdout) p.onStdout(m.text); }
+          else if (m.type === "result") { const p = this.pending[m.id]; delete this.pending[m.id]; if (p) p.resolve(JSON.parse(m.json)); }
+          else if (m.type === "error") {
+            if (m.id === null || m.id === undefined) { console.error(m.message); this.setStatus("error", "error: " + m.message.split("\n").filter(Boolean).slice(-1)[0].slice(0, 200)); reject(new Error(m.message)); }
+            else { const p = this.pending[m.id]; delete this.pending[m.id]; if (p) p.reject(new Error(m.message)); }
+          }
+        };
+        this.worker.onerror = (e) => {
+          this.setStatus("error", "the Python engine could not start" + (e.message ? ": " + e.message : " in this browser"));
+          reject(e);
+        };
+        this.worker.postMessage({ type: "init", cfg, sources: DATA.library });
+      });
+      document.getElementById("engine-start").disabled = true;
+      return this.ready;
+    },
+    async call(msg, onStdout) {
+      await this.start();
+      const id = this.nextId++;
+      return new Promise((resolve, reject) => {
+        this.pending[id] = { resolve, reject, onStdout };
+        this.worker.postMessage(Object.assign({ id }, msg));
+      });
+    },
+    restart() {
+      if (this.worker) this.worker.terminate();
+      for (const p of Object.values(this.pending)) p.reject(new Error("engine restarted"));
+      this.worker = null; this.ready = null; this.pending = {};
+      for (const k of Object.keys(stepRuns)) delete stepRuns[k];
+      this.setStatus("", "not started");
+      document.getElementById("engine-start").disabled = false;
+      document.querySelectorAll(".card .btn.run").forEach((b) => { if (b.dataset.live === "1") b.disabled = false; });
+    },
+  };
+
+  // ------------------------------------------------------------------ claim cards
+  const cardState = {};
+  function statusBadge(state, ok, elapsed, live) {
+    if (state === "running") return h("span", { class: "status run" }, "running …");
+    if (ok === undefined) return h("span", { class: "status none" }, "not recorded");
+    const what = live ? "live" : "recorded";
+    return h("span", { class: "status " + (ok ? "pass" : "fail"), title: what }, (ok ? "✓ " : "✗ ") + what + (elapsed !== undefined ? " · " + fmtTime(elapsed) : ""));
+  }
+  function nChecks(items) { return items.filter((i) => i.kind === "check").length; }
+
+  function makeCard(c) {
+    const rec = c.recorded;
+    const runBtn = h("button", { class: "btn run", "data-live": c.live ? "1" : "0", title: c.live ? "re-run this check in your browser" : "too heavy for the browser: " + DATA.meta.run_cmd + (c.cost === "heavy" ? " --node4" : "") }, c.live ? "Run ▶" : "native only");
+    if (!c.live) runBtn.disabled = true;
+    const badge = h("span", null, statusBadge("idle", rec ? rec.ok : undefined, rec ? rec.elapsed : undefined, false));
+    const cites = (c.paper || []).map((p) => h("a", { class: "paper", href: paperHref(p.label),
+      title: (p.where ? p.where.replace(/\$/g, "") + " · " : "") + "label " + p.label + " · the paper → code page lists every check of it" }, citeLabel(p)));
+    const head = h("div", { class: "head" }, h("span", { class: "cid" }, c.id), inlineMath(h("span", { class: "title", html: c.title })),
+      cites.length ? h("span", { class: "cites" }, cites) : h("span", { class: "paper beyond", title: "this check cites no equation of the paper" }, "beyond the paper"),
+      badge, runBtn);
+    const statement = h("div", { class: "statement" }, tex(c.statement, true));
+    const primary = (c.paper || []).find((p) => p.tex || p.caption);
+    let inPaper = null;
+    if (primary) {
+      const body = h("div", { class: "body" });
+      if (primary.tex) body.append(tex(primary.tex, true, PAPER.macros));
+      else body.append(richText(primary.caption, "div"));
+      inPaper = h("details", { class: "inpaper", open: "" },
+        h("summary", null, "In the paper ", h("a", { href: paperHref(primary.label) }, citeLabel(primary)),
+          primary.where ? inlineMath(h("span", { class: "src", html: primary.where })) : null), body);
+    }
+    const how = c.how ? richText(c.how, "div") : null;
+    if (how) how.className = "how";
+    const outBody = h("div", { class: "body" });
+    const consoleBox = h("div", { class: "console", style: "display:none" });
+    const meta = h("div", { class: "meta" });
+    function showResult(res, live) {
+      outBody.innerHTML = "";
+      outBody.append(renderItems(res.items));
+      if (!live && DATA.meta.recorded_date) meta.textContent = `recorded ${DATA.meta.recorded_date} · ${nChecks(res.items)} checks`;
+      else if (live) meta.textContent = `run in your browser · ${nChecks(res.items)} checks · ${fmtTime(res.elapsed)}`;
+      outBody.append(meta, consoleBox);
+    }
+    if (rec) showResult(rec, false);
+    else outBody.append(h("div", { class: "meta" }, c.live ? "not recorded yet: press Run" : "not recorded: run " + DATA.meta.run_cmd + (c.cost === "heavy" ? " --node4" : "") + " --record"));
+    const outDet = h("details", { open: "" }, h("summary", null, "Output"), outBody);
+    const codeDet = h("details", null, h("summary", null, "Python code", h("span", { class: "src" }, c.module)), h("div", { class: "body" }, codeBlock(c.source)));
+    const card = h("div", { class: "card", id: "claim-" + c.id }, head, inPaper, statement, how, outDet, codeDet);
+    async function run() {
+      runBtn.disabled = true;
+      const t0 = performance.now();
+      badge.innerHTML = ""; badge.append(statusBadge("running"));
+      const timer = setInterval(() => { badge.firstChild.textContent = `running … ${fmtTime((performance.now() - t0) / 1000)}`; }, 500);
+      consoleBox.textContent = ""; consoleBox.style.display = "block";
+      outDet.open = true;
+      try {
+        const res = await Engine.call({ type: "run", claim: c.id }, (s) => { consoleBox.textContent += s + "\n"; consoleBox.scrollTop = 1e9; });
+        clearInterval(timer);
+        showResult(res, true);
+        badge.innerHTML = ""; badge.append(statusBadge("done", res.ok, res.elapsed, true));
+        cardState[c.id] = res;
+      } catch (e) {
+        clearInterval(timer);
+        badge.innerHTML = ""; badge.append(h("span", { class: "status fail" }, "✗ error"));
+        consoleBox.textContent += "\n" + e.message;
+      } finally {
+        runBtn.disabled = false;
+        updateSummary();
+      }
+    }
+    runBtn.addEventListener("click", run);
+    card.run = run;
+    return card;
+  }
+
+  // ------------------------------------------------------------------ Dynkin diagram and node panel
+  const POS = DATA.dynkin ? DATA.dynkin.pos : {};
+  const EDGES = DATA.dynkin ? DATA.dynkin.edges : [];
+  const SUB = "₀₁₂₃₄₅₆₇₈₉";
+  function dynkin() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 720 215");
+    const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+    for (const [a, b] of EDGES) svg.append(mk("line", { x1: POS[a][0], y1: POS[a][1], x2: POS[b][0], y2: POS[b][1], stroke: "#9aa3b2", "stroke-width": 2 }));
+    const D = DATA.dynkin, up = D.up || 2, kink = D.kink || 4;   // node `up` sits above node `kink`, as in the paper's figure
+    for (const a of D.nodes) {
+      const n = DATA.nodes[a];
+      const g = mk("g", { class: "node", "data-node": a, transform: `translate(${POS[a][0]},${POS[a][1]})` });
+      const odd = (D.odd || []).includes(a), hl = (D.shaded || []).includes(a);
+      if (odd) g.append(mk("circle", { r: 24, class: "ring" }));
+      g.append(mk("circle", { r: 19, class: [odd ? "odd" : "", hl ? "hl" : ""].join(" ").trim() }));
+      g.append(mk("text", { class: "lab", "text-anchor": "middle", dy: 6, "font-size": 18, "font-weight": 600, fill: "#1f4e8c" }, String(a)));
+      const m = "m" + SUB[n.mass_index];
+      const side = (anchor, x, y, size, fill, text, cls) => g.append(mk("text", Object.assign({ "text-anchor": anchor, x, y, "font-size": size, fill }, cls ? { class: cls } : {}), text));
+      if (a === up) {                     // mass to the right, content to the left
+        side("start", 30, 6, 17, "#1f2328", m);
+        side("end", -30, 5, 14, "#5d6470", n.content_text, "halo");
+      } else {
+        if (a === kink) side("start", 16, -24, 17, "#1f2328", m);   // above right, clear of the vertical edge
+        else side("middle", 0, odd ? -32 : -29, 17, "#1f2328", m);
+        side("middle", 0, odd ? 46 : 42, 14, "#5d6470", n.content_text, "halo");
+      }
+      g.addEventListener("click", () => selectNode(a));
+      svg.append(g);
+    }
+    (D.note || []).forEach((line, i) => svg.append(mk("text", { x: D.note_x || 420, y: (D.note_y || 30) + 22 * i, "font-size": 15, fill: "#5d6470" }, line)));
+    return svg;
+  }
+  function selectNode(a) {
+    document.querySelectorAll(".dynkin .node").forEach((g) => g.classList.toggle("sel", +g.dataset.node === a));
+    const n = DATA.nodes[a];
+    const P = document.getElementById("nodepanel");
+    P.innerHTML = "";
+    P.append(h("h3", null, `Node ${a}`));
+    const t = h("dl", { class: "np" });
+    const row = (k, v) => t.append(h("dt", null, k), h("dd", null, v));
+    for (const [k, v, disp] of n.rows) row(k, disp === null ? v : tex(v, disp));
+    const links = h("div", { class: "meta" });
+    if (n.construct) links.append(h("a", { href: "#claim-" + n.construct, onclick: () => flash(n.construct) }, "construction (" + n.construct + ")"), "  ·  ");
+    links.append(h("a", { href: "#claim-" + n.tsystem, onclick: () => flash(n.tsystem) }, "T-system check (" + n.tsystem + ")"));
+    P.append(t, links);
+  }
+  function flash(id) {
+    const c = document.getElementById("claim-" + id);
+    if (!c) return;
+    c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600);
+  }
+
+  // ------------------------------------------------------------------ explorer
+  function explorerRows(rows, live) {
+    const wrap = h("div");
+    const showAll = h("input", { type: "checkbox" });
+    const table = h("table", { class: "t" });
+    function draw() {
+      table.innerHTML = "";
+      table.append(h("tr", null, ["Δ", "relation", "bound states", "certificate", "time"].map((x) => h("th", null, x))));
+      for (const r of rows) {
+        if (r.irreducible === true && !showAll.checked) continue;
+        const tr = h("tr");
+        tr.append(h("td", null, String(r.delta)));
+        if (r.irreducible === true) {
+          tr.append(h("td", { class: "det" }, "irreducible (certified: loops generate End V_σ, dim " + r.alg_dim + ")"), h("td"), h("td"));
+        } else if (!r.found) {
+          tr.append(h("td", null, r.irreducible === null ? "irreducibility not tested; no constituent found among the candidates" : "reducible; no constituent among the candidates"), h("td"), h("td"));
+        } else {
+          const rel = h("div", { class: "rel" }, tex(r.statement, true), tex(r.tstatement, false));
+          tr.append(h("td", null, rel));
+          const bs = h("td");
+          (r.reading || []).forEach((x, i) => {
+            if (x.mass === null) return;
+            if (bs.childNodes.length) bs.append(h("br"));
+            bs.append(x.mass === "0" ? "vacuum" : tex(x.mass, false), x.U ? tex(`\\ \\text{at}\\ U=${x.U}`, false) : " (no triangle)");
+          });
+          tr.append(bs);
+          tr.append(h("td", { class: "det" }, r.identified ? `${r.identities} identities` : "partially identified"));
+        }
+        tr.append(h("td", { class: "det" }, fmtTime(r.elapsed || 0)));
+        table.append(tr);
+      }
+    }
+    showAll.addEventListener("change", draw);
+    draw();
+    const nred = rows.filter((r) => r.irreducible !== true).length;
+    wrap.append(h("div", { class: "meta" }, h("span", { class: "tag " + (live ? "live" : "rec") }, live ? "computed in your browser" : "recorded"),
+      `  ${rows.length} values of Δ, ${nred} reducible.  `, h("label", null, showAll, " show irreducible Δ too")), table);
+    return wrap;
+  }
+  function explorer() {
+    const box = h("div", { class: "box explorer" });
+    const opt = (sel, v, t) => sel.append(h("option", { value: v }, t));
+    const selA = h("select"), selB = h("select"), selD = h("select");
+    const order = DATA.dynkin.order || DATA.dynkin.nodes;
+    for (const a of order) { opt(selA, a, `${a}  (${DATA.nodes[a].content_text})`); opt(selB, a, `${a}  (${DATA.nodes[a].content_text})`); }
+    opt(selD, "scan", "all Δ (scan)");
+    for (let d = 0; d < 32; d++) opt(selD, d, String(d));
+    selA.value = String(order[0]); selB.value = String(order[1]);
+    const go = h("button", { class: "btn" }, "Decompose ▶");
+    const res = h("div", { class: "res" });
+    const con = h("div", { class: "console", style: "display:none" });
+    box.append(h("h3", null, "Explorer"),
+      richText("Choose two nodes and a relative rotation: the code decomposes $T_a(\\Delta)\\,T_b(0)=\\mathcal D_{X_a}(\\zeta^{\\Delta/2}\\lambda)\\,\\mathcal D_{X_b}(\\lambda)$ and prints the certified relation. Recorded scans are shown immediately; <b>Decompose</b> recomputes in your browser.", "p"),
+      h("div", { class: "controls" }, "a =", selA, "b =", selB, "Δ =", selD, go), con, res);
+    function showRecorded() {
+      res.innerHTML = "";
+      const key = selA.value + "," + selB.value;
+      const rec = DATA.explorer[key];
+      if (rec) {
+        let rows = rec;
+        if (selD.value !== "scan") rows = rec.filter((r) => r.delta === +selD.value);
+        res.append(explorerRows(rows, false));
+      } else res.append(h("div", { class: "meta" }, "no recorded scan for this pair: press Decompose"));
+    }
+    [selA, selB, selD].forEach((s) => s.addEventListener("change", showRecorded));
+    go.addEventListener("click", async () => {
+      const a = +selA.value, b = +selB.value, delta = selD.value === "scan" ? null : +selD.value;
+      const size = DATA.sizes[`${a},${b}`];
+      if (size > 140 && !confirm(`The fused representation has ${size} dimensions; this may take long in the browser. Continue?`)) return;
+      go.disabled = true; con.style.display = "block"; con.textContent = "";
+      try {
+        const rows = await Engine.call({ type: "explore", a, b, delta }, (s) => { con.textContent += s + "\n"; con.scrollTop = 1e9; });
+        res.innerHTML = ""; res.append(explorerRows(rows, true));
+      } catch (e) { con.textContent += "\n" + e.message; }
+      finally { go.disabled = false; }
+    });
+    showRecorded();
+    return box;
+  }
+
+
+  // ------------------------------------------------------------------ 3d plot of the asymptotic towers
+  let plotlyPromise = null;
+  function loadScript(url) {
+    return new Promise((resolve, reject) => {
+      const s = h("script", { src: url });
+      s.onload = () => (window.Plotly ? resolve(window.Plotly) : reject(new Error("no Plotly in " + url)));
+      s.onerror = () => { s.remove(); reject(new Error("could not load " + url)); };
+      document.head.append(s);
+    });
+  }
+  function loadPlotly() {
+    if (window.Plotly) return Promise.resolve(window.Plotly);
+    if (!plotlyPromise) {
+      const urls = CFG.plotly_urls || [CFG.plotly_url];           // CDN mirrors, tried in order
+      plotlyPromise = urls.reduce((p, url) => p.catch(() => loadScript(url)), Promise.reject(new Error("start")))
+        .catch(() => { plotlyPromise = null; throw new Error("could not load plotly.js (tried " + urls.join(", ") + ")"); });
+    }
+    return plotlyPromise;
+  }
+  const TW_PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"];
+  const TW_BLUE = "#1c2fd8", TW_RED = "#e3241b", TW_GREY = "rgba(70,70,70,0.8)";
+  function towerTraces(v, T, visible) {
+    // v.towers: [Re, Im of b f/f_k, first sector, last sector, note, colour, dash]; colour is -2 blue, -1 red, k coloured,
+    // null grey, or an explicit style [css colour, width, name]
+    const PER = 24, step = Math.PI * T.theta_max / T.nsect, alpha = T.alpha;
+    const fmt = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(4);
+    const groups = {};
+    for (const [re, im, n0, n1, note, col, dash] of v.towers) {
+      const explicit = Array.isArray(col);
+      const ck = explicit ? "x:" + col.join(":") : col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
+      const key = ck + "|" + (dash || "solid");
+      const g = groups[key] || (groups[key] = { ck, explicit: explicit ? col : null, dash: dash || "solid", x: [], y: [], z: [], text: [] });
+      const label = `${v.value_label || "b"} = ${fmt(re)}${im < 0 ? "−" : "+"}${Math.abs(im).toFixed(4)}i,  ` +
+        `window χ<sub>${n0},${n1 + 1}</sub>` + (note ? `,  ${note}` : "");
+      const npt = PER * (n1 - n0 + 1);
+      for (let j = 0; j <= npt; j++) {
+        const th = (n0 + j / PER) * step, ca = Math.cos(alpha * th), sa = Math.sin(alpha * th);
+        g.x.push(th / Math.PI); g.y.push(-(re * sa + im * ca)); g.z.push(-(re * ca - im * sa)); g.text.push(label);
+      }
+      g.x.push(null); g.y.push(null); g.z.push(null); g.text.push("");
+    }
+    // style: [colour, width, legend entry, legend rank]; explicit styles come from the data
+    const style = { blue: [TW_BLUE, 7, "b = f<sub>k</sub>/f: leading", 1], red: [TW_RED, 7, "b = ω<sup>28</sup> f<sub>k</sub>/f", 2],
+                    grey: [TW_GREY, 2, "other sub-leading", 9] };
+    TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading", 5]; });
+    for (const g of Object.values(groups)) if (g.explicit) style[g.ck] = g.explicit;
+    const draw = (g) => (g.explicit ? g.explicit[1] : g.ck === "grey" ? 0 : g.ck === "blue" ? 8 : g.ck === "red" ? 9 : 1 + +g.ck.slice(1));
+    const seen = new Set();
+    return Object.values(groups).sort((a, b) => draw(a) - draw(b)).map((g) => {
+      const st = style[g.ck], grp = st[2];
+      const first = !seen.has(grp); seen.add(grp);
+      return {
+      type: "scatter3d", mode: "lines", name: st[2], legendgroup: grp, showlegend: first, legendrank: st[3] || 5, visible,
+      x: g.x, y: g.y, z: g.z, text: g.text,
+      line: { color: st[0], width: st[1], dash: g.dash },
+      hovertemplate: "θ/π=%{x:.3f}<br>Im ℰ=%{y:.3f}<br>Re ℰ=%{z:.3f}<br>%{text}<extra></extra>" };
+    });
+  }
+  function drawTowers(div) {
+    const T = DATA.towers;
+    const traces = [], owner = [];
+    T.variants.forEach((v, i) => towerTraces(v, T, i === 0).forEach((t) => { traces.push(t); owner.push(i); }));
+    const ax = { backgroundcolor: "white", gridcolor: "#DFE8F3", gridwidth: 2, linecolor: "#EBF0F8", showbackground: true, zerolinecolor: "#EBF0F8" };
+    const cam = (type, eye, up) => ({ "scene.camera.projection.type": type, "scene.camera.eye": eye, "scene.camera.up": up });
+    const layout = {
+      title: { text: T.variants[0].title, font: { size: 15 }, x: 0.5, y: 0.985, yanchor: "top" },
+      height: 880, margin: { l: 10, r: 10, t: 140, b: 110 }, paper_bgcolor: "white", hoverlabel: { align: "left" },
+      scene: {
+        xaxis: Object.assign({ title: { text: "θ/π" }, range: [0, T.theta_max] }, ax),
+        yaxis: Object.assign({ title: { text: "Im ℰ" }, range: [-1.1, 1.1] }, ax),
+        zaxis: Object.assign({ title: { text: "Re ℰ" } }, ax),
+        aspectmode: "manual", aspectratio: { x: 2.4, y: 0.9, z: 1.25 },
+        camera: { eye: { x: 1.7, y: -2.2, z: 1.05 }, up: { x: 0, y: 0, z: 1 } },
+      },
+      updatemenus: [
+        { active: 0, direction: "down", showactive: true, x: 0, xanchor: "left", y: 1.13, yanchor: "top",
+          buttons: T.variants.map((v, i) => ({ method: "update", label: v.label,
+            args: [{ visible: owner.map((j) => j === i) }, { "title.text": v.title }] })) },
+        { type: "buttons", direction: "right", showactive: true, x: T.buttons_x || 0.2, xanchor: "left", y: 1.13, yanchor: "top",
+          buttons: [
+            { method: "relayout", label: "3d", args: [cam("perspective", { x: 1.7, y: -2.2, z: 1.05 }, { x: 0, y: 0, z: 1 })] },
+            { method: "relayout", label: "eye: (θ, Im ℰ)", args: [cam("orthographic", { x: 0.001, y: 0.001, z: 2 }, { x: 0, y: 1, z: 0 })] },
+            { method: "relayout", label: "suppression: (θ, Re ℰ)", args: [cam("orthographic", { x: 0.001, y: -2, z: 0.001 }, { x: 0, y: 0, z: 1 })] },
+            { method: "relayout", label: "end-on: (Re ℰ, Im ℰ)", args: [cam("orthographic", { x: -2, y: 0.001, z: 0.001 }, { x: 0, y: 1, z: 0 })] },
+          ] },
+      ],
+      modebar: { orientation: "v" },
+      showlegend: true,
+      legend: { title: { text: T.legend_title || "", side: "top left" }, orientation: "h", x: 0, xanchor: "left",
+                entrywidth: 0.33, entrywidthmode: "fraction",
+                y: 0, yanchor: "top",
+                bgcolor: "rgba(255,255,255,0.88)", bordercolor: "#d9d6ce", borderwidth: 1, font: { size: 12 },
+                itemclick: "toggle", itemdoubleclick: "toggleothers" },
+      annotations: [{ text: T.annotation, align: "left",
+        x: 0, xanchor: "left", xref: "paper", y: 1.04, yref: "paper", showarrow: false, font: { color: "#555", size: 11 } }],
+    };
+    return Plotly.newPlot(div, traces, layout, { displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 }, responsive: true });
+  }
+  function towersPlot() {
+    const T = DATA.towers;
+    const box = h("div", { class: "box towers" });
+    box.append(h("h3", null, "3d plot"));
+    for (const p of T.box_html) box.append(richText(p, "p"));
+    if (T.summary) box.append(h("div", { class: "meta" }, T.summary));
+    const plot = h("div", { class: "towers-plot" });
+    box.append(plot);
+    let started = false;
+    const waiting = (msg) => {
+      plot.innerHTML = "";
+      const btn = h("button", { class: "btn" }, "Show the 3d plot");
+      btn.addEventListener("click", go);
+      plot.append(h("div", { class: "meta" }, msg, "  ", btn));
+    };
+    function go() {
+      if (started) return; started = true;
+      waiting("loading plotly.js …");
+      loadPlotly()
+        .then(() => { plot.innerHTML = ""; return drawTowers(plot); })
+        .catch((e) => { started = false; waiting("The 3d plot could not be drawn: " + (e && e.message ? e.message : e) + "."); });
+    }
+    waiting("The 3d plot is drawn with plotly.js, loaded from a CDN when this section comes into view.");
+    // start when the box comes near the viewport; observe only once the box is in the document (some browsers
+    // never report targets observed while detached), and start anyway after a few seconds as a fallback
+    const arm = () => {
+      if (!box.isConnected) { setTimeout(arm, 50); return; }
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) { obs.disconnect(); go(); } },
+          { rootMargin: "800px 0px" });
+        obs.observe(box);
+      }
+      setTimeout(go, 4000);
+    };
+    setTimeout(arm, 0);
+    return box;
+  }
+
+  // ------------------------------------------------------------------ guide: editable cells
+  const stepRuns = {};
+  function renderCellOutput(box, r, live) {
+    box.innerHTML = "";
+    if (!r) { box.append(h("div", { class: "meta" }, "not run yet")); return; }
+    if (r.stdout) box.append(h("pre", { class: "out" }, r.stdout.replace(/\n$/, "")));
+    if (r.items && r.items.length) box.append(renderItems(r.items));
+    if (r.error) box.append(h("pre", { class: "err" }, r.error));
+    box.append(h("div", { class: "meta" }, (live ? "ran in your browser" : "recorded output") + " · " + fmtTime(r.elapsed || 0)));
+  }
+  function makeCell(step, block, index, cells) {
+    const ta = h("textarea", { class: "cell", spellcheck: "false" });
+    ta.value = block.code;
+    const fit = () => { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 4) + "px"; };
+    ta.addEventListener("input", fit);
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") { e.preventDefault(); const a = ta.selectionStart; ta.value = ta.value.slice(0, a) + "    " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = a + 4; }
+      if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    });
+    const out = h("div", { class: "cellout" });
+    const runBtn = h("button", { class: "btn" }, "Run ▶");
+    const resetBtn = h("button", { class: "btn ghost", title: "restore the original code" }, "Reset");
+    const status = h("span", { class: "meta" });
+    async function exec(code, i) {
+      const r = await Engine.call({ type: "exec", step: step.id, code, reset: i === 0 });
+      stepRuns[step.id] = Math.max(stepRuns[step.id] || 0, i + 1);
+      return r;
+    }
+    async function run() {
+      runBtn.disabled = true;
+      try {
+        await Engine.start();
+        for (let j = stepRuns[step.id] || 0; j < index; j++) {           // earlier cells of this step first
+          status.textContent = ` running cell ${j + 1} of this step first …`;
+          const rj = await exec(cells[j].ta.value, j);
+          renderCellOutput(cells[j].out, rj, true);
+        }
+        status.textContent = " running …";
+        const r = await exec(ta.value, index);
+        renderCellOutput(out, r, true);
+        status.textContent = "";
+      } catch (e) { status.textContent = " error: " + e.message; }
+      finally { runBtn.disabled = false; }
+    }
+    runBtn.addEventListener("click", run);
+    resetBtn.addEventListener("click", () => { ta.value = block.code; fit(); });
+    renderCellOutput(out, block.recorded, false);
+    const el = h("div", { class: "gcell" }, ta, h("div", { class: "gbar" }, runBtn, resetBtn, h("span", { class: "meta" }, " Shift+Enter runs"), status), out);
+    setTimeout(fit, 0);
+    return { el, ta, out };
+  }
+  function guide() {
+    const box = document.getElementById("guide-box");
+    const toc = h("ol", { class: "gtoc" });
+    box.append(toc);
+    for (const st of DATA.guide) {
+      toc.append(h("li", null, h("a", { href: "#guide-" + st.id }, st.title)));
+      const sec = h("div", { class: "gstep", id: "guide-" + st.id }, h("h3", null, st.title));
+      const cells = [];
+      for (const b of st.blocks) {
+        if (b.kind === "text") { const p = richText(b.html, "p"); sec.append(p); }
+        else if (b.kind === "static") {
+          const pre = h("pre", { class: "code" });
+          if (b.lang === "python") pre.innerHTML = hlPython(b.code); else pre.textContent = b.code;
+          sec.append(pre);
+        } else { const c = makeCell(st, b, cells.length, cells); cells.push(c); sec.append(c.el); }
+      }
+      box.append(sec);
+    }
+  }
+
+  // ------------------------------------------------------------------ library viewer
+  function library() {
+    const box = h("div", { class: "box libview" });
+    const tabs = h("div", { class: "tabs" });
+    const view = h("div");
+    const files = Object.keys(DATA.library);
+    files.forEach((f, i) => {
+      const b = h("button", null, f);
+      b.addEventListener("click", () => {
+        tabs.querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+        view.innerHTML = ""; view.append(codeBlock(DATA.library[f]));
+      });
+      tabs.append(b);
+      if (i === 0) setTimeout(() => b.click(), 0);
+    });
+    box.append(tabs, view);
+    return box;
+  }
+
+  // ------------------------------------------------------------------ summary and layout
+  function updateSummary() {
+    const s = document.getElementById("toc-sum");
+    let n = 0, ok = 0, live = 0;
+    for (const c of Object.values(DATA.claims)) {
+      const r = cardState[c.id] || c.recorded;
+      if (!r) continue;
+      n += 1; if (r.ok) ok += 1; if (cardState[c.id]) live += 1;
+    }
+    s.textContent = `${ok}/${n} claims pass` + (live ? ` (${live} re-run in this browser)` : " (recorded)");
+  }
+  async function runAll() {
+    const btn = document.getElementById("run-all");
+    btn.disabled = true;
+    try {
+      await Engine.start();
+      for (const c of Object.values(DATA.claims)) {
+        if (!c.live) continue;
+        const card = document.getElementById("claim-" + c.id);
+        await card.run();
+      }
+    } finally { btn.disabled = false; }
+  }
+
+  function build() {
+    const main = document.getElementById("sections");
+    const toc = document.getElementById("toc-links");
+    let k = 0;
+    for (const sec of DATA.sections) {
+      k += 1;
+      const sid = "sec-" + sec.id;
+      toc.append(h("a", { href: "#" + sid }, `${k}. ${sec.title}`));
+      const secEl = h("section", { id: sid });
+      secEl.append(h("h2", null, h("span", { class: "num" }, k + "."), sec.title));
+      const intro = richText(sec.intro, "p"); intro.className = "intro";
+      secEl.append(intro);
+      if (sec.id === "towers" && DATA.towers) secEl.append(towersPlot());
+      for (const cid of sec.claims) secEl.append(makeCard(DATA.claims[cid]));
+      if (sec.id === "explorer") secEl.append(explorer());
+      main.append(secEl);
+    }
+    if (DATA.guide && DATA.guide.length) toc.append(h("a", { href: "#guide" }, "Guide: using the code"));
+    toc.append(h("a", { href: "#library" }, "Library source"));
+    if (DATA.guide && DATA.guide.length) guide();
+    document.getElementById("library-box").append(library());
+    if (DATA.dynkin) { document.getElementById("dynkin-svg").append(dynkin()); selectNode(DATA.dynkin.first); }
+    else document.querySelector(".dynkin").style.display = "none";
+    if (!DATA.guide || !DATA.guide.length) document.getElementById("guide").style.display = "none";
+    document.getElementById("engine-start").addEventListener("click", () => Engine.start().catch(() => {}));
+    document.getElementById("engine-restart").addEventListener("click", () => Engine.restart());
+    document.getElementById("run-all").addEventListener("click", runAll);
+    inlineMath(document.getElementById("static-intro"));
+    const gi = document.querySelector("#guide > p.intro"); if (gi) inlineMath(gi);
+    updateSummary();
+    // highlight the current section in the table of contents
+    const links = [...toc.querySelectorAll("a")];
+    const obs = new IntersectionObserver((ents) => {
+      for (const e of ents) if (e.isIntersecting) links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section").forEach((s) => obs.observe(s));
+    // deep links from the paper -> code page: #claim-<id>
+    if (location.hash.startsWith("#claim-")) {
+      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (el) { el.scrollIntoView(); flash(el.id.slice(6)); }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
+})();
+
+</script>
+</body>
+</html>

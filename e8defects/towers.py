@@ -1,30 +1,35 @@
 """
 towers.py -- the asymptotic towers of the eight defects in the 32 sectors of the lambda-plane (§6.3), exactly.
 
-In the sector S_n = (n pi/16, (n+1) pi/16) of theta = arg lambda in (0, 2 pi) the defect of node a behaves as
+Notation of §6.3.  In sector n, n pi/16 < theta < (n+1) pi/16 with theta = arg lambda in (0, 2 pi), the defect of node k
+behaves as (eq. Ising_sub_exp2)
 
-    D_{X_a}(lambda) ~ sum_{c in C_a(n)} mult(c) exp(c mu lambda^{8/15}) D_1,   lambda^{8/15} = |lambda|^{8/15} e^{8 i theta/15},
+    D_{X_k}(lambda) ~ sum_i N^1_{ink} D_1 exp(-f b_1(i,n,k) lambda^{8/15}),   lambda^{8/15} = |lambda|^{8/15} e^{8 i theta/15},
 
-with mu > 0 fixed.  A step u -> u+1 of T_a(u) = D_{X_a}(zeta^{u/2} lambda) moves one sector and multiplies
-lambda^{8/15} by omega = e^{i pi/30}.  For the multisets of exponents the T-system therefore reads
+with f = f_8 < 0 (eq. E8-leading).  B_k[n] is the multiset of exponents b = b_1(i,n,k) of sector n, with multiplicities
+N^1_{ink}, so |B_k[n]| = t_k[n] (Table solutionII).  A step u -> u+1 of T_k(u) = D_{X_k}(zeta^{u/2} lambda) moves one sector
+and multiplies lambda^{8/15} by omega = e^{i pi/30}.  For the exponents the T-system therefore reads
 
-    omega C_a(n+1)  (+)  omega^{-1} C_a(n-1)  =  {0}  u  (+)_{b~a} C_b(n)          ((+): sums, with multiplicities)
+    omega B_k[n+1]  (+)  omega^{-1} B_k[n-1]  =  {0}  u  (+)_{l~k} B_l[n]          ((+): sums, with multiplicities)
 
-with the seed C_a(-1) = C_a(0) = {m_a}: only the leading exponential in the two sectors next to lambda > 0.
-Here m_a is the mass at node a (Bourbaki labels), m_8 = 1 (on the page: M_a, with M_8 = m_1).
-With Y_a(n) = omega^n C_a(n) and y_a(n) = sum_{c in Y_a(n)} e^c this is the E8 T-system
+with the seed B_k[-1] = B_k[0] = {f_k/f}, f_k/f = m_{i(k)}/m_1 (eq. fa-masses): only the leading exponential in the two
+sectors next to lambda > 0.  With y_k[n] = sum_{b in omega^n B_k[n]} e^b this is the E8 T-system
 
-    y_a(n+1) y_a(n-1) = 1 + prod_{b~a} y_b(n)
+    y_k[n+1] y_k[n-1] = 1 + prod_{l~k} y_l[n]
 
-over the group semiring N[C].  It is solved exactly: y_a(n) is a Laurent polynomial in the seed variables
-u_b = y_b(-1), v_b = y_b(0) (Laurent phenomenon), computed with flint's fmpz_mpoly by exact division, and then
-specialised to u_b -> e^{omega^{-1} m_b}, v_b -> e^{m_b}.  Exponents are elements of Z[omega] = Z[x]/Phi_60(x), stored
-as 16 integer coordinates, so coincidences are decided exactly.
+over the group semiring N[C]; at e^b -> 1 it is the frieze (eq. T-mult).  It is solved exactly: y_k[n] is a Laurent
+polynomial in the seed variables u_l = y_l[-1], v_l = y_l[0] (Laurent phenomenon), computed with flint's fmpz_mpoly by
+exact division, and then specialised to u_l -> e^{omega^{-1} f_l/f}, v_l -> e^{f_l/f}.  Exponents are elements of
+Z[omega] = Z[x]/Phi_60(x), stored as 16 integer coordinates, so coincidences are decided exactly.
 
-A tower is an exponent c, followed through the sectors where it is present.  It is drawn as the curve
-theta -> (theta, Im f_c, Re f_c), f_c(theta) = -(c/m_a) e^{8 i theta/15}: |exp(c mu lambda^{8/15})| = exp(-m_a mu Re f_c |lambda|^{8/15}),
-so larger Re f_c means more suppressed.  Blue is c = m_a, red is c = w m_a with w = omega^{-32} = e^{-16 pi i/15}, the
-same exponential continued once around lambda = 0.
+A tower is one exponent b, followed through its window chi_{n,m} (the sectors n, ..., m-1 where it is present).  It is
+drawn as theta -> (theta, Im E_b, Re E_b) with E_b(theta) = (f/|f_k|) b e^{8 i theta/15}, the free energy density of the
+term in units of |f_k|: |exp(-f b lambda^{8/15})| = exp(-|f_k| Re E_b |lambda|^{8/15}), so larger Re E_b means more
+suppressed.  Blue is b = f_k/f, red is b = omega^28 f_k/f, omega^28 = e^{-16 pi i/15}, the same exponential continued
+once around lambda = 0 (eq. bconj2).
+
+In the code a node is `a`, an exponent `c` (= b), B_k[n] is `C[n]` = sectors(y, k), MASS[k] = f_k/f in Z[omega] and
+W = omega^28.
 """
 import cmath, math
 import numpy as np
@@ -88,7 +93,7 @@ MASS = {8: ONE, 1: _c6, 7: _two_cos(1), 2: zmul(_c6, _two_cos(7)), 6: zmul(_c6, 
         3: zmul(_c6, _two_cos(1)), 5: zmul(zmul(_c6, _c6), _two_cos(7)), 4: zmul(zmul(_c6, _c6), _two_cos(4))}
 
 def perron_frobenius_ok():
-    """sum_{b~a} m_b = 2 cos(pi/30) m_a, exactly in Z[omega]"""
+    """sum_{l~k} f_l = 2 cos(pi/30) f_k (eq. PF2), exactly in Z[omega]"""
     ok = True
     for a in range(1, 9):
         s = ZERO
@@ -160,7 +165,7 @@ def is_positive(Y): return all(int(c) > 0 for c in Y[0].coeffs())
 # exponents
 # ----------------------------------------------------------------------------------------------
 def exponents(Y, n):
-    """C_a(n) from y_a(n): {c: multiplicity}, c in Z[omega]; also whether monomial -> exponent is injective"""
+    """B_k[n] from y_k[n]: {b: multiplicity N}, b in Z[omega]; also whether monomial -> exponent is injective"""
     Q, E = Y
     mons = np.array(Q.monoms(), dtype=np.int64) + np.array(E, dtype=np.int64)
     C = (mons @ SEED) @ _mat(-n)
@@ -170,11 +175,11 @@ def exponents(Y, n):
     return out, len(out) == len(mons)
 
 def reflect(Cn):
-    """C_a(31-n) = w conj C_a(n)  (reality, D(conj lambda) = conj D(lambda))"""
+    """B_k[31-n] = omega^28 conj B_k[n]  (eq. bconj2: reality, D(conj lambda) = conj D(lambda))"""
     return {zmul(W, zconj(c)): k for c, k in Cn.items()}
 
 def sectors(y, a, full=True):
-    """C_a(n), n = 0..31: from the march (full) or from n <= 15 and the reflection"""
+    """B_k[n], n = 0..31: from the march (full) or from n <= 15 and the reflection"""
     if full:
         return {n: exponents(y[a][n], n)[0] for n in range(NSECT)}
     C = {n: exponents(y[a][n], n)[0] for n in range(NSECT // 2)}
@@ -192,7 +197,7 @@ def contiguous(T): return all([n for n, _ in v] == list(range(v[0][0], v[-1][0] 
 
 def switchings(C):
     """every change of a tower at a ray theta = r pi/16 -- switching on or off, or a jump of its multiplicity: is it
-    phase-aligned with and subdominant to another tower present on both sides, f_c - f_d in R_{>0}, i.e.
+    phase-aligned with and subdominant to another tower present on both sides, E_c - E_d in R_{>0}, i.e.
     (d - c) omega^r in R_{>0} (exact)?  -> (number of changes, failures)"""
     num, bad = 0, []
     for r in range(1, NSECT):
@@ -205,11 +210,11 @@ def switchings(C):
     return num, bad
 
 def f_value(c, a, theta):
-    """f_c(theta) = -(c/m_a) e^{8 i theta/15}"""
+    """E_b(theta) = (f/|f_k|) b e^{8 i theta/15} = -(b f/f_k) e^{8 i theta/15}"""
     return -zval(c) / zval(MASS[a]).real * cmath.exp(1j * ALPHA * theta)
 
 def eye(T, a, samples=8):
-    """Im f_blue < Im f_c < Im f_red at interior points of every sector of every sub-leading window -> (points, failures)"""
+    """Im E_blue < Im E_b < Im E_red at interior points of every sector of every sub-leading window -> (points, failures)"""
     blue, red = MASS[a], zmul(W, MASS[a])
     pts = bad = 0
     for c, v in T.items():
@@ -245,8 +250,8 @@ NODE_NAME = {8: ("D(1+σ)", "1+σ"), 1: ("D(1+σ+ε)", "1+σ+ε"), 7: ("D(1+2σ+
 MASS_INDEX = {8: 1, 1: 2, 7: 3}
 
 def plot_data(y, nodes=(8, 1, 7)):
-    """the 3d plot (web/app.js): one variant per node, each tower as
-    [Re c/m_a, Im c/m_a, first sector, last sector, note, colour, dash],
+    """the 3d plot (web/app.js): one variant per node k, each tower b as
+    [Re, Im of b f/f_k, first sector, last sector, note, colour, dash],
     colour: -2 blue, -1 red, 0.. index among the least suppressed sub-leading towers, None grey"""
     variants = []
     for a in nodes:
@@ -265,11 +270,11 @@ def plot_data(y, nodes=(8, 1, 7)):
                 else: seg.append([n, n, k])
             for n0, n1, k in seg:
                 rows.append([round(z.real, 6), round(z.imag, 6), n0, n1,
-                             "IR defect " + ("" if k == 1 else str(k)) + "D<sub>1</sub>", colour, "solid"])
+                             "IR defect " + ("" if k == 1 else f"N = {k}: {k}") + "D<sub>1</sub>", colour, "solid"])
         name, sub = NODE_NAME[a]
-        variants.append({"key": str(a), "label": f"{name}, node {a}",
-                         "title": f"Ising, D<sub>{sub}</sub> (node {a}): towers θ ↦ (θ, Im f, Re f),  "
-                                  f"f = −(c/m<sub>{MASS_INDEX[a]}</sub>) e<sup>iαθ</sup>,  α = 8/15",
-                         "mass_label": f"m<sub>{MASS_INDEX[a]}</sub>", "counts": [sum(C[n].values()) for n in range(NSECT)],
+        variants.append({"key": str(a), "label": f"{name}, node k = {a}",
+                         "title": f"Ising, D<sub>{sub}</sub> (node k = {a}): towers θ ↦ (θ, Im ℰ<sub>b</sub>, Re ℰ<sub>b</sub>),  "
+                                  f"ℰ<sub>b</sub> = (f/|f<sub>{a}</sub>|) b e<sup>iαθ</sup>,  α = 8/15",
+                         "value_label": "b" if a == 8 else f"b f/f<sub>{a}</sub>", "counts": [sum(C[n].values()) for n in range(NSECT)],
                          "towers": rows})
     return {"alpha": ALPHA, "alpha_text": "8/15", "nsect": NSECT, "theta_max": 2, "variants": variants}

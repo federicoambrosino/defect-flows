@@ -30,7 +30,8 @@ class Claim:
 
 def claim(id, section, title, statement, paper=None, how="", live=True, cost="fast", params=None):
     def deco(fn):
-        CLAIMS[id] = Claim(fn, id=id, section=section, title=title, statement=statement, paper=paper,
+        CLAIMS[id] = Claim(fn, id=id, section=section, title=title, statement=statement,
+                           paper=(paper,) if isinstance(paper, str) else tuple(paper or ()),
                            how=how, live=live, cost=cost, params=params or {})
         return fn
     return deco
@@ -69,15 +70,17 @@ section("tim", "Tricritical Ising, its quiver, and the fundamental defect",
     r"$1=(1,1)$, $\epsilon=(\epsilon'',\tau)$, $\epsilon'=(1,\tau)$, $\epsilon''=(\epsilon'',1)$, $\sigma=(\sigma',\tau)$, "
     r"$\sigma'=(\sigma',1)$. Its $F$- and $R$-symbols are products of those of the factors, in a gauge where all of them lie in "
     r"$K=\mathbb Q(w)$, $w=e^{i\pi/20}$. A $(1,2)$-perturbed defect is a representation of the quiver whose arrows "
-    r"$h_{ab}:V_b\to V_a$ are the pairs with $N_{\epsilon b}^{\ a}\ne0$; fusion is the operation (4.10), and an exact sequence "
+    r"$h_{ab}:V_b\to V_a$ are the pairs with $N_{\epsilon b}^{\ a}\ne0$; fusion is the operation \eqref{fusion_couplings}, and an exact sequence "
     r"$0\to S\to Z\to Q\to 0$ gives $\mathcal D_Z=\mathcal D_S+\mathcal D_Q$. All computations below are exact over $K$.")
 
 @claim("cat", "tim", "The braided fusion category of tricritical Ising",
        r"\begin{gathered}\epsilon\times\epsilon=1+\epsilon',\quad \sigma\times\sigma=1+\epsilon+\epsilon'+\epsilon'',\quad "
        r"\epsilon''\times\sigma=\sigma,\\ \text{pentagon and hexagon hold for }F,R\text{ in }\mathbb Q(e^{i\pi/20})\end{gathered}",
        how=r"The fusion rules and quantum dimensions are those of the product category. The pentagon and the hexagon are checked "
-           r"numerically for every admissible label choice; they are what makes the fusion (4.10) associative and commutative "
-           r"up to isomorphism.", cost="slow")
+           r"numerically for every admissible label choice; they are what makes the fusion \eqref{fusion_couplings} associative and commutative "
+           r"up to isomorphism.", cost="slow",
+       paper=('table:TIM',))
+
 def cat(ctx, out):
     N = CAT.N
     names = CAT.tex
@@ -97,7 +100,7 @@ def cat(ctx, out):
        r"\begin{gathered}1\rightleftarrows\epsilon\rightleftarrows\epsilon'\rightleftarrows\epsilon'',\qquad "
        r"\sigma'\rightleftarrows\sigma\circlearrowleft,\\ \mathcal D_\sigma(\lambda):\ V_\sigma=\mathbb C,\ h_{\sigma\sigma}=\lambda,\qquad "
        r"T_7(u)=\mathcal D_\sigma(e^{i\pi u/20}\lambda),\qquad (A\otimes B)^{(c)}\cong A^{(c)}\otimes B^{(c)}\end{gathered}",
-       paper="fig:TIM_quiver",
+       paper=('sec:TCIM',),
        how=r"$X^{(c)}$ multiplies every arrow by $c$: for $\mathcal D_\sigma$ this is $\lambda\to c\lambda$, and $T(u)=X^{(w^u)}$. "
            r"For any defect obtained by fusion, closed paths of length $\ell$ pick up $c^\ell$. Fusion is linear in the arrows of "
            r"each factor, hence the homogeneity: a relation proved at $\lambda=1$ holds for all $\lambda$, and so does a relation "
@@ -117,7 +120,7 @@ def quiver(ctx, out):
 
 @claim("jsym", "tim", "The $\\mathbb Z_2$ charge $J=\\mathcal D_{\\epsilon''}$",
        r"J\,\mathcal D_\sigma(\lambda)=\mathcal D_\sigma(-\lambda),\qquad\text{i.e.}\qquad J\,T_7(u)=T_7(u+20)",
-       paper="TIM_reflection1",
+       paper=('TIM_reflection1', 'eq:E7-Tdef'),
        how=r"$J\otimes X$ is again one-dimensional on $\sigma$ ($\epsilon''\times\sigma=\sigma$); its loop is $-\lambda$ up to a change "
            r"of basis, which is a certified isomorphism $J\,T_7(0)\cong T_7(20)$. Also shown: $J$ maps $\mathcal D_{1+\epsilon}$ to a "
            r"defect on $\epsilon'+\epsilon''$, as in the paper.")
@@ -134,7 +137,9 @@ def jsym(ctx, out):
        r"\mathcal D_\sigma(\lambda)\mathcal D_\sigma(\mu)\cong\mathcal D_\sigma(\mu)\mathcal D_\sigma(\lambda),\ \ "
        r"\mathcal D_{1+\epsilon}(\lambda)\mathcal D_{1+\epsilon}(\mu)\cong\dots,\ \ \mathcal D_\sigma(\lambda)\mathcal D_{1+\epsilon}(\mu)\cong\mathcal D_{1+\epsilon}(\mu)\mathcal D_\sigma(\lambda)",
        how=r"Isomorphisms constructed and certified at couplings $\mu/\lambda\in K$ that are not roots of unity (generic points). "
-           r"The braiding makes the two orders of fusion isomorphic; this is a consistency check of the $R$-symbols.")
+           r"The braiding makes the two orders of fusion isomorphic; this is a consistency check of the $R$-symbols.",
+       paper=('eq:E7-Tsystem',))
+
 def comm(ctx, out):
     for mu, lab in [(W(0) * 2 + W(3), r"2+w^3"), (W(1) * 3 - W(7) + 5, r"5+3w-w^7")]:
         for A, B, nm in [(D_sigma(), D_sigma(mu), r"\mathcal D_\sigma\mathcal D_\sigma"),
@@ -167,8 +172,8 @@ def _new_defect(ctx, out, node, Q, ses_ids, rel_tex, s, a, r, b):
     out.rep(Q, rf"$T_{node}(0)=\mathcal D_{{{content(Q.dims)}}}$ at $\lambda=1$")
 
 @claim("c6", "construction", "Node 6 from node 7: $\\mathcal D_{1+\\epsilon+\\epsilon'}$",
-       r"T_7(u+1)\,T_7(u-1)=J+T_6(u)", paper="TIMrel3",
-       how=r"This is (6.44) multiplied by $J$, using $J\,T_7(u)=T_7(u+20)$. $J$ is the subrepresentation; the quotient is "
+       r"T_7(u+1)\,T_7(u-1)=J+T_6(u)", paper=('eq:E7c6', 'TIMrel3'),
+       how=r"This is \eqref{TIMrel3} multiplied by $J$, using $J\,T_7(u)=T_7(u+20)$. $J$ is the subrepresentation; the quotient is "
            r"$\mathcal D_{1+\epsilon+\epsilon'}$ and defines $T_6$.")
 def c6(ctx, out):
     X = ctx.X
@@ -178,8 +183,8 @@ def c6(ctx, out):
     _new_defect(ctx, out, 6, ses.Q, ses.identities, None, 1, 7, 1, 7)
 
 @claim("c1", "construction", "Node 1 from node 7: $\\mathcal D_{1+\\epsilon}$",
-       r"T_7(u+5)\,T_7(u-5)=T_1(u)+J\,T_1(u+10)", paper="TIMrel1",
-       how=r"This is (6.41). The fused representation splits on the chain: its restriction to $\{1,\epsilon\}$ is a quotient "
+       r"T_7(u+5)\,T_7(u-5)=T_1(u)+J\,T_1(u+10)", paper=('eq:E7c1', 'TIMrel1'),
+       how=r"This is \eqref{TIMrel1}. The fused representation splits on the chain: its restriction to $\{1,\epsilon\}$ is a quotient "
            r"(no arrow of the fused representation leaves $\{\epsilon',\epsilon''\}$), it defines $T_1$, and the kernel is "
            r"isomorphic to $J\,T_1(10)$.")
 def c1(ctx, out):
@@ -193,7 +198,9 @@ def c1(ctx, out):
 
 @claim("c5", "construction", "Node 5: $\\mathcal D_{2\\sigma+2\\sigma'}$",
        r"T_7(u+2)\,T_6(u-1)=J\,T_7(u-2)+T_5(u)",
-       how=r"$J\,T_7(-2)=T_7(18)$ embeds uniquely; the quotient has content $\sigma(1+\epsilon+\epsilon')-\sigma=2\sigma+2\sigma'$.")
+       how=r"$J\,T_7(-2)=T_7(18)$ embeds uniquely; the quotient has content $\sigma(1+\epsilon+\epsilon')-\sigma=2\sigma+2\sigma'$.",
+       paper=('eq:E7c5',))
+
 def c5(ctx, out):
     ctx.require(6)
     Z = fuse(ctx.X.shift(2), ctx.T[6].shift(-1))
@@ -203,7 +210,9 @@ def c5(ctx, out):
 @claim("c4", "construction", "Node 4, the branch node: $\\mathcal D_{2+3\\epsilon+3\\epsilon'+\\epsilon''}$",
        r"T_7(u+3)\,T_5(u-1)=J\,T_6(u-2)+T_4(u)",
        how=r"The fused representation has dimension vector $(2,4,4,2)$ on $(1,\epsilon,\epsilon',\epsilon'')$; "
-           r"$J\,T_6(-2)$ embeds uniquely and the quotient is $\mathcal D_{2+3\epsilon+3\epsilon'+\epsilon''}$.")
+           r"$J\,T_6(-2)$ embeds uniquely and the quotient is $\mathcal D_{2+3\epsilon+3\epsilon'+\epsilon''}$.",
+       paper=('eq:E7c4',))
+
 def c4(ctx, out):
     ctx.require(5, 6)
     Z = fuse(ctx.X.shift(3), ctx.T[5].shift(-1))
@@ -214,7 +223,9 @@ def c4(ctx, out):
 @claim("c3", "construction", "Node 3 from node 1: $\\mathcal D_{1+2\\epsilon+\\epsilon'}$",
        r"T_1(u+1)\,T_1(u-1)=1+T_3(u)",
        how=r"The node-1 analogue of the node-7 relation: the identity defect embeds, and the quotient is "
-           r"$(1+\epsilon)^2-1=1+2\epsilon+\epsilon'$.")
+           r"$(1+\epsilon)^2-1=1+2\epsilon+\epsilon'$.",
+       paper=('eq:E7c3',))
+
 def c3(ctx, out):
     ctx.require(1)
     Z = fuse(ctx.T[1].shift(1), ctx.T[1].shift(-1))
@@ -225,7 +236,9 @@ def c3(ctx, out):
        r"T_7(u+4)\,T_1(u-3)=J\,T_7(u-8)+T_2(u)",
        how=r"$\mathcal D_\sigma\mathcal D_{1+\epsilon}$ contains a copy of $\mathcal D_\sigma$ exactly at the separations "
            r"$\pm7,\pm13$ (see the scan below); at separation $7$ the quotient is the new defect $\mathcal D_{\sigma+\sigma'}$, "
-           r"the bound state $m_1m_2\to m_3$.")
+           r"the bound state $m_1m_2\to m_3$.",
+       paper=('eq:E7c2',))
+
 def c2(ctx, out):
     ctx.require(1)
     Z = fuse(ctx.X.shift(4), ctx.T[1].shift(-3))
@@ -260,13 +273,13 @@ def _tnode(a):
 for a in [7, 6, 5, 4, 3, 2, 1]:
     nb = "".join(rf"T_{{{b}}}(u)" for b in NBR_ORDER[a])
     claim(f"t{a}", "tsystem", f"Node {a}",
-          rf"T_{{{a}}}(u+1)\,T_{{{a}}}(u-1)={'J' if TWIST[a] else '1'}+{nb}", paper="eq:E7-Tsystem",
+          rf"T_{{{a}}}(u+1)\,T_{{{a}}}(u-1)={'J' if TWIST[a] else '1'}+{nb}", paper=("eq:E7-Tsystem", "eq:E7-Tsystem-explicit"),
           how=("The branch node: the fused representation has 117 dimensions and the isomorphism is certified with the cyclic-vector method."
                if a == 4 else ""), cost="slow" if a == 4 else "fast", params={"a": a})(_tnode(a))
 
 @claim("period", "tsystem", "Periodicity",
        r"T_a(u+20)=J^{\,n_a}\,T_a(u),\qquad T_a(u+40)=T_a(u)",
-       paper="eq:E7-period",
+       paper=('eq:E7-period',),
        how=r"For the chain nodes closed paths have even length, so $T_a(u+20)=T_a(u)$ identically. For nodes $2,5,7$ the "
            r"isomorphism $J\,T_a(0)\cong T_a(20)$ is certified. On $J=+1$ sectors this is Zamolodchikov's period $h+2=20$.")
 def period(ctx, out):
@@ -279,16 +292,16 @@ def period(ctx, out):
         out.check(rf"$T_{a}(20)\cong T_{a}(0)$", iso is not None)
 
 # ----------------------------------------------------------------------------------------------
-# 4. relation to section 6.4
+# 4. the tricritical Ising relations (paper: sec:TCIM) inside the T-system
 # ----------------------------------------------------------------------------------------------
-section("paper", "The relations of section 6.4 inside the T-system",
+section("paper", r"The tricritical Ising relations of §\ref{sec:TCIM} inside the T-system",
     r"The fusing relations derived in the paper for $\mathcal D_\sigma$ and $\mathcal D_{1+\epsilon}$ are identities of the twisted "
-    r"$E_7$ T-system: (6.41) is the constructing relation of node 1, (6.44) is the node-7 relation, and (6.47) is checked here. "
+    r"$E_7$ T-system: \eqref{TIMrel1} is the constructing relation of node 1, \eqref{TIMrel3} is the node-7 relation, and \eqref{TIMrel5} is checked here. "
     r"In the dictionary $T_1(u)=\mathcal D_{1+\epsilon}(Ce^{i\pi u/10}\lambda^2)$, "
     r"$T_6(u)=\mathcal D_{1+\epsilon+\epsilon'}(d_1e^{i\pi u/10}\lambda^2,d_2e^{i\pi u/10}\lambda^2)$.")
 
-@claim("p644", "paper", "Relation (6.44) in the paper's form",
-       r"\mathcal D_\sigma(\lambda)\,\mathcal D_\sigma(e^{-9\pi i/10}\lambda)=\mathcal D_1+J\,T_6(1)", paper="TIMrel3",
+@claim("p644", "paper", r"Relation \eqref{TIMrel3} in the paper's form",
+       r"\mathcal D_\sigma(\lambda)\,\mathcal D_\sigma(e^{-9\pi i/10}\lambda)=\mathcal D_1+J\,T_6(1)", paper=('TIMrel3',),
        how=r"Here $e^{-9\pi i/10}=w^{-18}$: the fused representation maps onto $\mathcal D_1$ and the kernel is $J\,T_6(1)$, "
            r"i.e. $J\,\mathcal D_{1+\epsilon+\epsilon'}(d_1e^{i\pi/10}\lambda^2,d_2e^{i\pi/10}\lambda^2)$.")
 def p644(ctx, out):
@@ -299,8 +312,8 @@ def p644(ctx, out):
     out.check(r"$\mathcal D_\sigma(\lambda)\mathcal D_\sigma(e^{-9\pi i/10}\lambda)\twoheadrightarrow\mathcal D_1$ (certified)", onto.identities > 0)
     out.check(r"kernel $\cong J\,T_6(1)$", iso is not None)
 
-@claim("p647", "paper", "Relation (6.47)",
-       r"T_1(u-4)\,T_1(u+4)=T_1(u+10)+T_6(u)", paper="TIMrel5",
+@claim("p647", "paper", r"Relation \eqref{TIMrel5}, i.e. \eqref{eq:E7-TIMrel5}",
+       r"T_1(u-4)\,T_1(u+4)=T_1(u+10)+T_6(u)", paper=('eq:E7-TIMrel5', 'TIMrel5'),
        how=r"With $\lambda'$ the coupling of $T_1(u-4)$: $e^{4\pi i/5}\lambda'$ is $T_1(u+4)$, $e^{-3\pi i/5}\lambda'$ is "
            r"$T_1(u-10)=T_1(u+10)$, and $2e^{2\pi i/5}\lambda'=d_1e^{i\pi u/10}\lambda^2$ is the first invariant of $T_6(u)$.")
 def p647(ctx, out):
@@ -313,26 +326,81 @@ def p647(ctx, out):
     mu1 = lambda R: R.h[(0, 1)].entry(0, 0) * R.h[(1, 0)].entry(0, 0)
     out.check(r"$\mu_1(T_6)=2\,\mu_1(T_1)$, i.e. $d_1=2C$", mu1(ctx.T[6]) == mu1(ctx.T[1]) * 2)
 
+def _tsys(J):
+    """T_a(u) for all integer u in the sector J = +1 or -1, as Laurent polynomials in the seed (towers.march),
+    extended by the period T_a(u+20) = J^{n_a} T_a(u)"""
+    from . import towers as TW
+    y = TW.march(J)
+    def T(a, u):
+        k, r = divmod(u + 1, 20); r -= 1
+        v = y[a][r]
+        return (v[0] * ((J ** k) if TWIST[a] else 1), v[1])
+    return T
+
+def _lsum(terms):
+    """sum of signed Laurent products [(sign, [factors...])] as one polynomial over a common shift"""
+    from . import towers as TW
+    prods = []
+    for sgn, fs in terms:
+        P = (TW._CTX.constant(1), TW._Z)
+        for f in fs: P = TW._lmul(P, f)
+        prods.append((sgn, P))
+    E = tuple(min(P[1][i] for _, P in prods) for i in range(14))
+    return sum((sgn * P[0] * TW._mono(tuple(a - e for a, e in zip(P[1], E))) for sgn, P in prods), TW._CTX.constant(0))
+
+@claim("quartic", "paper", r"The $A_2^{(2)}$ chain of $\mathcal D_{1+\epsilon}$ and the quartic relation",
+       r"\begin{gathered}d_k=\mathcal D_{1+\epsilon}(e^{i\pi k/5}\lambda')=T_1(u+2k):\qquad d_{-2}d_2=d_5+T_6(u),\\"
+       r"d_{-4}d_{-2}d_2d_4+d_{-4}+d_4+d_{-1}d_1+J(d_{-2}d_{-1}+d_1d_2)=J+Jd_{-1}d_1d_5+d_{-2}d_{-1}d_4+d_{-4}d_1d_2+d_{-4}d_4d_5"
+       r"\end{gathered}",
+       paper=("eq:TIMq2", "eq:E7-TIMrel5", "eq:concl-A22"),
+       how=r"$\lambda'=C\lambda^2$ is the coupling of $\mathcal D_{1+\epsilon}=T_1$; rotating it by $e^{i\pi k/5}$ rotates $\lambda$ by "
+           r"$2k$ units of $\pi/20$ (the paper does not spell out $d_k$; this is the reading for which the relation holds, and "
+           r"$d_5=\mathcal D_{1+\epsilon}(-\lambda')$). For $p=4$, $q=5$ the step of \eqref{eq:concl-A22} is $e^{2\pi i/5}$, i.e. "
+           r"$d_{\pm2}$: its first relation is \eqref{eq:E7-TIMrel5} with $T^{(2)}=T_6$, and the quartic \eqref{eq:TIMq2} is "
+           r"the truncation $T^{(4)}(\lambda')=J\,T^{(3)}(-\lambda')$. Both are tested as identities of the twisted T-system: "
+           r"$T_a(u)$ is the exact Laurent-polynomial solution in the 14 seed variables of (towers), in each sector $J=\pm1$, "
+           r"for all 20 values of $u$.")
+def quartic(ctx, out):
+    for J in (+1, -1):
+        T = _tsys(J)
+        d = lambda k, u, c=2: T(1, u + c * k)
+        rel5 = all(_lsum([(1, [d(-2, u), d(2, u)]), (-1, [d(5, u)]), (-1, [T(6, u)])]) == 0 for u in range(20))
+        one = (T(1, 0)[0].context().constant(1), (0,) * 14)
+        def q(u, c=2):
+            D = lambda k: d(k, u, c)
+            lhs = [(1, [D(-4), D(-2), D(2), D(4)]), (1, [D(-4)]), (1, [D(4)]), (1, [D(-1), D(1)]),
+                   (J, [D(-2), D(-1)]), (J, [D(1), D(2)])]
+            rhs = [(J, [one]), (J, [D(-1), D(1), D(5)]), (1, [D(-2), D(-1), D(4)]), (1, [D(-4), D(1), D(2)]),
+                   (1, [D(-4), D(4), D(5)])]
+            return _lsum(lhs + [(-sg, fs) for sg, fs in rhs]) == 0
+        out.check(rf"$J={J:+d}$: $d_{{-2}}d_2=d_5+T_6(u)$ \eqref{{eq:E7-TIMrel5}}, all $u$", rel5)
+        out.check(rf"$J={J:+d}$: the quartic \eqref{{eq:TIMq2}}, all $u$", all(q(u) for u in range(20)))
+        if J == 1:
+            out.check(r"with $d_k=T_1(u+k)$ or $T_1(u+4k)$ instead it fails for every $u$",
+                      not any(q(u, c) for c in (1, 4) for u in range(20)))
+    out.text(r"The quartic holds in both sectors, not only for $J=1$ as stated in the paper. It fails for the other natural "
+             r"readings $d_k=T_1(u+k)$ or $T_1(u+4k)$; the paper should define $d_k$.")
+
 @claim("d2", "paper", "The constant $d_2$",
-       r"\frac{\mu_2}{\mu_1}\Big|_{(6.44)}=\frac{\mu_2}{\mu_1}\Big|_{(6.47)}\ \Longrightarrow\ d_2=BC", paper="TIMrel5",
+       r"\frac{\mu_2}{\mu_1}\Big|_{\eqref{TIMrel3}}=\frac{\mu_2}{\mu_1}\Big|_{\eqref{TIMrel5}}\ \Longrightarrow\ d_2=BC", paper=('TIMrel_all', 'eq:E7-T16'),
        how=r"Both relations produce the same $T_6$, so the ratio of its two invariants $\mu_2=h_{\epsilon'\epsilon}h_{\epsilon\epsilon'}$ "
-           r"and $\mu_1=h_{1\epsilon}h_{\epsilon1}$ is the same: $d_2/d_1=B/2$, i.e. $d_2=BC$. The printed values of the paper "
-           r"give $d_2^2=\sqrt5\,(BC)^2$ instead, so one of (6.46), (6.49) needs a correction. (The ratio itself depends on the "
-           r"normalisation of the $\epsilon$-$\epsilon'$ fields, so it is not computed in the paper's gauge here.)")
+           r"and $\mu_1=h_{1\epsilon}h_{\epsilon1}$ is the same: $d_2/d_1=B/2$, i.e. $d_2=BC$, as printed below \eqref{TIMrel5}. "
+           r"(The ratio itself depends on the normalisation of the $\epsilon$-$\epsilon'$ fields, so it is not computed in "
+           r"the paper's gauge here; the printed constants are compared numerically.)")
 def d2(ctx, out):
     ctx.require(1, 6)
     ratio = lambda R: (R.h[(1, 2)].entry(0, 0) * R.h[(2, 1)].entry(0, 0)) / (R.h[(0, 1)].entry(0, 0) * R.h[(1, 0)].entry(0, 0))
     K44 = G.find_onto(fuse(ctx.X, ctx.X.shift(-18)), ctx.U, "6.44").K
     K47 = G.find_onto(fuse(ctx.T[1].shift(-4), ctx.T[1].shift(4)), ctx.T[1].shift(10), "6.47").K
     JK44 = ctx.Jx(K44).shift(-1)               # J J T6(1) shifted back = T6(0)
-    out.check(r"(6.44) and (6.47) give isomorphic $T_6(0)$", G.find_isomorphism(JK44, K47)[0] is not None)
+    out.check(r"\eqref{TIMrel3} and \eqref{TIMrel5} give isomorphic $T_6(0)$", G.find_isomorphism(JK44, K47)[0] is not None)
     r1, r2 = ratio(ctx.T[6]), ratio(K47)
     out.check(r"$\mu_2/\mu_1$ is the same for both (invariant of the isomorphism class)", r1 == r2)
     C = 5 ** 0.5 * math.gamma(0.6) ** 2 / (2 ** 0.4 * math.pi ** 0.5 * math.gamma(0.7))
     B = (20 - 8 * 5 ** 0.5) ** 0.5 / (3 * C)
-    d2p = 5 ** 0.5 * (5 ** 0.5 - 1) ** 1.5 / (3 * 2 ** 0.5)
-    out.text(rf"printed constants: $C={fmt(C)}$, $B={fmt(B)}$, $BC={fmt(B * C)}$, $d_2={fmt(d2p)}$; "
-             rf"$d_2/(BC)={fmt(d2p / (B * C))}=5^{{1/4}}$ $({fmt(5 ** 0.25)})$")
+    d2p = (20 - 8 * 5 ** 0.5) ** 0.5 / 3                  # d_2 as printed below TIMrel5
+    out.text(rf"printed constants: $C={fmt(C)}$, $B={fmt(B)}$, $BC={fmt(B * C)}$, $d_2={fmt(d2p)}$")
+    out.check(r"the printed $d_1=2C$, $d_2$ and $B$ satisfy $d_2=BC$", abs(d2p - B * C) < 1e-12, f"d_2/(BC) = {fmt(d2p / (B * C))}")
 
 # ----------------------------------------------------------------------------------------------
 # 5. masses, bound states, coupling data
@@ -345,7 +413,7 @@ section("masses", "Masses, bound states and coupling data",
 
 @claim("masses", "masses", "Perron-Frobenius vector and constant solution",
        r"2\cos\tfrac{\pi}{18}\,m_a=\sum_bI_{ab}m_b,\qquad g_a^2=1+\prod_bg_b^{I_{ab}}\ \ (g_a=\dim X_a)",
-       paper="eq:E7-masses",
+       paper=('eq:E7-masses', 'tab:E7nodes', 'fig:E7'),
        how=r"The largest eigenvalue of the $E_7$ incidence matrix is $2\cos\frac{\pi}{h}$, $h=18$, and its eigenvector is positive. "
            r"The quantum dimensions of the UV contents solve the constant T-system on the bulk vacuum, where $J=1$.")
 def masses_claim(ctx, out):
@@ -363,7 +431,9 @@ def masses_claim(ctx, out):
 @claim("triangles", "masses", "Fusing angles of the constructing relations",
        r"T_a(u+s)\,T_b(u-r)=T_c(u)+T_d(u+v):\quad m_ae^{i\pi s/18}+m_be^{-i\pi r/18}=m_c,\quad U_{ab}^c=\tfrac{\pi(s+r)}{18}",
        how=r"The second term is the bound state at the complementary angle $\pi\frac{h+2}{h}-U$: there "
-           r"$m_ae^{i\pi(s-20)/18}+m_be^{-i\pi r/18}=m_de^{i\pi v/18}$, and it is the vacuum ($1$ or $J$) when that angle is $\pi$.")
+           r"$m_ae^{i\pi(s-20)/18}+m_be^{-i\pi r/18}=m_de^{i\pi v/18}$, and it is the vacuum ($1$ or $J$) when that angle is $\pi$.",
+       paper=('tab:E7nodes', 'eq:E7-construction'))
+
 def triangles(ctx, out):
     m, _ = masses()
     m[0] = 0.0
@@ -388,7 +458,9 @@ def triangles(ctx, out):
        r"\mathcal D_\sigma(e^{i\pi s/20}\lambda)\,\mathcal D_\sigma(\lambda)\ \text{reducible}\iff s\in\{\pm2,\pm10,\pm18,\pm30\}\ (\mathrm{mod}\ 40)",
        how=r"The fused representation is one-dimensional at each of $1,\epsilon,\epsilon',\epsilon''$. Such a representation of the "
            r"chain is irreducible exactly when all six arrows are non-zero, so the scan is a proof. $s=\pm2$ and $\pm10$ are the poles "
-           r"of $S_{11}$ at $\theta=\frac{i\pi}{9},\frac{5i\pi}{9}$ (channels $m_4$, $m_2$); $\pm18,\pm30$ are their images under $J$.")
+           r"of $S_{11}$ at $\theta=\frac{i\pi}{9},\frac{5i\pi}{9}$ (channels $m_4$, $m_2$); $\pm18,\pm30$ are their images under $J$.",
+       paper=('TIMrel3', 'TIMrel1'))
+
 def scan77(ctx, out):
     red = []
     rows = []
@@ -406,7 +478,9 @@ def scan77(ctx, out):
        r"T_7(s)\,T_1(0)\supset T_7(t)\ \text{(as sub or quotient)}\iff (s,t)\in\{(7,15),(13,5),(27,35),(33,25)\}",
        how=r"A scan over all $s,t$ modulo 40 of $\dim\mathrm{Hom}$ in both directions (modulo a prime: an upper bound, so the "
            r"zeros are proofs; the four hits are certified by the constructing relation c2 and its images). $s=7,13$ are the poles "
-           r"of $S_{12}$ in the channels $m_3$ and $m_1$; $27\equiv-13$ and $33\equiv-7$.", cost="slow")
+           r"of $S_{12}$ in the channels $m_3$ and $m_1$; $27\equiv-13$ and $33\equiv-7$.", cost="slow",
+       paper=())
+
 def scan71(ctx, out):
     ctx.require(1)
     hits = []
@@ -462,7 +536,9 @@ def invariants(ctx):
        how=r"At $u=0$. The loop $h_{\sigma\sigma}$ is normalised as in $\mathcal D_\sigma(\lambda)$; on the chain, "
            r"$t_1=h_{1\epsilon}h_{\epsilon1}$ is given in units of the coupling $C\lambda^2$ of $T_1(0)=\mathcal D_{1+\epsilon}(C\lambda^2)$. "
            r"Traces and determinants are invariant under changes of basis, and these ratios do not depend on the normalisation "
-           r"of the defect fields.")
+           r"of the defect fields.",
+       paper=('eq:E7-T16',))
+
 def data(ctx, out):
     inv = invariants(ctx)
     rows = [[str(a), f"${content(CONTENT[a])}$", ", ".join(f"${k}={v}$" for k, v in inv[a])] for a in NODES]
@@ -478,9 +554,10 @@ def data(ctx, out):
 # ----------------------------------------------------------------------------------------------
 section("frieze", "Multiplicities of sub-leading defects",
     r"In the sector $S_n=(\frac{n\pi}{20},\frac{(n+1)\pi}{20})$ of $\theta=\arg\lambda$, "
-    r"$T_a\sim\sum_{c\in C_a(n)}e^{c\,\mu\lambda^{10/9}}\,(A_c\,\mathcal D_1+B_c\,J)$ with $\mu>0$ and $J=\mathcal D_{\epsilon''}$: "
+    r"$T_a\sim\sum_{b\in\mathcal B_a[n]}e^{f_7b\,\lambda^{10/9}}\,(A_b\,\mathcal D_1+B_b\,J)$ with $J=\mathcal D_{\epsilon''}$ and "
+    r"$f_7>0$ as in \eqref{eq:E7-leading} (the analogue of the expansion \eqref{Ising_sub_exp2} for $E_8$): "
     r"the IR defects are $\mathcal D_1$ and $J$, and the twist $J^{n_a}$ of the T-system feeds $J$ into the expansion. "
-    r"Setting every exponential to 1 is a ring map, so the total IR defect $T_a[n]=\sum_c(A_c+B_cJ)\in\mathbb N[\mathbb Z_2]$ "
+    r"Setting every exponential to 1 is a ring map, so the total IR defect $T_a[n]=\sum_b(A_b+B_bJ)\in\mathbb N[\mathbb Z_2]$ "
     r"obeys the twisted T-system $T_a[n+1]\,T_a[n-1]=J^{n_a}+\prod_{b\sim a}T_b[n]$, seeded by $T_a[-1]=T_a[0]=1$: only the "
     r"leading exponential, with IR defect $\mathcal D_1$, in the two sectors next to $\lambda>0$. On states with $J=+1$ this is "
     r"the $E_7$ frieze with two adjacent columns of 1's; with $J=-1$ the twist changes signs and entries can vanish. Since "
@@ -495,11 +572,13 @@ def _towers_solution(ctx):
 @claim("frieze", "frieze", "The multiplicities form a twisted $E_7$ frieze over $\\mathbb Z[\\mathbb Z_2]$",
        r"\begin{gathered}T_a[n+1]\,T_a[n-1]=J^{n_a}+\prod_{b\sim a}T_b[n],\qquad T_a[-1]=T_a[0]=1,\\"
        r"T_a[n+20]=J^{n_a}\,T_a[n],\qquad T_a[19-n]=J^{n_a}\,T_a[n]\end{gathered}",
-       how=r"$T_a[n]=A+BJ$ is the sum of the IR defects of the exact solution in (towers), i.e. its value at $e^c=1$; it is "
+       how=r"$T_a[n]=A+BJ$ is the sum of the IR defects of the exact solution in (towers), i.e. its value at $e^b=1$; it is "
            r"computed in the two sectors $J=\pm1$ (giving $A\pm B$) and recombined. The mesh rule is then checked in "
            r"$\mathbb Z[\mathbb Z_2]$, and the $J=+1$ row is compared with the $E_7$ frieze generated from 1's by exact integer "
            r"recursion. Note that $T_a[n]$ cannot be generated by recursion in $\mathbb Z[\mathbb Z_2]$ alone: $1+J$ is a zero "
-           r"divisor, and in the sector $J=-1$ entries vanish (e.g. $T_7[1]=1+J$).")
+           r"divisor, and in the sector $J=-1$ entries vanish (e.g. $T_7[1]=1+J$).",
+       paper=("sec:conclusions",))
+
 def frieze(ctx, out):
     from . import towers as TW
     S = _towers_solution(ctx)
@@ -518,20 +597,24 @@ def frieze(ctx, out):
               all(sum(K[a][n]) == t[a][n] for a in range(1, 8) for n in range(21)))
     out.table(["$n$"] + [f"$T_{a}$" for a in NODES],
               [[str(n)] + [f"${TW.zz2_text(K[a][n])}$" for a in NODES] for n in range(20)],
-              r"$T_a[n]=A+BJ$ in the sectors $S_0,\dots,S_{19}$ (columns ordered by mass)")
+              r"$T_a[n]=A+BJ$ in the sectors $n=0,\dots,19$ (columns ordered by mass)")
 
 # ----------------------------------------------------------------------------------------------
 # 6. sub-leading towers in 3d
 # ----------------------------------------------------------------------------------------------
 section("towers", "Sub-leading towers in 3d",
-    r"For $Y_a(n)=\omega^nC_a(n)$, $\omega=e^{i\pi/18}$ (one sector multiplies $\lambda^{10/9}$ by $\omega$), and "
-    r"$y_a(n)=\sum_{c\in Y_a(n)}e^c(A_c+B_cJ)$, the twisted T-system reads $y_a(n+1)\,y_a(n-1)=J^{n_a}+\prod_{b\sim a}y_b(n)$ over "
-    r"$\mathbb N[\mathbb Z_2][\mathbb C]$, with the seed $C_a(-1)=C_a(0)=\{M_a\}$, IR defect $\mathcal D_1$, $M_a$ the mass at node "
-    r"$a$ ($M_7=m_1=1$). The T-system is invariant under $T_a\to J\,T_a$ on nodes 2, 5, 7, so the other choice of seed "
+    r"With $\omega=e^{i\pi/18}$ (one sector multiplies $\lambda^{10/9}$ by $\omega$) and "
+    r"$y_a[n]=\sum_{b\in\omega^n\mathcal B_a[n]}e^b(A_b+B_bJ)$, the twisted T-system reads "
+    r"$y_a[n+1]\,y_a[n-1]=J^{n_a}+\prod_{c\sim a}y_c[n]$ over $\mathbb N[\mathbb Z_2][\mathbb C]$, with the seed "
+    r"$\mathcal B_a[-1]=\mathcal B_a[0]=\{f_a/f_7\}$, IR defect $\mathcal D_1$, $f_a/f_7=m_{i(a)}/m_1$ \eqref{eq:E7-masses}. "
+    r"The T-system is invariant under $T_a\to J\,T_a$ on nodes 2, 5, 7, so the other choice of seed "
     r"($J$ on those nodes) only multiplies their IR defects by $J$. In each sector $J=\pm1$ the system is solved exactly as "
-    r"Laurent polynomials with integer coefficients in $u_b=y_b(-1)$, $v_b=y_b(0)$, specialised to $u_b=e^{\omega^{-1}M_b}$, "
-    r"$v_b=e^{M_b}$. A tower $c$ is drawn as $\theta\mapsto(\theta,\mathrm{Im}\,f_c,\mathrm{Re}\,f_c)$, "
-    r"$f_c(\theta)=-\frac{c}{M_a}e^{10i\theta/9}$, for $\theta\in(0,\pi)$; larger $\mathrm{Re}\,f_c$ means more suppressed. "
+    r"Laurent polynomials with integer coefficients in $u_c=y_c[-1]$, $v_c=y_c[0]$, specialised to "
+    r"$u_c=e^{\omega^{-1}f_c/f_7}$, $v_c=e^{f_c/f_7}$. A tower $b$ is drawn as "
+    r"$\theta\mapsto(\theta,\mathrm{Im}\,\mathcal E_b,\mathrm{Re}\,\mathcal E_b)$, "
+    r"$\mathcal E_b(\theta)=-\frac{f_7}{f_a}\,b\,e^{10i\theta/9}$, for $\theta\in(0,\pi)$: the free energy density of the term "
+    r"in units of $f_a$, since $|e^{f_7b\lambda^{10/9}}|=e^{-f_a\mathrm{Re}\,\mathcal E_b|\lambda|^{10/9}}$, so larger "
+    r"$\mathrm{Re}\,\mathcal E_b$ means more suppressed. "
     r"On $\theta\in(\pi,2\pi)$ the picture repeats with the IR defects multiplied by $J^{n_a}$.")
 
 def _cfmt(z): return f"{z.real:.4f}{z.imag:+.4f}i"
@@ -544,29 +627,31 @@ def _ir(k):
     return "$" + "+".join(parts) + "$"
 
 @claim("towers", "towers", "The towers of $\\mathcal D_\\sigma$",
-       r"\textstyle\bigcup_{n=0}^{19}C_7(n)\ \text{has 49 elements: } m_1\ (S_0\text{–}S_{18},\ \mathcal D_1),\ "
-       r"w\,m_1\ (S_1\text{–}S_{19},\ J),\ w=e^{-10\pi i/9},\ \text{and 47 sub-leading towers}",
+       r"\textstyle\bigcup_{n=0}^{19}\mathcal B_7[n]\ \text{has 49 elements: } b=1\ (\chi_{0,19},\ \mathcal D_1),\ "
+       r"b=\omega^{16}=e^{-10\pi i/9}\ (\chi_{1,20},\ J),\ \text{and 47 sub-leading towers}",
        how=r"The march $n=1,\dots,20$ for all seven nodes in both sectors $J=\pm1$ is exact (Laurent polynomials, exact divisions; "
            r"$\mathbb Z[\mathbb C]$ is a domain, so the quotients are unique). Exponents are compared exactly in "
            r"$\mathbb Z[x]/\Phi_{36}(x)$. In each sector a tower's weight $A+JB$ may change only at a ray $\theta=r\pi/20$ where it is "
-           r"phase-aligned with and subdominant to a tower $d$ present on both sides, $(d-c)\,\omega^r\in\mathbb R_{>0}$: tested "
+           r"phase-aligned with and subdominant to a tower $b'$ present on both sides, $(b'-b)\,\omega^r\in\mathbb R_{>0}$: tested "
            r"exactly for every change, including the jumps of the IR defect of a tower that stays. The eye inequalities are "
-           r"sampled at 7 interior points of every sector.")
+           r"sampled at 7 interior points of every sector.",
+       paper=("sec:conclusions",))
+
 def towers(ctx, out):
     from . import towers as TW
-    out.check(r"masses: $\sum_{b\sim a}M_b=2\cos\frac{\pi}{18}\,M_a$, exactly in $\mathbb Z[\omega]$", TW.perron_frobenius_ok())
+    out.check(r"$\sum_{c\sim a}f_c=2\cos\frac{\pi}{18}\,f_a$, exactly in $\mathbb Z[\omega]$", TW.perron_frobenius_ok())
     S = _towers_solution(ctx)
-    out.check(r"both sectors: 140 Laurent polynomials each, and the march closes: $y_a(19)=J^{n_a}u_a$, $y_a(20)=J^{n_a}v_a$",
+    out.check(r"both sectors: 140 Laurent polynomials each, and the march closes: $y_a[19]=J^{n_a}u_a$, $y_a[20]=J^{n_a}v_a$",
               TW.closes(S["yp"], +1) and TW.closes(S["ym"], -1))
     out.check(r"$J=+1$: all coefficients positive; combined, $A,B\ge0$ integers", 
               all(int(c) > 0 for a in S["yp"] for n in S["yp"][a] for c in S["yp"][a][n][0].coeffs()) and S["integral"])
     out.check("distinct monomials give distinct exponents", S["injective"])
     C = S["C"]
-    out.check(r"reflection $C_a(19-n)=w\,\overline{C_a(n)}$, IR defects times $J^{n_a}$",
+    out.check(r"reflection $\mathcal B_a[19-n]=\omega^{16}\,\overline{\mathcal B_a[n]}$, IR defects times $J^{n_a}$",
               all(C[a][19 - n] == TW.reflect(C[a][n], a) for a in range(1, 8) for n in range(20)))
     T = TW.towers(C[7])
     blue, red = TW.MASS[7], TW.W
-    out.check(r"49 towers: $m_1$ on $S_0$–$S_{18}$ with $\mathcal D_1$, $w\,m_1$ on $S_1$–$S_{19}$ with $J$, 47 sub-leading",
+    out.check(r"49 towers: $b=1$ on $\chi_{0,19}$ with $\mathcal D_1$, $b=\omega^{16}$ on $\chi_{1,20}$ with $J$, 47 sub-leading",
               len(T) == 49 and T[blue] == [(n, (1, 0)) for n in range(19)] and T[red] == [(n, (0, 1)) for n in range(1, 20)])
     out.check("every tower is present on a contiguous range of sectors, with a constant IR defect", 
               TW.contiguous(T) and all(len({k for _, k in v}) == 1 for v in T.values()))
@@ -575,7 +660,7 @@ def towers(ctx, out):
     mixed = [c for c, v in T.items() if v[0][1] == (1, 1)]
     cm = mixed[0] if len(mixed) == 1 else None
     out.check(r"IR defects: 24 towers with $\mathcal D_1$, 24 with $J$, one with $\mathcal D_1+J$: "
-              r"$c=m_1\bigl(1+i\cot\frac{\pi}{18}\bigr)$ on $S_9,S_{10}$, with $f_c(\frac\pi2)=1/\sin\frac{\pi}{18}$ real; it is absent "
+              r"$b=1+i\cot\frac{\pi}{18}$ on $\chi_{9,11}$, with $\mathcal E_b(\frac\pi2)=1/\sin\frac{\pi}{18}$ real; it is absent "
               r"for $J=-1$",
               kinds == {(1, 0): 24, (0, 1): 24, (1, 1): 1} and cm is not None and [n for n, _ in T[cm]] == [9, 10]
               and abs(TW.zval(cm) - complex(1, 1 / math.tan(math.pi / 18))) < 1e-12
@@ -607,7 +692,7 @@ def towers(ctx, out):
     col = TW.least_suppressed(C[7], 7, +1)
     out.text(f"For $J=+1$, {len(col)} sub-leading towers of $\\mathcal D_\\sigma$ are, somewhere in their window, the least "
              "suppressed after blue and red; they are coloured in the plot:")
-    out.table(["", "$c/m_1$", "sectors", "IR defect"],
-              [[str(k + 1), _cfmt(TW.zval(c)), f"$S_{{{T[c][0][0]}}}$–$S_{{{T[c][-1][0]}}}$",
+    out.table(["", "$b$", "window", "IR defect"],
+              [[str(k + 1), _cfmt(TW.zval(c)), f"$\\chi_{{{T[c][0][0]},{T[c][-1][0] + 1}}}$",
                 _ir(T[c][0][1])]
                for k, c in enumerate(col)])

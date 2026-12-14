@@ -18,16 +18,42 @@
     for (const k of kids.flat()) if (k !== null && k !== undefined) e.append(k.nodeType ? k : document.createTextNode(k));
     return e;
   }
-  function tex(latex, display) {
+  // ------------------------------------------------------------------ paper references
+  // \eqref{label} and \ref{label} in any text are shown as the paper's numbers, linked to the paper -> code page
+  const PAPER = DATA.paper || { numbers: {}, index: "../paper/index.html", macros: {} };
+  const REF = /\\(eqref|ref)\{([^}]*)\}/g;
+  function refShown(kind, lab) {
+    const n = PAPER.numbers[lab];
+    return n ? (kind === "eqref" ? `(${n})` : n) : `[${lab}?]`;
+  }
+  function paperHref(lab) { return PAPER.index + "#" + encodeURIComponent(lab); }
+  function refsMath(s) { return String(s).replace(REF, (_, k, l) => `\\text{${refShown(k, l)}}`); }
+  function refsHTML(s) {
+    let inside = false;
+    return String(s).split(/(?<!\\)(\$)/).map((p) => {
+      if (p === "$") { inside = !inside; return p; }
+      return p.replace(REF, (_, k, l) => inside ? `\\text{${refShown(k, l)}}` : `<a class="pref" href="${paperHref(l)}">${refShown(k, l)}</a>`);
+    }).join("");
+  }
+  function citeLabel(p) {
+    if (p.kind === "table") return "Table " + p.number;
+    if (p.kind === "figure") return "Fig. " + p.number;
+    if (p.kind === "section") return "§" + p.number;
+    return p.number ? `(${p.number})` : p.label + "?";
+  }
+
+  function tex(latex, display, macros) {
     const span = h(display ? "div" : "span");
+    latex = refsMath(latex);
     if (window.katex) {
-      try { katex.render(latex, span, { displayMode: !!display, throwOnError: false, strict: "ignore" }); return span; }
+      try { katex.render(latex, span, { displayMode: !!display, throwOnError: false, strict: "ignore", macros: macros || {} }); return span; }
       catch (e) { /* fall through */ }
     }
     span.textContent = latex;
     return span;
   }
   function inlineMath(node) {
+    if (node.innerHTML.includes("ref{")) node.innerHTML = refsHTML(node.innerHTML);
     if (window.renderMathInElement) {
       renderMathInElement(node, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false, strict: "ignore" });
     }
@@ -83,6 +109,11 @@
         if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
         d.append(t);
         box.append(d);
+      } else if (it.kind === "html") {             // figures drawn by the page's own Python (SVG)
+        const d = h("div", { class: "it-html" });
+        if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
+        const f = h("div"); f.innerHTML = it.html; d.append(f);
+        box.append(d);
       } else if (it.kind === "rep") {
         const d = h("div", { class: "rep" });
         const rt = richText(it.title + `  <span style="font-weight:400;color:var(--muted)">dimension vector (${it.dims.join(", ")})</span>`, "div");
@@ -123,19 +154,19 @@
       this.worker = makeWorker(location.protocol === "file:" ? "data" : "blob");
       this.setStatus("loading", "starting …");
       const abs = (u) => new URL(u, location.href).href;
-      const cfg = { pyodide_url: abs(CFG.pyodide_url), flint: CFG.flint.map((x) => /\.whl$/.test(x) ? abs(x) : x) };
+      const cfg = { pyodide_url: abs(CFG.pyodide_url), package: CFG.package, flint: CFG.flint.map((x) => /\.whl$/.test(x) ? abs(x) : x) };
       this.ready = new Promise((resolve, reject) => {
         this.worker.onmessage = (ev) => {
           const m = ev.data;
           if (m.type === "status") this.setStatus("loading", m.text);
           else if (m.type === "ready") {
             this.env = m.env;
-            this.setStatus("ready", `ready · Pyodide ${m.env.pyodide} · python-flint ${m.env.python_flint} · ${m.env.modulus_bits}-bit primes`);
+            this.setStatus("ready", `ready · Pyodide ${m.env.pyodide} · python-flint ${m.env.python_flint} · ${m.env.modulus_bits ? m.env.modulus_bits + "-bit primes" : "exact arithmetic"}`);
             resolve();
           } else if (m.type === "stdout") { const p = this.pending[m.id]; if (p && p.onStdout) p.onStdout(m.text); }
           else if (m.type === "result") { const p = this.pending[m.id]; delete this.pending[m.id]; if (p) p.resolve(JSON.parse(m.json)); }
           else if (m.type === "error") {
-            if (m.id === null || m.id === undefined) { this.setStatus("error", "error: " + m.message.slice(0, 160)); reject(new Error(m.message)); }
+            if (m.id === null || m.id === undefined) { console.error(m.message); this.setStatus("error", "error: " + m.message.split("\n").filter(Boolean).slice(-1)[0].slice(0, 200)); reject(new Error(m.message)); }
             else { const p = this.pending[m.id]; delete this.pending[m.id]; if (p) p.reject(new Error(m.message)); }
           }
         };
@@ -182,9 +213,22 @@
     const runBtn = h("button", { class: "btn run", "data-live": c.live ? "1" : "0", title: c.live ? "re-run this check in your browser" : "too heavy for the browser: " + DATA.meta.run_cmd + (c.cost === "heavy" ? " --node4" : "") }, c.live ? "Run ▶" : "native only");
     if (!c.live) runBtn.disabled = true;
     const badge = h("span", null, statusBadge("idle", rec ? rec.ok : undefined, rec ? rec.elapsed : undefined, false));
-    const head = h("div", { class: "head" }, h("span", { class: "cid" }, c.id), inlineMath(h("span", { class: "title", html: esc(c.title) })),
-      c.paper ? h("span", { class: "paper", title: "label in the paper" }, c.paper_number ? `(${c.paper_number})` : c.paper) : null, badge, runBtn);
+    const cites = (c.paper || []).map((p) => h("a", { class: "paper", href: paperHref(p.label),
+      title: (p.where ? p.where.replace(/\$/g, "") + " · " : "") + "label " + p.label + " · the paper → code page lists every check of it" }, citeLabel(p)));
+    const head = h("div", { class: "head" }, h("span", { class: "cid" }, c.id), inlineMath(h("span", { class: "title", html: c.title })),
+      cites.length ? h("span", { class: "cites" }, cites) : h("span", { class: "paper beyond", title: "this check cites no equation of the paper" }, "beyond the paper"),
+      badge, runBtn);
     const statement = h("div", { class: "statement" }, tex(c.statement, true));
+    const primary = (c.paper || []).find((p) => p.tex || p.caption);
+    let inPaper = null;
+    if (primary) {
+      const body = h("div", { class: "body" });
+      if (primary.tex) body.append(tex(primary.tex, true, PAPER.macros));
+      else body.append(richText(primary.caption, "div"));
+      inPaper = h("details", { class: "inpaper", open: "" },
+        h("summary", null, "In the paper ", h("a", { href: paperHref(primary.label) }, citeLabel(primary)),
+          primary.where ? inlineMath(h("span", { class: "src", html: primary.where })) : null), body);
+    }
     const how = c.how ? richText(c.how, "div") : null;
     if (how) how.className = "how";
     const outBody = h("div", { class: "body" });
@@ -201,7 +245,7 @@
     else outBody.append(h("div", { class: "meta" }, c.live ? "not recorded yet: press Run" : "not recorded: run " + DATA.meta.run_cmd + (c.cost === "heavy" ? " --node4" : "") + " --record"));
     const outDet = h("details", { open: "" }, h("summary", null, "Output"), outBody);
     const codeDet = h("details", null, h("summary", null, "Python code", h("span", { class: "src" }, c.module)), h("div", { class: "body" }, codeBlock(c.source)));
-    const card = h("div", { class: "card", id: "claim-" + c.id }, head, statement, how, outDet, codeDet);
+    const card = h("div", { class: "card", id: "claim-" + c.id }, head, inPaper, statement, how, outDet, codeDet);
     async function run() {
       runBtn.disabled = true;
       const t0 = performance.now();
@@ -230,8 +274,8 @@
   }
 
   // ------------------------------------------------------------------ Dynkin diagram and node panel
-  const POS = DATA.dynkin.pos;
-  const EDGES = DATA.dynkin.edges;
+  const POS = DATA.dynkin ? DATA.dynkin.pos : {};
+  const EDGES = DATA.dynkin ? DATA.dynkin.edges : [];
   const SUB = "₀₁₂₃₄₅₆₇₈₉";
   function dynkin() {
     const NS = "http://www.w3.org/2000/svg";
@@ -239,18 +283,28 @@
     svg.setAttribute("viewBox", "0 0 720 215");
     const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
     for (const [a, b] of EDGES) svg.append(mk("line", { x1: POS[a][0], y1: POS[a][1], x2: POS[b][0], y2: POS[b][1], stroke: "#9aa3b2", "stroke-width": 2 }));
-    for (const a of DATA.dynkin.nodes) {
+    const D = DATA.dynkin, up = D.up || 2, kink = D.kink || 4;   // node `up` sits above node `kink`, as in the paper's figure
+    for (const a of D.nodes) {
       const n = DATA.nodes[a];
       const g = mk("g", { class: "node", "data-node": a, transform: `translate(${POS[a][0]},${POS[a][1]})` });
-      g.append(mk("circle", { r: 19, class: (DATA.dynkin.odd || []).includes(a) ? "odd" : "" }));
+      const odd = (D.odd || []).includes(a), hl = (D.shaded || []).includes(a);
+      if (odd) g.append(mk("circle", { r: 24, class: "ring" }));
+      g.append(mk("circle", { r: 19, class: [odd ? "odd" : "", hl ? "hl" : ""].join(" ").trim() }));
       g.append(mk("text", { class: "lab", "text-anchor": "middle", dy: 6, "font-size": 18, "font-weight": 600, fill: "#1f4e8c" }, String(a)));
-      const below = a === 2 ? 40 : -29;
-      g.append(mk("text", { "text-anchor": "middle", y: below, "font-size": 17, fill: "#1f2328" }, "m" + SUB[n.mass_index]));
-      g.append(mk("text", { "text-anchor": "middle", y: a === 2 ? 60 : 42, "font-size": 14, fill: "#5d6470", class: "halo" }, n.content_text));
+      const m = "m" + SUB[n.mass_index];
+      const side = (anchor, x, y, size, fill, text, cls) => g.append(mk("text", Object.assign({ "text-anchor": anchor, x, y, "font-size": size, fill }, cls ? { class: cls } : {}), text));
+      if (a === up) {                     // mass to the right, content to the left
+        side("start", 30, 6, 17, "#1f2328", m);
+        side("end", -30, 5, 14, "#5d6470", n.content_text, "halo");
+      } else {
+        if (a === kink) side("start", 16, -24, 17, "#1f2328", m);   // above right, clear of the vertical edge
+        else side("middle", 0, odd ? -32 : -29, 17, "#1f2328", m);
+        side("middle", 0, odd ? 46 : 42, 14, "#5d6470", n.content_text, "halo");
+      }
       g.addEventListener("click", () => selectNode(a));
       svg.append(g);
     }
-    DATA.dynkin.note.forEach((line, i) => svg.append(mk("text", { x: 420, y: 165 + 22 * i, "font-size": 15, fill: "#5d6470" }, line)));
+    (D.note || []).forEach((line, i) => svg.append(mk("text", { x: D.note_x || 420, y: (D.note_y || 30) + 22 * i, "font-size": 15, fill: "#5d6470" }, line)));
     return svg;
   }
   function selectNode(a) {
@@ -376,7 +430,7 @@
   const TW_PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"];
   const TW_BLUE = "#1c2fd8", TW_RED = "#e3241b", TW_GREY = "rgba(70,70,70,0.8)";
   function towerTraces(v, T, visible) {
-    // v.towers: [Re c/M, Im c/M, first sector, last sector, note, colour, dash]; colour is -2 blue, -1 red, k coloured,
+    // v.towers: [Re, Im of b f/f_k, first sector, last sector, note, colour, dash]; colour is -2 blue, -1 red, k coloured,
     // null grey, or an explicit style [css colour, width, name]
     const PER = 24, step = Math.PI * T.theta_max / T.nsect, alpha = T.alpha;
     const fmt = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(4);
@@ -386,8 +440,8 @@
       const ck = explicit ? "x:" + col.join(":") : col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
       const key = ck + "|" + (dash || "solid");
       const g = groups[key] || (groups[key] = { ck, explicit: explicit ? col : null, dash: dash || "solid", x: [], y: [], z: [], text: [] });
-      const label = `c/${v.mass_label} = ${fmt(re)}${im < 0 ? "−" : "+"}${Math.abs(im).toFixed(4)}i,  ` +
-        `S<sub>${n0}</sub>–S<sub>${n1}</sub>` + (note ? `,  ${note}` : "");
+      const label = `${v.value_label || "b"} = ${fmt(re)}${im < 0 ? "−" : "+"}${Math.abs(im).toFixed(4)}i,  ` +
+        `window χ<sub>${n0},${n1 + 1}</sub>` + (note ? `,  ${note}` : "");
       const npt = PER * (n1 - n0 + 1);
       for (let j = 0; j <= npt; j++) {
         const th = (n0 + j / PER) * step, ca = Math.cos(alpha * th), sa = Math.sin(alpha * th);
@@ -396,7 +450,7 @@
       g.x.push(null); g.y.push(null); g.z.push(null); g.text.push("");
     }
     // style: [colour, width, legend entry, legend rank]; explicit styles come from the data
-    const style = { blue: [TW_BLUE, 7, "c = M<sub>a</sub>: leading", 1], red: [TW_RED, 7, "c = w M<sub>a</sub>", 2],
+    const style = { blue: [TW_BLUE, 7, "b = f<sub>k</sub>/f: leading", 1], red: [TW_RED, 7, "b = ω<sup>28</sup> f<sub>k</sub>/f", 2],
                     grey: [TW_GREY, 2, "other sub-leading", 9] };
     TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading", 5]; });
     for (const g of Object.values(groups)) if (g.explicit) style[g.ck] = g.explicit;
@@ -409,7 +463,7 @@
       type: "scatter3d", mode: "lines", name: st[2], legendgroup: grp, showlegend: first, legendrank: st[3] || 5, visible,
       x: g.x, y: g.y, z: g.z, text: g.text,
       line: { color: st[0], width: st[1], dash: g.dash },
-      hovertemplate: "θ/π=%{x:.3f}<br>Im f=%{y:.3f}<br>Re f=%{z:.3f}<br>%{text}<extra></extra>" };
+      hovertemplate: "θ/π=%{x:.3f}<br>Im ℰ=%{y:.3f}<br>Re ℰ=%{z:.3f}<br>%{text}<extra></extra>" };
     });
   }
   function drawTowers(div) {
@@ -423,8 +477,8 @@
       height: 880, margin: { l: 10, r: 10, t: 140, b: 110 }, paper_bgcolor: "white", hoverlabel: { align: "left" },
       scene: {
         xaxis: Object.assign({ title: { text: "θ/π" }, range: [0, T.theta_max] }, ax),
-        yaxis: Object.assign({ title: { text: "Im f" }, range: [-1.1, 1.1] }, ax),
-        zaxis: Object.assign({ title: { text: "Re f" } }, ax),
+        yaxis: Object.assign({ title: { text: "Im ℰ" }, range: [-1.1, 1.1] }, ax),
+        zaxis: Object.assign({ title: { text: "Re ℰ" } }, ax),
         aspectmode: "manual", aspectratio: { x: 2.4, y: 0.9, z: 1.25 },
         camera: { eye: { x: 1.7, y: -2.2, z: 1.05 }, up: { x: 0, y: 0, z: 1 } },
       },
@@ -435,9 +489,9 @@
         { type: "buttons", direction: "right", showactive: true, x: T.buttons_x || 0.2, xanchor: "left", y: 1.13, yanchor: "top",
           buttons: [
             { method: "relayout", label: "3d", args: [cam("perspective", { x: 1.7, y: -2.2, z: 1.05 }, { x: 0, y: 0, z: 1 })] },
-            { method: "relayout", label: "eye: (θ, Im f)", args: [cam("orthographic", { x: 0.001, y: 0.001, z: 2 }, { x: 0, y: 1, z: 0 })] },
-            { method: "relayout", label: "suppression: (θ, Re f)", args: [cam("orthographic", { x: 0.001, y: -2, z: 0.001 }, { x: 0, y: 0, z: 1 })] },
-            { method: "relayout", label: "end-on: (Re f, Im f)", args: [cam("orthographic", { x: -2, y: 0.001, z: 0.001 }, { x: 0, y: 1, z: 0 })] },
+            { method: "relayout", label: "eye: (θ, Im ℰ)", args: [cam("orthographic", { x: 0.001, y: 0.001, z: 2 }, { x: 0, y: 1, z: 0 })] },
+            { method: "relayout", label: "suppression: (θ, Re ℰ)", args: [cam("orthographic", { x: 0.001, y: -2, z: 0.001 }, { x: 0, y: 0, z: 1 })] },
+            { method: "relayout", label: "end-on: (Re ℰ, Im ℰ)", args: [cam("orthographic", { x: -2, y: 0.001, z: 0.001 }, { x: 0, y: 1, z: 0 })] },
           ] },
       ],
       modebar: { orientation: "v" },
@@ -625,8 +679,8 @@
     toc.append(h("a", { href: "#library" }, "Library source"));
     if (DATA.guide && DATA.guide.length) guide();
     document.getElementById("library-box").append(library());
-    document.getElementById("dynkin-svg").append(dynkin());
-    selectNode(DATA.dynkin.first);
+    if (DATA.dynkin) { document.getElementById("dynkin-svg").append(dynkin()); selectNode(DATA.dynkin.first); }
+    else document.querySelector(".dynkin").style.display = "none";
     if (!DATA.guide || !DATA.guide.length) document.getElementById("guide").style.display = "none";
     document.getElementById("engine-start").addEventListener("click", () => Engine.start().catch(() => {}));
     document.getElementById("engine-restart").addEventListener("click", () => Engine.restart());
@@ -640,6 +694,11 @@
       for (const e of ents) if (e.isIntersecting) links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
     }, { rootMargin: "-20% 0px -70% 0px" });
     document.querySelectorAll("main section").forEach((s) => obs.observe(s));
+    // deep links from the paper -> code page: #claim-<id>
+    if (location.hash.startsWith("#claim-")) {
+      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (el) { el.scrollIntoView(); flash(el.id.slice(6)); }
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();

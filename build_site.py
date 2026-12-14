@@ -3,15 +3,19 @@
 Build the companion website: a landing page and one interactive page per model.
 
     site/index.html        landing page
-    site/e8/index.html     E8: (1,2)-perturbed Ising defects (§6.2 and appendix)    package e8defects
+    site/e8/index.html     E8: (1,2)-perturbed Ising defects                        package e8defects
     site/e7/index.html     E7: (1,2)-perturbed tricritical Ising defects            package e7defects
+    site/paper/index.html  paper -> code: the equations of the paper and the checks that cite them
 
     python run_all.py --record [--model e8|e7] [--node4]   # record the outputs first
     python build_site.py                                   # then build every page
     python build_site.py --model e7                        # one page (and the landing page)
     python build_site.py --scans                           # (re)compute the recorded E8 explorer scans
     python build_site.py --towers                          # (re)compute the E8 tower data (E7 is computed on the fly)
-    python build_site.py --aux path/to/paper.aux           # show the paper's equation numbers
+
+Paper references: claims cite LaTeX labels and texts write \\eqref{label}; both are shown as the paper's numbers, from
+paper/labels.json (python paper/extract_labels.py --tex ... --aux ...). site/paper/index.html lists every equation,
+table and figure of the sections the website accompanies, with the checks that cite it (paper/coverage.py).
 
 Each page is a single self-contained HTML file (plus data/ and docs/): the Python sources, the statements and the
 recorded outputs are embedded, and KaTeX, Pyodide and plotly are loaded from a CDN.  The pages work from a web server
@@ -29,24 +33,51 @@ FLINT = ["python-flint==0.9.0",
          "python_flint-0.9.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"]
 PAPER = ("F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts, "
          "<em>Infrared fixed points of defect flows from fusing relations</em>")
-MODELS = ["e8", "e7"]
-LABEL = {"e8": "E<sub>8</sub> · Ising", "e7": "E<sub>7</sub> · tricritical Ising"}
+MODELS = ["e8", "e7", "outlook"]
+LABEL = {"e8": "E<sub>8</sub> · Ising", "e7": "E<sub>7</sub> · tricritical Ising", "outlook": "§8 · outlook"}
 SCAN_PAIRS = [(8, 8), (8, 1), (8, 7), (8, 2), (8, 6), (8, 3), (8, 5), (1, 1), (1, 7), (1, 2), (1, 6), (1, 3),
               (7, 7), (7, 2), (7, 6), (2, 2)]
 
 # ----------------------------------------------------------------------------------------------
 # common
 # ----------------------------------------------------------------------------------------------
-def read_aux(path):
-    """label -> equation number from a LaTeX .aux file"""
-    out = {}
-    if not path: return out
-    pat = re.compile(r"\\newlabel\{([^}]*)\}\{\{([^}]*)\}")
-    with open(path, encoding="utf-8", errors="replace") as f:
-        for line in f:
-            m = pat.search(line)
-            if m: out[m.group(1)] = m.group(2)
-    return out
+from paper import refs as PR, coverage as COV
+
+KATEX_FIXES = {"\\cal": "\\mathcal", "\\One": "\\mathbb{1}", "\\allowdisplaybreaks": "", "\\tr": "\\mathrm{tr}",
+               "\\GWadded": "#1", "\\mbox": "\\text"}
+KATEX_DROP = {"\\arraystretch"}                         # KaTeX reads \arraystretch itself: never define it
+
+def katex_macros():
+    m = dict(PR.load().get("katex_macros", {}))
+    m = {k: v for k, v in m.items() if "node[" not in v and k not in KATEX_DROP}
+    m.update(KATEX_FIXES)
+    return m
+
+def link_to(prefix):
+    """html link of a resolved reference to its entry on the paper page"""
+    return lambda lab, shown: f'<a class="pref" href="{prefix}#{_html.escape(lab, quote=True)}">{shown}</a>'
+
+def clean_title(t):
+    """a section title of the paper as KaTeX-renderable text"""
+    t = re.sub(r"\\texorpdfstring\{((?:[^{}]|\{[^{}]*\})*)\}\{(?:[^{}]|\{[^{}]*\})*\}", r"\1", t or "")
+    t = re.sub(r"\\(boldmath|unboldmath)\b", "", t)
+    t = re.sub(r"\s*\\cite\{[^}]*\}", "", t)
+    t = t.replace("\\ ", " ").replace("~", " ")
+    return re.sub(r"\s+", " ", t).strip().rstrip(".")
+
+def display_tex(tex):
+    """the LaTeX of an equation of the paper, ready for KaTeX display mode"""
+    t = PR.resolve(tex, math=True)
+    t = re.sub(r"\\(allowdisplaybreaks|nonumber|notag)\b", "", t)
+    return r"\begin{aligned}" + t + r"\end{aligned}" if "&" in t or "\\\\" in t else t
+
+def cite(lab):
+    v = PR.labels().get(lab, {})
+    d = {"label": lab, "number": v.get("number"), "kind": v.get("kind")}
+    if v.get("tex"): d["tex"] = display_tex(v["tex"])
+    if v.get("caption"): d["caption"] = PR.resolve(v["caption"])
+    if v.get("section_titles"): d["where"] = clean_title(v["section_titles"][-1])
+    return d
 
 def claim_source(c):
     src = textwrap.dedent(inspect.getsource(c.fn))
@@ -64,18 +95,27 @@ def load_json(path, default):
 
 def recorded_note(rec):
     env = rec.get("environment", {})
+    bits = env.get("modulus_bits", "?")
     return (f"{rec.get('date', 'not recorded')}, python-flint {env.get('python_flint', '?')}, "
-            f"{env.get('modulus_bits', '?')}-bit primes") if rec.get("date") else "no recorded outputs yet"
+            + (f"{bits}-bit primes" if isinstance(bits, int) else "exact arithmetic")) if rec.get("date") else "no recorded outputs yet"
 
-def claims_payload(CLAIMS, SECTIONS, results, labels, module):
+def claims_payload(CLAIMS, SECTIONS, results, module):
+    link = link_to("../paper/index.html")
     claims = {}
     for cid, c in CLAIMS.items():
-        claims[cid] = {"id": cid, "title": c.title, "statement": c.statement, "paper": c.paper,
-                       "paper_number": labels.get(c.paper) if c.paper else None, "how": c.how,
+        claims[cid] = {"id": cid, "title": PR.resolve(c.title, link=link), "statement": PR.resolve(c.statement, math=True),
+                       "paper": [cite(lab) for lab in c.paper], "how": PR.resolve(c.how, link=link),
                        "live": c.live, "cost": c.cost, "section": c.section, "source": claim_source(c),
                        "module": module, "recorded": results.get(cid)}
-    sections = [dict(s, claims=[cid for cid, c in CLAIMS.items() if c.section == sid]) for sid, s in SECTIONS.items()]
+    sections = [dict(s, title=PR.resolve(s["title"]), intro=PR.resolve(s["intro"], link=link),
+                     claims=[cid for cid, c in CLAIMS.items() if c.section == sid]) for sid, s in SECTIONS.items()]
     return claims, sections
+
+def paper_data():
+    """what the pages need to resolve references in live output"""
+    p = PR.load()["paper"]
+    return {"numbers": {k: v["number"] for k, v in PR.labels().items()}, "index": "../paper/index.html",
+            "macros": katex_macros(), "commit": p.get("commit", "")[:7], "date": (p.get("date") or "")[:10]}
 
 def library(package, names):
     out = {}
@@ -88,6 +128,8 @@ def nav(model):
     for m in MODELS:
         cls = ' class="here"' if m == model else ""
         links.append(f'<a{cls} href="../{m}/index.html">{LABEL[m]}</a>')
+    cls = ' class="here"' if model == "paper" else ""
+    links.append(f'<a{cls} href="../paper/index.html">paper → code</a>')
     return " ".join(links)
 
 def render(model, data, texts, out_path, args):
@@ -95,6 +137,8 @@ def render(model, data, texts, out_path, args):
     read = lambda n: open(os.path.join(web, n), encoding="utf-8").read()
     page = read("template.html")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    link = link_to("../paper/index.html")
+    texts = {k: PR.resolve(v, link=link) for k, v in texts.items()}
     for key, val in [("{{STYLE}}", read("style.css")), ("{{APP}}", read("app.js")), ("{{WORKER}}", read("worker.js")),
                      ("{{KATEX_URL}}", args.katex_url), ("{{NAV}}", nav(model)), ("{{TITLE}}", texts["title"]),
                      ("{{H1}}", texts["h1"]), ("{{SUB}}", texts["sub"]), ("{{INTRO}}", texts["intro"]),
@@ -115,24 +159,28 @@ def meta(rec, model, large_note):
             "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "large_note": large_note, "run_cmd": f"python run_all.py --model {model}"}
 
-def method_box(search, rec_note):
+CERTIFY = ("Every identity a statement rests on is then proved exactly: denominators cleared, coefficients bounded by $B$, "
+           "vanishing checked modulo independent primes until their product exceeds $2B$. A wrong search can only cause a retry.")
+
+def method_box(search, rec_note, certify=CERTIFY, search_title="Search"):
     return f'''        <div class="method">
-          <div><b>Search</b>{search}</div>
-          <div><b>Certify</b>Every identity a statement rests on is then proved exactly: denominators cleared, coefficients bounded by $B$,
-            vanishing checked modulo independent primes until their product exceeds $2B$. A wrong search can only cause a retry.</div>
+          <div><b>{search_title}</b>{search}</div>
+          <div><b>Certify</b>{certify}</div>
           <div><b>Run</b>The outputs shown were recorded with the native code ({rec_note}). <em>Run</em> re-executes a check in
             your browser: Pyodide (Python in WebAssembly) with numpy and python-flint, started on first use. If it does not
             start from a page opened from disk, serve the folder (<code>python3 -m http.server</code> in <code>site/</code>).</div>
         </div>'''
 
 TOWER_BOX = [
-    "Blue: $c=M_a$, the leading exponential in $S_0$. Red: $c=w\\,M_a$, {red}. Coloured: somewhere in its window, the least "
-    "suppressed tower other than blue and red, i.e. a prediction of which towers TCSA sees first{tcsa}. Grey: all other "
-    "sub-leading towers. Here $M_a$ is the mass at node $a$: {masses}.{extra}",
-    "The menu selects the {what}; drag to rotate. The buttons give the orthographic projections: $(\\theta,\\mathrm{{Im}}\\,f)$ "
-    "is the eye, $(\\theta,\\mathrm{{Re}}\\,f)$ shows the suppression, and $(\\mathrm{{Re}}\\,f,\\mathrm{{Im}}\\,f)$ is the view "
-    "along $\\theta$, where each tower is an arc of a circle (axes not to scale there). Hover over a curve for $c/M_a$, its "
-    "sectors and {hover}.",
+    "Each curve is one exponent $b$ in its window, drawn as $\\theta\\mapsto(\\theta,\\mathrm{{Im}}\\,\\mathcal E_b,"
+    "\\mathrm{{Re}}\\,\\mathcal E_b)$, {energy}. Blue: $b={lead}$, the leading exponential \\eqref{{{leadref}}}. Red: "
+    "$b={red}$, {redtext}. Coloured: somewhere in its window, the least suppressed tower other than blue and red, i.e. a "
+    "prediction of which towers TCSA sees first{tcsa}. Grey: all other sub-leading towers.{extra}",
+    "The menu selects the {what}; drag to rotate. The buttons give the orthographic projections: "
+    "$(\\theta,\\mathrm{{Im}}\\,\\mathcal E)$ is the eye, $(\\theta,\\mathrm{{Re}}\\,\\mathcal E)$ shows the suppression, and "
+    "$(\\mathrm{{Re}}\\,\\mathcal E,\\mathrm{{Im}}\\,\\mathcal E)$ is the view along $\\theta$, where each tower is an arc of "
+    "a circle (axes not to scale there). Hover over a curve for {value}, its window $\\chi_{{n,m}}$ (sectors $n,\\dots,m-1$) "
+    "and {hover}.",
 ]
 
 # ----------------------------------------------------------------------------------------------
@@ -172,9 +220,12 @@ def build_e8(args, out_dir):
                 ["loop traces", rf"\begin{{aligned}}\mathrm{{tr}}\,t_1&={qw_latex(tr(t1))}\\ \mathrm{{tr}}\,t_\epsilon&={qw_latex(tr(te))}\end{{aligned}}", True]]
         nodes[a] = {"content_text": content_text(CONTENT[a]), "mass_index": MASS_INDEX[a], "rows": rows,
                     "construct": PROVIDER.get(a), "tsystem": f"t{a}"}
-    dynkin = {"nodes": [1, 2, 3, 4, 5, 6, 7, 8], "order": [8, 1, 7, 2, 6, 3, 5, 4], "first": 8, "odd": [],
-              "pos": {1: [55, 62], 3: [157, 62], 4: [259, 62], 5: [361, 62], 6: [463, 62], 7: [565, 62], 8: [667, 62], 2: [259, 152]},
-              "edges": [list(e) for e in E8_EDGES], "note": ["Bourbaki labels; node 8 = D₁₊σ", "click a node for its data"]}
+    dynkin = {"nodes": [1, 2, 3, 4, 5, 6, 7, 8], "order": [8, 1, 7, 2, 6, 3, 5, 4], "first": 8, "odd": [], "shaded": [1, 7, 8],
+              "pos": {1: [55, 150], 3: [157, 150], 4: [259, 150], 5: [361, 150], 6: [463, 150], 7: [565, 150], 8: [667, 150],
+                      2: [259, 58]},
+              "edges": [list(e) for e in E8_EDGES],
+              "note": [PR.resolve(r"as in Figure \ref{fig:E8} of the paper"),
+                       PR.resolve(r"shaded: the defects of §\ref{sec:ising}"), "click a node for its data"]}
 
     # explorer scans, guide, towers
     exp_path = os.path.join(rec_dir, "explorer.json")
@@ -210,47 +261,56 @@ def build_e8(args, out_dir):
     ntw = [len({(r[0], r[1]) for r in v["towers"]}) for v in towers["variants"]]     # rows are pieces of towers
     n8 = ntw[0]
     towers.update({
-        "box_html": [TOWER_BOX[0].format(red="$w=e^{-16\\pi i/15}$, the same exponential continued once around $\\lambda=0$",
-                                         tcsa=" (in the eye figure of the paper the colours are the TCSA-identified towers instead)",
-                                         masses="$M_8=m_1$, $M_1=m_2$, $M_7=m_3$",
-                                         extra=" Every tower here has IR defect $k\\,\\mathcal D_1$: the $E_8$ T-system has no "
-                                               "twist, so the seed and every step produce only multiples of the identity defect. For "
-                                               "$\\mathcal D_{1+\\sigma}$, $k=1$ except for one tower with $k=2$; for the other two "
-                                               "defects $k$ goes up to 8, and for $\\mathcal D_{1+2\\sigma+\\epsilon}$ it jumps at a "
-                                               "ray on 17 towers (drawn in pieces). The colours therefore mark the role of a tower, "
-                                               "not its IR defect; on the $E_7$ page they are the IR defects."),
-                     TOWER_BOX[1].format(what="defect", hover="its IR defect")],
+        "box_html": [TOWER_BOX[0].format(
+                         energy="$\\mathcal E_b(\\theta)=\\frac{f}{|f_k|}\\,b\\,e^{8i\\theta/15}$ the free energy density of the term "
+                                "$N^1_{ink}\\mathcal D_1e^{-fb\\lambda^{8/15}}$ of \\eqref{Ising_sub_exp2} in units of $|f_k|$, $k$ the node "
+                                "(for $k=8$ this is Figure \\ref{fig:complete_Sauron}); larger $\\mathrm{Re}\\,\\mathcal E_b$ means more "
+                                "suppressed",
+                         lead="f_k/f", leadref="eq:E8-leading", red="\\omega^{28}f_k/f",
+                         redtext="$\\omega^{28}=e^{-16\\pi i/15}$, the same exponential continued once around $\\lambda=0$ "
+                                 "\\eqref{bconj2}",
+                         tcsa=" (in Figure \\ref{fig:complete_Sauron} the colours are the TCSA-identified towers instead)",
+                         extra=" Here $f_k/f=m_{i(k)}/m_1$ \\eqref{eq:fa-masses}: $f_1/f=m_2/m_1$, $f_7/f=m_3/m_1$. Every tower has "
+                               "IR defect $N\\,\\mathcal D_1$, $N=N^1_{ink}$: the $E_8$ T-system has no twist, so the seed and every "
+                               "step produce only multiples of the identity defect. For $\\mathcal D_{1+\\sigma}$, $N=1$ except for "
+                               "one tower with $N=2$; for the other two defects $N$ goes up to 8, and for "
+                               "$\\mathcal D_{1+2\\sigma+\\epsilon}$ it jumps at a ray on 17 towers (drawn in pieces). The colours "
+                               "therefore mark the role of a tower, not its IR defect; on the $E_7$ page they are the IR defects."),
+                     TOWER_BOX[1].format(what="defect", value="$b$ (for $k\\neq8$: $b\\,f/f_k$, the value at $\\theta=0$ of "
+                                         "$-\\mathcal E_b$)", hover="its IR defect")],
         "summary": f"Towers: D(1+σ) {n8} (blue, red and {n8 - 2} sub-leading), D(1+σ+ε) {ntw[1]}, "
                    f"D(1+2σ+ε) {ntw[2]}. Data: recorded/e8/towers.json, computed by "
                    "e8defects/towers.py and checked by (towers) and (march) below.",
-        "legend_title": "every tower has IR defect k D<sub>1</sub>",
+        "legend_title": "every tower has IR defect N D<sub>1</sub>",
         "annotation": "Drag to rotate; the buttons on the right give the exact (orthographic) projections.<br>"
                       "Click a legend entry to hide or show those towers, double-click to show only them."})
 
-    labels = read_aux(args.aux)
-    claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), labels, "e8defects/claims.py")
+    claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "e8defects/claims.py")
     lib = library("e8defects", ["__init__.py", "arith.py", "quiver.py", "morphisms.py", "pretty.py", "e8.py", "report.py",
                                 "claims.py", "explore.py", "runner.py", "guidefile.py", "towers.py"])
     sizes = {f"{a},{b}": sum(ring_mul(CONTENT[a], CONTENT[b])) for a in range(1, 9) for b in range(1, 9)}
     data = {"meta": meta(rec, "e8", "matrices too large to display: see data/e8_defects_paper_gauge.json (or .wl)"),
             "config": config(args, "e8defects"), "sections": sections, "claims": claims, "nodes": nodes, "dynkin": dynkin,
-            "explorer": explorer, "sizes": sizes, "library": lib, "guide": guide, "towers": towers}
+            "explorer": explorer, "sizes": sizes, "library": lib, "guide": guide, "towers": towers, "paper": paper_data()}
     note = recorded_note(rec)
     nrec = sum(1 for c in claims.values() if c["recorded"])
     texts = {
         "title": "The E8 T-system from perturbed Ising defects — interactive companion",
         "h1": "The E<sub>8</sub> T-system from perturbed Ising defects",
-        "sub": f"Interactive companion to §6.2 and the appendix of {PAPER}. Every statement below comes with the Python code that checks it.",
-        "intro": '''        <p class="lead intro">Section 6.2 of the paper builds eight defects of the $(1,2)$-perturbed Ising model from
+        "sub": f"Interactive companion to §\\ref{{sec:E8_1}} and §\\ref{{sec:E8_2}} of {PAPER}. Every statement below comes with "
+               "the Python code that checks it, and cites the equation of the paper it checks.",
+        "intro": '''        <p class="lead intro">Section \\ref{sec:E8_1} of the paper builds eight defects of the $(1,2)$-perturbed Ising model from
           $\\mathcal D_{1+\\sigma}(\\lambda)$ by seven fusing relations, shows that $T_a(u)=\\mathcal D_{X_a}(\\zeta^{u/2}\\lambda)$ satisfy the
-          $E_8$ T-system, and reads off the masses of Zamolodchikov's $E_8$ theory. This page lists every computational statement
-          of that section and of the appendix, each with the code that checks it and the output of that code.</p>
+          $E_8$ T-system, and reads off the masses of Zamolodchikov's $E_8$ theory; section \\ref{sec:E8_2} derives the sub-leading
+          asymptotics from it. This page lists every computational statement of these sections, each with the code that checks
+          it and the output of that code. The numbers next to each check are the equations of the paper it checks; the
+          <a href="../paper/index.html">paper → code</a> page goes the other way.</p>
 ''' + method_box("Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra "
                  "modulo primes $p\\equiv1$ mod 32, at the 16 roots of $x^{16}+1$, and lifted to exact matrices over $\\mathbb Q(e^{i\\pi/16})$.", note) + '''
         <p class="intro">The method is described in detail in <a href="docs/code-walkthrough.pdf">docs/code-walkthrough.pdf</a>. Nodes are labelled
           as in Bourbaki: the fundamental defect $\\mathcal D_{1+\\sigma}$ sits at node 8 and carries the lightest mass $m_1$.</p>''',
         "guide_intro": '''      <h2>Guide: using the code</h2>
-      <p class="intro">A tutorial through the library, following §6.2. Every cell is editable and runs in your browser
+      <p class="intro">A tutorial through the library, following §\\ref{sec:E8_1}. Every cell is editable and runs in your browser
         (the first run starts the Python engine); the output shown is the recorded one until you press <em>Run</em>.
         Cells of the same step share their variables; running a later cell first runs the earlier ones. <code>show(...)</code>
         renders its arguments as one formula (strings are LaTeX; numbers, elements and matrices of $\\mathbb Q(w)$ are converted),
@@ -319,10 +379,12 @@ def build_e7(args, out_dir):
                 ["invariants at u = 0", r"\begin{aligned}" + r"\\".join(f"{k}&={v}" for k, v in inv[a]) + r"\end{aligned}", True]]
         nodes[a] = {"content_text": content_text(CONTENT[a]), "mass_index": MASS_INDEX[a], "rows": rows,
                     "construct": PROVIDER.get(a), "tsystem": f"t{a}"}
-    dynkin = {"nodes": [1, 3, 4, 5, 6, 7, 2], "order": [7, 1, 2, 6, 3, 5, 4], "first": 7, "odd": [2, 5, 7],
-              "pos": {1: [70, 62], 3: [190, 62], 4: [310, 62], 5: [430, 62], 6: [550, 62], 7: [670, 62], 2: [310, 152]},
+    dynkin = {"nodes": [1, 3, 4, 5, 6, 7, 2], "order": [7, 1, 2, 6, 3, 5, 4], "first": 7, "odd": [2, 5, 7], "shaded": [1, 6, 7],
+              "pos": {1: [70, 150], 3: [190, 150], 4: [310, 150], 5: [430, 150], 6: [550, 150], 7: [670, 150], 2: [310, 58]},
               "edges": [list(e) for e in E7_EDGES],
-              "note": ["Bourbaki labels; node 7 = Dσ", "red: n_a = 1 (σ, σ′ sector)", "click a node for its data"]}
+              "note": [PR.resolve(r"as in Figure \ref{fig:E7} of the paper"),
+                       PR.resolve(r"shaded: the defects of §\ref{sec:TCIM}"),
+                       "double circles: n_a = 1 (σ, σ′ sector)", "click a node for its data"]}
 
     S = TW.solve()
     towers = TW.plot_data(S)
@@ -330,14 +392,20 @@ def build_e7(args, out_dir):
     nt = {a: len(TW.towers(S["C"][a])) for a in (7, 1, 2)}
     towers.update({
         "box_html": [
-            "Colours are IR defects. Blue: $\\mathcal D_1$; the thick blue line is the leading tower $c=M_a$. Red: "
-            "$J=\\mathcal D_{\\epsilon''}$; the thick red line is $c=w\\,M_a$, $w=e^{-10\\pi i/9}$, the leading exponential "
-            "seen from $-\\lambda$, since $\\mathcal D_{X_a}(-\\lambda)=J^{n_a}\\mathcal D_{X_a}(\\lambda)$. Purple: "
+            "Each curve is one exponent $b$ of a term $e^{f_7b\\lambda^{10/9}}(A\\,\\mathcal D_1+B\\,J)$ in its window, drawn as "
+            "$\\theta\\mapsto(\\theta,\\mathrm{Im}\\,\\mathcal E_b,\\mathrm{Re}\\,\\mathcal E_b)$ with "
+            "$\\mathcal E_b(\\theta)=-\\frac{f_7}{f_a}\\,b\\,e^{10i\\theta/9}$, the free energy density of the term in units "
+            "of $f_a$ (conventions of \\eqref{eq:E7-leading}, $f_a>0$); larger $\\mathrm{Re}\\,\\mathcal E_b$ means more "
+            "suppressed. Colours are IR defects. Blue: $\\mathcal D_1$; the thick blue line is the leading tower $b=f_a/f_7$ "
+            "\\eqref{eq:E7-leading}. Red: $J=\\mathcal D_{\\epsilon''}$; the thick red line is $b=\\omega^{16}f_a/f_7$, "
+            "$\\omega^{16}=e^{-10\\pi i/9}$, the leading exponential seen from $-\\lambda$, since "
+            "$\\mathcal D_{X_a}(-\\lambda)=J^{n_a}\\mathcal D_{X_a}(\\lambda)$. Purple: "
             "$A\\,\\mathcal D_1+B\\,J$ with $A,B>0$. Thicker lines: somewhere in their window the least suppressed tower other "
             "than the two leading ones, a prediction of which towers TCSA sees first. In the sector $J=+1$ a tower counts with "
-            "weight $A+B$, in $J=-1$ with $A-B$: red towers enter with a minus sign, and towers with $A=B$ drop out. Here $M_a$ "
-            "is the mass at node $a$: $M_7=m_1$, $M_1=m_2$, $M_2=m_3$.",
+            "weight $A+B$, in $J=-1$ with $A-B$: red towers enter with a minus sign, and towers with $A=B$ drop out. Here "
+            "$f_a/f_7=m_{i(a)}/m_1$ \\eqref{eq:E7-masses}: $f_1/f_7=m_2/m_1$, $f_2/f_7=m_3/m_1$.",
             TOWER_BOX[1].format(what="defect and the sector $J=\\pm1$",
+                                value="$b$ (for $a\\neq7$: $b\\,f_7/f_a$, the value at $\\theta=0$ of $-\\mathcal E_b$)",
                                 hover="its IR defect and weight; a tower whose IR defect jumps at a ray changes colour there")],
         "summary": (f"Towers on θ ∈ (0, π): D(σ) {nt[7]} (blue, red and {nt[7] - 2} sub-leading; {cnt['7,-1']} survive for J = −1), "
                     f"D(1+ε) {nt[1]}, D(σ+σ′) {nt[2]}. On (π, 2π) the picture repeats with IR defects times J^(n_a). "
@@ -347,25 +415,27 @@ def build_e7(args, out_dir):
                       "Click a legend entry to hide or show those towers, double-click to show only them.",
         "buttons_x": 0.3})
 
-    labels = read_aux(args.aux)
-    claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), labels, "e7defects/claims.py")
+    claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "e7defects/claims.py")
     lib = library("e7defects", ["__init__.py", "cyclo.py", "gquiver.py", "tim.py", "gmorph.py", "e7.py", "pretty.py",
                                 "report.py", "claims.py", "runner.py", "towers.py"])
     data = {"meta": meta(rec, "e7", "matrices too large to display: see data/e7_defects.json"),
             "config": config(args, "e7defects"), "sections": sections, "claims": claims, "nodes": nodes, "dynkin": dynkin,
-            "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": towers}
+            "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": towers, "paper": paper_data()}
     note = recorded_note(rec)
     nrec = sum(1 for c in claims.values() if c["recorded"])
     texts = {
         "title": "The E7 T-system from perturbed tricritical Ising defects — interactive companion",
         "h1": "The E<sub>7</sub> T-system from perturbed tricritical Ising defects",
-        "sub": f"Interactive companion to the E<sub>7</sub> subsection of {PAPER}. Every statement below comes with the Python code that checks it.",
+        "sub": f"Interactive companion to §\\ref{{sec:E7}} of {PAPER}. Every statement below comes with the Python code that "
+               "checks it, and cites the equation of the paper it checks.",
         "intro": '''        <p class="lead intro">For the tricritical Ising model perturbed by $\\epsilon=\\phi_{1,2}$, the defect $\\mathcal D_\\sigma(\\lambda)$
           generates by fusion seven indecomposable perturbed defects $T_1,\\dots,T_7$, one for each node of $E_7$. With
           $T_a(u)$ the defect with every coupling rotated by $e^{i\\pi u/20}$ and $J=\\mathcal D_{\\epsilon''}$, they satisfy the twisted
           level-2 T-system $T_a(u+1)T_a(u-1)=J^{\\,n_a}+\\prod_bT_b(u)^{I_{ab}}$, and the IR free energies are the masses of the $E_7$
           scattering theory. This page lists every computational statement behind that, each with the code that checks it,
-          and the sub-leading asymptotics that the twisted T-system implies.</p>
+          and the sub-leading asymptotics that the twisted T-system implies (the supplemental material of §\\ref{sec:conclusions}). The numbers next to
+          each check are the equations of the paper it checks; the <a href="../paper/index.html">paper → code</a> page goes
+          the other way.</p>
 ''' + method_box("Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra "
                  "modulo primes $p\\equiv1$ mod 40, at the 16 roots of $\\Phi_{40}$, and lifted to exact matrices over $\\mathbb Q(e^{i\\pi/20})$.", note) + '''
         <p class="intro">Nodes are labelled as in Bourbaki: $\\mathcal D_\\sigma$ sits at node 7 and carries the lightest mass $m_1$.
@@ -391,9 +461,45 @@ def build_e7(args, out_dir):
     return {"claims": len(claims), "recorded": nrec, "ok": sum(1 for c in claims.values() if c["recorded"] and c["recorded"]["ok"])}
 
 # ----------------------------------------------------------------------------------------------
+# §8: outlook
+# ----------------------------------------------------------------------------------------------
+def build_outlook(args, out_dir):
+    from outlook.claims import CLAIMS, SECTIONS
+    rec = load_json(os.path.join(ROOT, "recorded", "outlook", "results.json"), {})
+    claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "outlook/claims.py")
+    lib = library("outlook", ["__init__.py", "deligne.py", "cluster.py", "report.py", "claims.py", "runner.py"])
+    data = {"meta": meta(rec, "outlook", ""), "config": config(args, "outlook"), "sections": sections, "claims": claims,
+            "nodes": {}, "dynkin": None, "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": None,
+            "paper": paper_data()}
+    note = recorded_note(rec)
+    nrec = sum(1 for c in claims.values() if c["recorded"])
+    texts = {
+        "title": "Discussion and outlook: the exceptional series and M(2,q) — interactive companion",
+        "h1": "Discussion and outlook: the exceptional series and <i>M</i>(2,<i>q</i>)",
+        "sub": f"Interactive companion to §\\ref{{sec:conclusions}} of {PAPER}. Every statement below comes with the Python "
+               "code that checks it, and cites the equation of the paper it checks.",
+        "intro": '''        <p class="lead intro">§\\ref{sec:conclusions} places the $E_8$ and $E_7$ T-systems of the other two pages in a
+          wider picture. This page checks the statements there that do not need a perturbed defect: why the fundamental
+          defects are $\\mathcal D_{1+\\sigma}$ and $\\mathcal D_{1+\\epsilon}$ (the exceptional series), and the sub-leading
+          solution of $\\phi_{1,3}$ in $M(2,q)$: the multiplicities form the Conway–Coxeter frieze of a triangulation of the
+          $q$-gon, and the exponents are given by $F$-polynomials of type $A_{q-3}$. The $A_2^{(2)}$ chain is checked on the
+          $E_8$ and $E_7$ pages. All arithmetic is exact.</p>
+''' + method_box("Nothing is searched: each statement is a finite computation, run for every model in the stated range.",
+                 note, search_title="Compute",
+                 certify="All arithmetic is exact: fractions for the exceptional series; integer Laurent polynomials (FLINT) "
+                         "for the friezes and $F$-polynomials; exponents compared as cyclotomic integers in "
+                         "$\\mathbb Z[x]/\\Phi_{2(q-2)}(x)$, never as floating-point numbers."),
+        "build_info": (f"Built {data['meta']['built']} from outlook; {nrec} of {len(claims)} checks recorded ({note}). "
+                       "Python in the browser: Pyodide (WebAssembly) with numpy and python-flint."),
+    }
+    size = render("outlook", data, texts, os.path.join(out_dir, "outlook", "index.html"), args)
+    print(f"wrote site/outlook/index.html ({size / 1024:.0f} kB; {nrec}/{len(claims)} claims recorded)")
+    return {"claims": len(claims), "recorded": nrec, "ok": sum(1 for c in claims.values() if c["recorded"] and c["recorded"]["ok"])}
+
+# ----------------------------------------------------------------------------------------------
 # landing page
 # ----------------------------------------------------------------------------------------------
-def build_landing(out_dir, stats, args):
+def build_landing(out_dir, stats, args, coverage=None):
     web = os.path.join(ROOT, "web")
     page = open(os.path.join(web, "landing.html"), encoding="utf-8").read()
     def st(m):
@@ -401,18 +507,164 @@ def build_landing(out_dir, stats, args):
         if not s: return ""
         return f"{s['claims']} statements, {s['ok']} of them passing in the recorded run"
     built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    for k, v in [("{{PAPER}}", PAPER), ("{{STATS_E8}}", st("e8")), ("{{STATS_E7}}", st("e7")), ("{{BUILT}}", built),
-                 ("{{KATEX_URL}}", args.katex_url)]:
+    for k, v in [("{{PAPER}}", PAPER), ("{{STATS_E8}}", st("e8")), ("{{STATS_E7}}", st("e7")), ("{{STATS_OUTLOOK}}", st("outlook")),
+                 ("{{BUILT}}", built),
+                 ("{{KATEX_URL}}", args.katex_url), ("{{COVERAGE}}", coverage_summary(coverage))]:
         page = page.replace(k, v)
+    page = PR.resolve(page)
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f: f.write(page)
     print("wrote site/index.html")
+
+# ----------------------------------------------------------------------------------------------
+# paper -> code
+# ----------------------------------------------------------------------------------------------
+STATUS_TEXT = {"checked": "checked", "definition": "definition", "argument": "argument in the text",
+               "literature": "known result", "numerics": "TCSA numerics", "todo": "not checked yet",
+               "unclassified": "unclassified"}
+
+def coverage_summary(r):
+    if not r: return ""
+    from collections import Counter
+    cnt = Counter(x["status"] for x in r["rows"])
+    open_ = cnt["todo"] + cnt["unclassified"]
+    return (f"{cnt['checked']} of {len(r['rows'])} checked, {len(r['rows']) - cnt['checked'] - open_} with nothing to compute"
+            + (f", {open_} not checked yet" if open_ else ""))
+
+def build_paper(out_dir, args):
+    """site/paper/index.html: every equation, table and figure of the sections in scope, with the checks citing it"""
+    r = COV.report()
+    L, cfg = PR.labels(), COV.config()
+    e = _html.escape
+    link = link_to("")
+    titles = {m: {cid: c.title for cid, c in COV.claims(m)[0].items()} for m in COV.PACKAGES}
+
+    def chk(model, cid):
+        t = PR.resolve(titles[model][cid], link=None)
+        return f'<a class="chk" href="../{model}/index.html#claim-{e(cid)}" title="{e(t)}">{model.upper()} · {e(cid)}</a>'
+
+    def body(row):
+        if row.get("tex"):
+            return f'<div class="eq">$$ {e(display_tex(row["tex"]))} $$</div>'
+        if row.get("caption"):
+            return f'<div class="cap">{PR.resolve(row["caption"], link=link)}</div>'
+        return ""
+
+    def entry(row, show_where=False):
+        num = {"table": "Table ", "figure": "Figure "}.get(row["kind"], "") + (
+            f'({row["number"]})' if row["kind"] == "equation" else row["number"])
+        st = row["status"]
+        links = " ".join(chk(m, c) for m, c in row["claims"])
+        note = PR.resolve(row.get("note", ""), link=link)
+        where = f'<div class="where">{e(clean_title(row["section_titles"][-1]))}</div>' if show_where and row.get("section_titles") else ""
+        return (f'<div class="pe {st}" id="{e(row["label"], quote=True)}"><div class="pn"><a href="#{e(row["label"], quote=True)}">{num}</a>'
+                f'<span class="lab">{e(row["label"])}</span></div><div class="pb">{where}{body(row)}'
+                f'<div class="ps"><span class="st {st}">{STATUS_TEXT[st]}</span> {links} <span class="note">{note}</span></div></div></div>')
+
+    # sections in scope, grouped by their sub-sections
+    parts = []
+    from collections import Counter, OrderedDict
+    cnt = Counter(x["status"] for x in r["rows"])
+    todo = [x for x in r["rows"] if x["status"] in ("todo", "unclassified")]
+    for sc in cfg["scope"]:
+        sec = L[sc["section"]]
+        rows = [x for x in r["rows"] if sc["section"] in x["sections"] and x["model"] == sc["model"]]
+        if not rows: continue
+        groups = OrderedDict()
+        for x in rows:
+            depth = x["sections"].index(sc["section"])
+            sub = x["section_titles"][depth + 1] if len(x["section_titles"]) > depth + 1 else ""
+            groups.setdefault(sub, []).append(x)
+        model_link = f'<a href="../{sc["model"]}/index.html">{LABEL[sc["model"]]} page</a>'
+        parts.append(f'<h2 id="sec-{e(sc["section"], quote=True)}">§{sec["number"]} {e(clean_title(sec.get("title", "")))}'
+                     f' <span class="mlink">{model_link}</span></h2>')
+        for sub, xs in groups.items():
+            if sub: parts.append(f'<h3>{e(clean_title(sub))}</h3>')
+            parts += [entry(x) for x in xs]
+
+    # labels outside the scope that checks cite
+    in_scope = {x["label"] for x in r["rows"]}
+    other = OrderedDict()
+    for m in COV.PACKAGES:
+        for cid, c in COV.claims(m)[0].items():
+            for lab in c.paper:
+                if lab not in in_scope and lab in L:
+                    other.setdefault(lab, []).append((m, cid))
+    orows = []
+    for lab in sorted(other, key=lambda k: (L[k]["line"])):
+        v = L[lab]
+        if v["kind"] == "section":
+            continue
+        orows.append(entry({"label": lab, "number": v["number"], "kind": v["kind"], "tex": v.get("tex"),
+                            "caption": v.get("caption"), "status": "checked", "claims": other[lab],
+                            "section_titles": [f'§{L[v["sections"][-1]]["number"]} ' + clean_title(L[v["sections"][-1]].get("title", ""))]
+                                              if v["sections"] else v["section_titles"]}, show_where=True))
+    beyond = "".join(f'<li>{chk(m, cid)} {PR.resolve(t, link=link)}</li>' for m, cid, t in r["beyond"])
+    secs_cited = sorted({lab for lab in other if L[lab]["kind"] == "section"}, key=lambda k: L[k]["line"])
+    sec_list = "".join(f'<li>§{L[lab]["number"]} {e(clean_title(L[lab].get("title", "")))}: '
+                       + " ".join(chk(m, c) for m, c in other[lab]) + "</li>" for lab in secs_cited)
+
+    p = r["paper"]
+    summary = ", ".join(f'{cnt[k]} {STATUS_TEXT[k]}' for k in STATUS_TEXT if cnt[k])
+    open_items = "".join(f'<li><a href="#{e(x["label"], quote=True)}">({x["number"]})</a> {PR.resolve(x.get("note", ""), link=link)}</li>'
+                         for x in todo)
+    scope_txt = ", ".join(f'<a href="#sec-{e(sc["section"], quote=True)}">§{L[sc["section"]]["number"]}</a>' for sc in cfg["scope"])
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper → code — interactive companion</title>
+<link rel="stylesheet" href="{args.katex_url}katex.min.css">
+<script defer src="{args.katex_url}katex.min.js"></script>
+<script defer src="{args.katex_url}contrib/auto-render.min.js"></script>
+<style>
+{open(os.path.join(ROOT, "web", "style.css"), encoding="utf-8").read()}
+</style>
+</head>
+<body class="paperpage">
+<header class="top"><div class="wrap"><div>
+  <nav class="sitenav">{nav("paper")}</nav>
+  <h1>Paper → code</h1>
+  <div class="sub">Every equation, table and figure of {scope_txt} of {PAPER}, with the checks that test it.</div>
+</div></div></header>
+<main class="wrap paper-main">
+  <p class="lead">Each entry is the equation as it is printed in the paper, its number, and either the checks on the
+    $E_8$ and $E_7$ pages that test it, or why there is nothing to compute. A check is a link: it opens the card with the
+    statement, the Python code and its output, which can be re-run in the browser. In total: {summary}.</p>
+  <p class="meta">Paper source: <code>{e(p.get("file", ""))}</code>, commit <code>{e(p.get("commit", "")[:7])}</code>
+    ({e((p.get("date") or "")[:10])}, {e(p.get("author", ""))}). Numbers are taken from the compiled paper; see
+    <code>paper/extract_labels.py</code>.</p>
+  {f'<div class="open"><b>Not checked yet</b><ul>{open_items}</ul></div>' if open_items else ''}
+  {''.join(parts)}
+  <h2 id="other">Other places in the paper that the checks use</h2>
+  <p class="intro">The fusion rule, the fusing relations of the Ising and tricritical Ising models, and the appendix on Ising
+    fusion, as far as the checks cite them.</p>
+  {''.join(orows)}
+  {f'<p class="intro">Cited as whole sections:</p><ul class="plain">{sec_list}</ul>' if sec_list else ''}
+  <h2 id="beyond">Beyond the paper</h2>
+  <p class="intro">Checks that cite no equation of the paper: results the pages add.</p>
+  <ul class="plain">{beyond}</ul>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", function () {{
+  renderMathInElement(document.body, {{ delimiters: [{{ left: "$$", right: "$$", display: true }}, {{ left: "$", right: "$", display: false }}],
+    throwOnError: false, strict: "ignore", macros: {json.dumps(katex_macros())} }});
+  if (location.hash) {{ const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) {{ t.scrollIntoView(); t.classList.add("flash"); }} }}
+}});
+</script>
+</body>
+</html>
+"""
+    os.makedirs(os.path.join(out_dir, "paper"), exist_ok=True)
+    with open(os.path.join(out_dir, "paper", "index.html"), "w", encoding="utf-8") as f: f.write(html)
+    print(f"wrote site/paper/index.html ({len(r['rows'])} entries in scope: {summary})")
+    return r
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=MODELS + ["all"], default="all")
     ap.add_argument("--scans", action="store_true", help="recompute the recorded E8 explorer scans")
     ap.add_argument("--towers", action="store_true", help="recompute the E8 tower data")
-    ap.add_argument("--aux", default=None, help="LaTeX .aux file of the paper (equation numbers)")
     ap.add_argument("--out", default=os.path.join(ROOT, "site"), help="output directory")
     ap.add_argument("--pyodide-url", default=PYODIDE_URL)
     ap.add_argument("--katex-url", default=KATEX_URL)
@@ -422,10 +674,11 @@ def main():
     stats_path = os.path.join(ROOT, "recorded", "pages.json")            # claim counts per page, for the landing page
     stats = load_json(stats_path, {})
     for m in (MODELS if args.model == "all" else [args.model]):
-        stats[m] = {"e8": build_e8, "e7": build_e7}[m](args, args.out)
+        stats[m] = {"e8": build_e8, "e7": build_e7, "outlook": build_outlook}[m](args, args.out)
     os.makedirs(args.out, exist_ok=True)
     with open(stats_path, "w") as f: json.dump(stats, f, indent=1)
-    build_landing(args.out, stats, args)
+    cov = build_paper(args.out, args)
+    build_landing(args.out, stats, args, cov)
 
 if __name__ == "__main__":
     main()

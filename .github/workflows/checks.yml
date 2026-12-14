@@ -20,8 +20,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt pytest
-      - name: fast checks
+      - name: fast checks (including tests/test_paper.py: references and coverage of the paper)
         run: python -m pytest -q tests
+      - name: paper -> code coverage report
+        run: python -m paper.coverage
       - name: full run including node 4
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.node4)
         run: python run_all.py --node4 --record

@@ -1,9 +1,9 @@
-"""pytest wrapper: every browser-sized claim of both pages must pass (E8 node 4 is excluded; run_all.py --node4)."""
+"""pytest wrapper: every browser-sized claim of every page must pass (E8 node 4 is excluded; run_all.py --node4)."""
 import importlib, os, sys
 import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-PACKAGES = ["e8defects", "e7defects"]
+PACKAGES = ["e8defects", "e7defects", "outlook"]
 
 def _live(pkg):
     return [(pkg, cid) for cid, c in importlib.import_module(pkg + ".claims").CLAIMS.items() if c.live]

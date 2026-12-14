@@ -1,12 +1,17 @@
 {
  "e8": {
-  "claims": 34,
-  "recorded": 34,
-  "ok": 34
+  "claims": 35,
+  "recorded": 35,
+  "ok": 35
  },
  "e7": {
-  "claims": 28,
-  "recorded": 28,
-  "ok": 28
+  "claims": 29,
+  "recorded": 29,
+  "ok": 29
+ },
+ "outlook": {
+  "claims": 8,
+  "recorded": 8,
+  "ok": 8
  }
 }
