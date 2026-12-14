@@ -86,6 +86,8 @@ def claim_source(c):
     src = "".join(lines[start:])
     if "a" in c.params:
         src = f"# generated for each node; here a = {c.params['a']}\n" + src
+    elif c.params:
+        src = "# generated for each model; here " + ", ".join(f"{k} = {v}" for k, v in c.params.items()) + "\n" + src
     return src
 
 def load_json(path, default):
@@ -467,7 +469,8 @@ def build_outlook(args, out_dir):
     from outlook.claims import CLAIMS, SECTIONS
     rec = load_json(os.path.join(ROOT, "recorded", "outlook", "results.json"), {})
     claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "outlook/claims.py")
-    lib = library("outlook", ["__init__.py", "deligne.py", "cluster.py", "report.py", "claims.py", "runner.py"])
+    lib = library("outlook", ["__init__.py", "deligne.py", "cluster.py", "report.py", "claims.py", "runner.py", "a22runs.py"]
+                  + ["a22/" + f for f in sorted(os.listdir(os.path.join(ROOT, "outlook", "a22"))) if f.endswith(".py")])
     data = {"meta": meta(rec, "outlook", ""), "config": config(args, "outlook"), "sections": sections, "claims": claims,
             "nodes": {}, "dynkin": None, "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": None,
             "paper": paper_data()}
