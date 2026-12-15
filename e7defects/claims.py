@@ -387,14 +387,14 @@ def _lsum(terms):
     return sum((sgn * P[0] * TW._mono(tuple(a - e for a, e in zip(P[1], E))) for sgn, P in prods), TW._CTX.constant(0))
 
 @claim("quartic", "paper", r"The $A_2^{(2)}$ chain of $\mathcal D_{1+\epsilon}$ and the quartic relation",
-       r"\begin{gathered}d_k=\mathcal D_{1+\epsilon}(e^{i\pi k/5}\lambda')=T_1(u+2k):\qquad d_{-2}d_2=d_5+T_6(u),\\"
-       r"d_{-4}d_{-2}d_2d_4+d_{-4}+d_4+d_{-1}d_1+J(d_{-2}d_{-1}+d_1d_2)=J+Jd_{-1}d_1d_5+d_{-2}d_{-1}d_4+d_{-4}d_1d_2+d_{-4}d_4d_5"
+       r"\begin{gathered}X_k=\mathcal D_{1+\epsilon}(e^{i\pi k/5}\lambda')=T_1(u+2k):\qquad X_{-2}X_2=X_5+T_6(u),\\"
+       r"X_{-4}X_{-2}X_2X_4+X_{-4}+X_4+X_{-1}X_1+J(X_{-2}X_{-1}+X_1X_2)=J+JX_{-1}X_1X_5+X_{-2}X_{-1}X_4+X_{-4}X_1X_2+X_{-4}X_4X_5"
        r"\end{gathered}",
        paper=("eq:TIMq2", "eq:E7-TIMrel5", "eq:concl-A22"),
        how=r"$\lambda'=C\lambda^2$ is the coupling of $\mathcal D_{1+\epsilon}=T_1$; rotating it by $e^{i\pi k/5}$ rotates $\lambda$ by "
            r"$2k$ units of $\pi/20$ and "
-           r"$d_5=\mathcal D_{1+\epsilon}(-\lambda')$. For $p=4$, $q=5$ the step of \eqref{eq:concl-A22} is $e^{2\pi i/5}$, i.e. "
-           r"$d_{\pm2}$: its first relation is \eqref{eq:E7-TIMrel5} with $T^{(2)}=T_6$, and the quartic \eqref{eq:TIMq2} is "
+           r"$X_5=\mathcal D_{1+\epsilon}(-\lambda')$. For $p=4$, $q=5$ the step of \eqref{eq:concl-A22} is $e^{2\pi i/5}$, i.e. "
+           r"$X_{\pm2}$: its first relation is \eqref{eq:E7-TIMrel5} with $T^{(2)}=T_6$, and the quartic \eqref{eq:TIMq2} is "
            r"the truncation $T^{(4)}(\lambda')=J\,T^{(3)}(-\lambda')$. Both are tested as identities of the twisted T-system: "
            r"$T_a(u)$ is the exact Laurent-polynomial solution in the 14 seed variables of (towers), in each sector $J=\pm1$, "
            r"for all 20 values of $u$.")
@@ -411,15 +411,15 @@ def quartic(ctx, out):
             rhs = [(J, [one]), (J, [D(-1), D(1), D(5)]), (1, [D(-2), D(-1), D(4)]), (1, [D(-4), D(1), D(2)]),
                    (1, [D(-4), D(4), D(5)])]
             return _lsum(lhs + [(-sg, fs) for sg, fs in rhs]) == 0
-        out.check(rf"$J={J:+d}$: $d_{{-2}}d_2=d_5+T_6(u)$ \eqref{{eq:E7-TIMrel5}}, all $u$", rel5)
+        out.check(rf"$J={J:+d}$: $X_{{-2}}X_2=X_5+T_6(u)$ \eqref{{eq:E7-TIMrel5}}, all $u$", rel5)
         out.check(rf"$J={J:+d}$: the quartic \eqref{{eq:TIMq2}}, all $u$", all(q(u) for u in range(20)))
         if J == 1:
-            out.check(r"with $d_k=T_1(u+k)$ or $T_1(u+4k)$ instead it fails for every $u$",
+            out.check(r"with $X_k=T_1(u+k)$ or $T_1(u+4k)$ instead it fails for every $u$",
                       not any(q(u, c) for c in (1, 4) for u in range(20)))
-    out.text(r"The Laurent identity uses $d_k=T_1(u+2k)$ and holds in both $J$ sectors.")
+    out.text(r"The Laurent identity uses $X_k=T_1(u+2k)$ and holds in both $J$ sectors.")
 
 @claim("d2", "paper", "The primary-gauge constants",
-       r"d_1=2C,\qquad d_2=BC", paper=('TIMrel_all', 'eq:E7-T16'),
+       r"X_1=2C,\qquad X_2=BC", paper=('TIMrel_all', 'eq:E7-T16'),
        how=r"Compare the two kernels exactly. For the numerical normalisation, divide the vacuum-channel "
            r"BPZ connection coefficient by the corresponding $F$ entry. This converts two-arrow loops "
            r"to the primary gauge up to a common factor. Extract $B$ from the second kernel and "

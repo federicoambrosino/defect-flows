@@ -74,6 +74,10 @@
   "eq:concl-A1": {
    "status": "literature",
    "note": "the Hirota relation of the $\\phi_{1,3}$ defects and its truncation, proved in the maths paper; the $M(2,q)$ checks of the outlook page start from it"
+  },
+  "eq:delignecoset": {
+   "status": "definition",
+   "note": "Defines the coset; its central charge is \\eqref{eq:concl-coset}."
   }
  }
 }

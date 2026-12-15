@@ -425,7 +425,7 @@ def distinct(ctx, out):
 # ----------------------------------------------------------------------------------------------
 section("a22", "The A₂⁽²⁾ chain in M(p,q): the general story",
     r"<b>The chain.</b> For $\phi_{1,2}$ the fundamental defect is $X=\mathcal D_{(1,1)+(1,2)}$. Fusing it with itself builds "
-    r"$T^{(1)}=X,T^{(2)},T^{(3)},\dots$, where $T^{(m)}$ contains each of $(1,1),\dots,(1,m+1)$ once. Write $(C)_m$ for the "
+    r"$T^{(1)}=X,T^{(2)},T^{(3)},\dots$, where for $m\le q-2$ $T^{(m)}$ contains each of $(1,1),\dots,(1,m+1)$ once, and the last one, $T^{(q-1)}$, is found by fusion. Write $(C)_m$ for the "
     r"$m$-th relation of \eqref{eq:concl-A22}, $T^{(m)}(A\lambda)T^{(m)}(A^{-1}\lambda)=T^{(m)}(-\lambda)+T^{(m+1)}(\lambda)T^{(m-1)}(\lambda)$, "
     r"$A=e^{i\pi p/2q}$."
     r"<br><br><b>The first relations, in every model.</b> The $F$- and $R$-matrices of the $(1,s)$ row are rational functions of "

@@ -1,12 +1,12 @@
 {
  "paper": {
   "file": "p1-phys-flows-v3.tex",
-  "sha256": "47022d39db2ae715909d5b1cb3c111e06ace3d8d90d0b25e94ca9c03e232617f",
-  "commit": "8fcaf12fd2845dd25e337cdf5004cb13229e24d2",
-  "date": "2026-12-15T14:26:18-05:00",
+  "sha256": "476e9c614279c359c0ef15b583e9d2ac07804d022bcaf48957291c386ed41c4f",
+  "commit": "cac7b2790fc8f881ee218d2e3cd9f628dcdfacad",
+  "date": "2026-12-15T15:11:13-05:00",
   "author": "Federico Ambrosino",
   "uncommitted_changes": false,
-  "generated": "2026-12-15T14:33:02-05:00"
+  "generated": "2026-12-15T15:22:09-05:00"
  },
  "katex_macros": {
   "\\wt": "\\widetilde",
@@ -2756,7 +2756,7 @@
     "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
    ],
    "appendix": false,
-   "caption": "The free energy density for the subleading asymptotic defects of $D_{1+\\sigma }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$. The plot shows all of the 171 subleading defects with the ones identified using TCSA data shown in colour, cf.\\ Figure \\ref {fig:Ising_sub1}. \\\\ (a) Real part: the White Tower \\minastirith . (b) Imaginary part: the Eye of Sauron \\sauroneye"
+   "caption": "The free energy density for the subleading asymptotic defects of $D_{1+\\sigma }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$. The plot shows all of the 168 subleading defects with the ones identified using TCSA data shown in colour, cf.\\ Figure \\ref {fig:Ising_sub1}. \\\\ (a) Real part: the White Tower \\minastirith . (b) Imaginary part: the Eye of Sauron \\sauroneye"
   },
   "fig:Ising_sub1": {
    "number": "13",
@@ -3514,7 +3514,7 @@
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
-   "tex": "&d_{-4}d_{-2}d_2d_4+d_{-4}+d_4+d_{-1}d_1+J\\,(d_{-2}d_{-1}+d_1d_2)\\\\\n&\\qquad=J+J\\,d_{-1}d_1d_5+d_{-2}d_{-1}d_4+d_{-4}d_1d_2+d_{-4}d_4d_5\\,."
+   "tex": "&X_{-4}X_{-2}X_2X_4+X_{-4}+X_4+X_{-1}X_1+J\\,(X_{-2}X_{-1}+X_1X_2)\\\\\n&\\qquad=J+J\\,X_{-1}X_1X_5+X_{-2}X_{-1}X_4+X_{-4}X_1X_2+X_{-4}X_4X_5\\,."
   },
   "eq:E7-leading": {
    "number": "7.32",
@@ -4078,7 +4078,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3847,
+   "line": 3852,
    "sections": [
     "sec:conclusions"
    ],
@@ -4090,13 +4090,31 @@
    "appendix": false,
    "tex": "T^{(m)}(e^{\\frac{i\\pi p}{2q}}\\lambda)\\,T^{(m)}(e^{-\\frac{i\\pi p}{2q}}\\lambda)=T^{(m+1)}(\\lambda)\\,T^{(m-1)}(\\lambda)+T^{(m)}(-\\lambda)\\,,\\qquad T^{(0)}=1\\,."
   },
-  "eq:concl-coset": {
+  "eq:delignecoset": {
    "number": "8.3",
-   "page": "73",
+   "page": "72",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3905,
+   "line": 3880,
+   "sections": [
+    "sec:conclusions"
+   ],
+   "section_titles": [
+    "Discussion and Outlook\\codechecksection{sec:conclusions}",
+    "Outlook",
+    "T-systems."
+   ],
+   "appendix": false,
+   "tex": "M=\\frac{(G)_1\\times(G)_1}{(G)_2}\\, ."
+  },
+  "eq:concl-coset": {
+   "number": "8.4",
+   "page": "72",
+   "kind": "equation",
+   "env": "equation",
+   "file": "p1-phys-flows-v3.tex",
+   "line": 3881,
    "sections": [
     "sec:conclusions"
    ],
@@ -4109,12 +4127,12 @@
    "tex": "h_{\\rm adj}=\\frac{2}{h^\\vee+2}\\,,\\qquad c=\\frac{2\\dim\\mathfrak g}{(h^\\vee+1)(h^\\vee+2)}\\,."
   },
   "eq:cfixed": {
-   "number": "8.4",
-   "page": "73",
+   "number": "8.5",
+   "page": "72",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3909,
+   "line": 3885,
    "sections": [
     "sec:conclusions"
    ],
@@ -4127,12 +4145,12 @@
    "tex": "c=\\frac{2h_{\\rm adj}(5-8h_{\\rm adj})}{(2h_{\\rm adj}+1)}\\, ."
   },
   "eq:concl-dimg": {
-   "number": "8.5",
-   "page": "73",
+   "number": "8.6",
+   "page": "72",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3910,
+   "line": 3886,
    "sections": [
     "sec:conclusions"
    ],
@@ -4145,12 +4163,12 @@
    "tex": "\\dim\\mathfrak g=\\frac{2(h^\\vee+1)(5h^\\vee-6)}{(h^\\vee+6)}"
   },
   "eq:concl-Fib": {
-   "number": "8.6",
-   "page": "75",
+   "number": "8.7",
+   "page": "74",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3947,
+   "line": 3923,
    "sections": [
     "sec:conclusions"
    ],
@@ -4164,11 +4182,11 @@
   },
   "app:sol": {
    "number": "A",
-   "page": "77",
+   "page": "76",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4008,
+   "line": 3984,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4176,11 +4194,11 @@
   },
   "eq:nm0": {
    "number": "A.1",
-   "page": "77",
+   "page": "76",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4014,
+   "line": 3990,
    "sections": [
     "app:sol"
    ],
@@ -4192,11 +4210,11 @@
   },
   "eq:nm1": {
    "number": "A.2",
-   "page": "77",
+   "page": "76",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4018,
+   "line": 3994,
    "sections": [
     "app:sol"
    ],
@@ -4208,11 +4226,11 @@
   },
   "eq:nm2": {
    "number": "A.3",
-   "page": "77",
+   "page": "76",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4028,
+   "line": 4004,
    "sections": [
     "app:sol"
    ],
@@ -4224,11 +4242,11 @@
   },
   "sec_Appendix_Ising": {
    "number": "B",
-   "page": "78",
+   "page": "77",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4057,
+   "line": 4033,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4236,11 +4254,11 @@
   },
   "gen_fus_I": {
    "number": "B.1",
-   "page": "78",
+   "page": "77",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4061,
+   "line": 4037,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4252,11 +4270,11 @@
   },
   "1+2+1 defect app": {
    "number": "B.5",
-   "page": "78",
+   "page": "77",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4083,
+   "line": 4059,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4268,11 +4286,11 @@
   },
   "t1teps0": {
    "number": "B.6",
-   "page": "78",
+   "page": "77",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4086,
+   "line": 4062,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4288,7 +4306,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4103,
+   "line": 4079,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4300,11 +4318,11 @@
   },
   "sim_tr2": {
    "number": "B.9",
-   "page": "79",
+   "page": "78",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4112,
+   "line": 4088,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4316,11 +4334,11 @@
   },
   "conj2": {
    "number": "B.13",
-   "page": "79",
+   "page": "78",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4138,
+   "line": 4114,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4332,11 +4350,11 @@
   },
   "eq:csystem": {
    "number": "C.5",
-   "page": "82",
+   "page": "81",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4276,
+   "line": 4252,
    "sections": [],
    "section_titles": [
     "Conventions for fusion relations in the Ising model",
@@ -4347,11 +4365,11 @@
   },
   "app:f0": {
    "number": "D",
-   "page": "83",
+   "page": "82",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4353,
+   "line": 4329,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4359,11 +4377,11 @@
   },
   "eq:d5": {
    "number": "D.5",
-   "page": "84",
+   "page": "83",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4395,
+   "line": 4371,
    "sections": [
     "app:f0"
    ],
@@ -4375,11 +4393,11 @@
   },
   "eq:d5a": {
    "number": "D.5a",
-   "page": "84",
+   "page": "83",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4400,
+   "line": 4376,
    "sections": [
     "app:f0"
    ],
@@ -4391,11 +4409,11 @@
   },
   "eq:d5b": {
    "number": "D.5b",
-   "page": "84",
+   "page": "83",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4402,
+   "line": 4378,
    "sections": [
     "app:f0"
    ],
@@ -4407,11 +4425,11 @@
   },
   "eq:d5c": {
    "number": "D.5c",
-   "page": "84",
+   "page": "83",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4407,
+   "line": 4383,
    "sections": [
     "app:f0"
    ],
@@ -4423,11 +4441,11 @@
   },
   "appendix:TIM": {
    "number": "E",
-   "page": "85",
+   "page": "84",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4427,
+   "line": 4403,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4435,11 +4453,11 @@
   },
   "fig:TIM_sigma_ReIm": {
    "number": "22",
-   "page": "85",
+   "page": "84",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4494,
+   "line": 4470,
    "sections": [
     "appendix:TIM"
    ],
@@ -4451,11 +4469,11 @@
   },
   "aStokesTIM:table": {
    "number": "7",
-   "page": "86",
+   "page": "85",
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4545,
+   "line": 4521,
    "sections": [
     "appendix:TIM"
    ],
@@ -4467,11 +4485,11 @@
   },
   "fig:TIM_1se_ReIm": {
    "number": "23",
-   "page": "86",
+   "page": "85",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4575,
+   "line": 4551,
    "sections": [
     "appendix:TIM"
    ],
@@ -4483,11 +4501,11 @@
   },
   "fig:TIM_spectrum:b": {
    "number": "24a",
-   "page": "87",
+   "page": "86",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4591,
+   "line": 4567,
    "sections": [
     "appendix:TIM"
    ],
@@ -4499,11 +4517,11 @@
   },
   "fig:TIM_spectrum:a": {
    "number": "24b",
-   "page": "87",
+   "page": "86",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4600,
+   "line": 4576,
    "sections": [
     "appendix:TIM"
    ],
@@ -4515,11 +4533,11 @@
   },
   "fig:TIM_spectrum:c": {
    "number": "24c",
-   "page": "87",
+   "page": "86",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4609,
+   "line": 4585,
    "sections": [
     "appendix:TIM"
    ],
@@ -4531,11 +4549,11 @@
   },
   "fig:TIM_spectrum": {
    "number": "24",
-   "page": "87",
+   "page": "86",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4613,
+   "line": 4589,
    "sections": [
     "appendix:TIM"
    ],
