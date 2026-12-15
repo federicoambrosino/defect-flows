@@ -678,13 +678,15 @@ def angles(ctx, out):
         out.check(f"{name}: $m_{{{MASS_INDEX[a]}}}m_{{{MASS_INDEX[b]}}}\\to {lab(c)}$ at $U={s + r}$; second channel $\\to {lab(d)}$ at $U={32 - s - r}$",
                   abs(z1 - m[c]) < 1e-12 and abs(z2 - tgt2) < 1e-12)
 
-@claim("orbits", "masses", "Coxeter orbits and both root channels",
+@claim("orbits", "masses", r"The rotations from the Coxeter orbits of the $E_8$ roots",
        r"\beta_{a,u}\mapsto m_a e^{i\pi u/30},\quad u\equiv\epsilon_a\pmod 2",
        paper=("eq:E8-orbits", "eq:triangle", "eq:triangle2", "eq:T-rel5"),
-       how=r"Act on simple-root coordinates by the two colour classes of reflections. "
-           r"Check each projection modulo $\Phi_{60}$ and closure under every simple reflection. "
-           r"For nine relations including the reflected mixed relation, compare the integer vectors "
-           r"in each channel at every allowed shift. A vacuum channel has vector zero.")
+       how=r"The Coxeter element $w$ is the product of the reflections of the nodes $2,3,5,7$ and those of $1,4,6,8$. It acts on the "
+           r"roots as integer vectors, and $\beta_{a,u+2}=w\,\beta_{a,u}$. The projection to the Coxeter plane is exact, in "
+           r"$\mathbb Z[x]/\Phi_{60}(x)$ with $x=e^{i\pi/30}$. A fusing relation $T_a(u+s)\,T_b(u-r)=T_c(u)+T_d(u+v)$ is then two sums of "
+           r"roots, $\beta_{a,u+s}+\beta_{b,u-r}=\beta_{c,u}$ and $\beta_{a,u+s-32}+\beta_{b,u-r}=\beta_{d,u+v}$ (zero when the second "
+           r"term is $1$). They are checked as integer vectors at every $u\equiv\epsilon_c$, for the seven constructing relations, "
+           r"for \eqref{eq:T-rel5} and for its mirror image.")
 def orbits(ctx, out):
     X = flint.fmpz_poly([0, 1])
     phi=flint.fmpz_poly.cyclotomic(60)
@@ -711,7 +713,7 @@ def orbits(ctx, out):
             table[a,u]=v
             v=step(v)
         assert v==start
-    out.check("Eight disjoint Coxeter orbits of length 30", len(set(table.values())) == 240)
+    out.check(r"eight disjoint Coxeter orbits of length 30, with the projections \eqref{eq:E8-orbits}", len(set(table.values())) == 240)
     # Exhaustiveness via closure under every simple reflection.
     orbit=set(table.values())
     for v in orbit:
@@ -727,7 +729,14 @@ def orbits(ctx, out):
             for rotation,target,off in [(0,c1,0),(-32,d,v)]:
                 assert tuple(x+y for x,y in zip(rt(a,u+s+rotation),rt(b,u-r)))==rt(target,u+off)
                 total+=1
-    out.check("Closure under simple reflections and 540 root identities", total == 540)
+    out.check("they are all the roots: the set is closed under the simple reflections", len(orbit) == 240)
+    out.check("both terms of the nine relations are sums of roots, at every $u$ (540 identities)", total == 540)
+    from .coxeter import figure
+    names = ["eq:c7", "eq:c6", "eq:c5", "eq:c4", "eq:c1", "eq:c3", "eq:c2", "eq:T-rel5"]
+    out.html(figure(table, proj, list(zip(names, rel))),
+             r"The 240 roots in the Coxeter plane. Each ring is one orbit $\Omega_a$, with radius $f_a/f=m_i/m_1$. Choose a fusing relation: "
+             r"the arrows are its roots at $u=\epsilon_c$. Blue: the sum of roots for the first term. Orange: the one for the second term. Black: the root "
+             r"of the second factor, which both share.")
 
 @claim("poles", "masses", r"Bound-state poles of $S_{11}$ and $S_{12}$",
        r"S_{11}:\ U\in\{2,12,20\}\to m_3,m_2,m_1;\qquad S_{12}:\ U\in\{8,14,18,24\}\to m_4,m_3,m_2,m_1\qquad(\times\tfrac{\pi}{30})",

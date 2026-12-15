@@ -3,7 +3,7 @@ report.py -- structured output of a check.
 
 A Report collects items (checks, text, displayed formulas, representations, tables) that the
 web page renders, and echoes a plain-text version to stdout for the command line.
-Text items may contain inline LaTeX between $...$.
+Text items may contain inline LaTeX between $...$; html items are figures.
 """
 import sys, time
 from .quiver import ARROWS, VNAME
@@ -51,6 +51,11 @@ class Report:
     def math(self, latex, caption=None):
         self.items.append({"kind": "math", "latex": latex, "caption": caption})
         if caption: self._print("  " + caption.replace("$", ""))
+
+    def html(self, html, caption=None):
+        """a figure (SVG/HTML), drawn by the page as given"""
+        self.items.append({"kind": "html", "html": html, "caption": caption})
+        if caption: self._print("  " + caption.replace("$", "") + "  [figure]")
 
     def table(self, header, rows, caption=None):
         """header: list of str; rows: list of lists of str (cells may contain $...$)."""

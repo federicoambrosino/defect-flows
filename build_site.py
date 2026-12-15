@@ -153,6 +153,8 @@ def evidence(module, cid):
             return "Polynomial identity"
         return "Exact maps and invariants"
     if pkg == "e7defects":
+        if cid == "orbits":
+            return "Finite calculation"
         if cid in {"masses", "triangles", "cat"}:
             return "Numerical comparison"
         if cid in {"scan71", "scan77"}:
@@ -367,7 +369,7 @@ def build_e8(args, out_dir):
 
     claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "e8defects/claims.py")
     lib = library("e8defects", ["__init__.py", "arith.py", "quiver.py", "morphisms.py", "pretty.py", "e8.py", "report.py",
-                                "claims.py", "explore.py", "runner.py", "guidefile.py", "towers.py"])
+                                "claims.py", "explore.py", "runner.py", "guidefile.py", "towers.py", "coxeter.py"])
     sizes = {f"{a},{b}": sum(ring_mul(CONTENT[a], CONTENT[b])) for a in range(1, 9) for b in range(1, 9)}
     data = {"meta": meta(rec, "e8", "matrices too large to display: see data/e8_defects_paper_gauge.json (or .wl)"),
             "config": config(args, "e8defects"), "sections": sections, "claims": claims, "nodes": nodes, "dynkin": dynkin,
@@ -496,7 +498,7 @@ def build_e7(args, out_dir):
 
     claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "e7defects/claims.py")
     lib = library("e7defects", ["__init__.py", "cyclo.py", "gquiver.py", "tim.py", "gmorph.py", "e7.py", "pretty.py",
-                                "report.py", "claims.py", "runner.py", "towers.py"])
+                                "report.py", "claims.py", "runner.py", "towers.py", "coxeter.py"])
     data = {"meta": meta(rec, "e7", "matrices too large to display: see data/e7_defects.json"),
             "config": config(args, "e7defects"), "sections": sections, "claims": claims, "nodes": nodes, "dynkin": dynkin,
             "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": towers, "paper": paper_data()}
@@ -512,7 +514,7 @@ def build_e7(args, out_dir):
           $T_a(u)$ the defect with every coupling rotated by $e^{i\\pi u/20}$ and $J=\\mathcal D_{\\epsilon''}$, they satisfy the twisted
           level-2 T-system $T_a(u+1)T_a(u-1)=J^{\\,n_a}+\\prod_bT_b(u)^{I_{ab}}$, and the IR free energies are the masses of the $E_7$
           scattering theory. The cards show the scope and results of the individual calculations,
-          and the sub-leading asymptotics that the twisted T-system implies (the supplemental material of §\\ref{sec:conclusions}). The numbers next to
+          and the sub-leading asymptotics that the twisted T-system implies (§\\ref{sec:E7} and §\\ref{sec:conclusions}). The numbers next to
           each check are related paper references. The <a href="../paper/index.html">paper → code</a> page goes
           the other way.</p>
 ''' + method_box("Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra "

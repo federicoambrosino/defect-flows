@@ -12,7 +12,7 @@ import math, cmath
 from .tim import CAT, F40, D_sigma, D_1eps, J as J_defect, check_category
 from .gquiver import Rep, fuse, fuse_all, topological
 from . import gmorph as G
-from .e7 import (E7_EDGES, NBR, NBR_ORDER, CONTENT, TWIST, MASS_INDEX, MASS_CLOSED, QDIM_CLOSED, NODES,
+from .e7 import (E7_EDGES, NBR, NBR_ORDER, CONTENT, TWIST, PARITY, MASS_INDEX, MASS_CLOSED, QDIM_CLOSED, NODES,
                  masses, qdims, incidence, triangle, H)
 from .pretty import felem_latex, mat_latex, coupling_latex
 from .report import Report
@@ -498,6 +498,65 @@ def triangles(ctx, out):
     out.table(["relation", "first channel", "$U$", "second channel", "check"], rows)
     out.check("both mass triangles hold for all six constructing relations", allok)
 
+@claim("orbits", "masses", r"The rotations from the Coxeter orbits of the $E_7$ roots",
+       r"\beta_{a,u}\mapsto\frac{f_a}{f_7}\,e^{i\pi u/18},\qquad u\equiv\epsilon_a\pmod 2,\qquad "
+       r"\epsilon_{2,3,5,7}=0,\ \ \epsilon_{1,4,6}=1",
+       how=r"The $E_7$ analogue of \eqref{eq:E8-orbits}. The Coxeter element $w$ has order 18 and splits the 126 roots into seven orbits, "
+           r"one for each node, with $\beta_{a,u+2}=w\,\beta_{a,u}$. The projection to the Coxeter plane is exact, in "
+           r"$\mathbb Z[x]/\Phi_{36}(x)$ with $x=e^{i\pi/18}$. Sending $\lambda\to-\lambda$ is a shift of $u$ by 20 and gives "
+           r"$T_a(u+20)=J^{n_a}T_a(u)$, with $n_a=1$ for $a=2,5,7$. A fusing relation "
+           r"$T_a(u+s)\,T_b(u-r)=T_c(u)+J^{n_a}\,T_d(u+v)$ is then two sums of roots: $\beta_{a,u+s}+\beta_{b,u-r}=\beta_{c,u}$, and "
+           r"$\beta_{a,u+s-20}+\beta_{b,u-r}=\beta_{d,u+v}$, which is zero when the second term is $1$ or $J$. The factor $J$ of the "
+           r"second term is that of the first factor turned by 20 steps. The sums are checked as integer vectors at every "
+           r"$u\equiv\epsilon_c$, for the six constructing relations and for \eqref{eq:E7-TIMrel5}.",
+       paper=('eq:E7-construction', 'eq:E7-TIMrel5', 'tab:E7nodes'))
+
+def orbits(ctx, out):
+    import flint
+    from .coxeter import figure
+    X, phi = flint.fmpz_poly([0, 1]), flint.fmpz_poly.cyclotomic(36)
+    w = lambda k: X ** (k % 36) % phi                                  # e^{i pi k/18}
+    c = lambda k: w(k) + w(-k)                                         # 2 cos(pi k/18)
+    V = range(1, 8)
+    m = {7: w(0), 1: c(5), 2: c(2), 6: c(1), 3: c(1) * c(5) % phi, 5: c(2) * c(4) % phi, 4: c(1) * c(2) % phi}
+    out.check(r"$2\cos\frac{\pi}{18}f_a=\sum_bI_{ab}f_b$ for the closed forms of $f_a/f_7$, exactly",
+              all((c(1) * m[a] - sum((m[b] for b in NBR[a]), flint.fmpz_poly([]))) % phi == 0 for a in V))
+    # simple root alpha_a -> m_a for eps_a = 0 and -w^{-1} m_a for eps_a = 1: the Coxeter element then rotates by w^2
+    proj = lambda x: sum((x[a - 1] * m[a] * (-w(-1) if PARITY[a] else 1) for a in V), flint.fmpz_poly([])) % phi
+    def reflect(x, a):
+        y = list(x); y[a - 1] = sum(y[b - 1] for b in NBR[a]) - y[a - 1]
+        return tuple(y)
+    def step(x):
+        for p in (1, 0):
+            for a in V:
+                if PARITY[a] == p: x = reflect(x, a)
+        return x
+    table, projected = {}, True
+    for a in V:
+        v = tuple(int(a == b) for b in V)
+        if PARITY[a]: v = tuple(-z for z in step(v))
+        start = v
+        for u in range(PARITY[a], 36, 2):
+            projected &= proj(v) == m[a] * w(u) % phi
+            table[a, u] = v
+            v = step(v)
+        assert v == start
+    roots = set(table.values())
+    out.check(r"seven disjoint Coxeter orbits of length 18, with projections $\frac{f_a}{f_7}e^{i\pi u/18}$", projected and len(roots) == 126)
+    out.check("they are all the roots: the set is closed under the simple reflections", all(reflect(v, a) in roots for v in roots for a in V))
+    rel = [("eq:E7c6", (7, 1, 7, 1, 6, 0, 0)), ("eq:E7c1", (7, 5, 7, 5, 1, 1, -10)), ("eq:E7c5", (7, 2, 6, 1, 5, 7, -2)),
+           ("eq:E7c4", (7, 3, 5, 1, 4, 6, -2)), ("eq:E7c3", (1, 1, 1, 1, 3, 0, 0)), ("eq:E7c2", (7, 4, 1, 3, 2, 7, -8)),
+           ("eq:E7-TIMrel5", (1, 4, 1, 4, 6, 1, -10))]
+    root = lambda a, u: table[a, u % 36] if a else (0,) * 7
+    plus = lambda x, y: tuple(i + j for i, j in zip(x, y))
+    sums = [ok for _, (a, s, b, r, c1, d, v) in rel for u in range(PARITY[c1], 36, 2)
+            for ok in (plus(root(a, u + s), root(b, u - r)) == root(c1, u), plus(root(a, u + s - 20), root(b, u - r)) == root(d, u + v))]
+    out.check("both terms of the seven relations are sums of roots, at every $u$ (252 identities)", len(sums) == 252 and all(sums))
+    out.html(figure(table, proj, rel),
+             r"The 126 roots in the Coxeter plane. Each ring is the orbit of one node, with radius $f_a/f_7=m_i/m_1$. Choose a fusing relation: "
+             r"the arrows are its roots at $u=\epsilon_c$. Blue: the sum of roots for the first term. Orange: the one for the second term. "
+             r"Black: the root of the second factor, which both share.")
+
 @claim("scan77", "masses", "Reducibility of $\\mathcal D_\\sigma\\mathcal D_\\sigma$: the poles of $S_{11}$",
        r"\mathcal D_\sigma(e^{i\pi s/20}\lambda)\,\mathcal D_\sigma(\lambda)\ \text{reducible}\iff s\in\{\pm2,\pm10,\pm18,\pm30\}\ (\mathrm{mod}\ 40)",
        how=r"The fused representation is one-dimensional at each of $1,\epsilon,\epsilon',\epsilon''$. Such a representation of the "
@@ -621,7 +680,7 @@ def _towers_solution(ctx):
            r"$\mathbb Z[\mathbb Z_2]$, and the $J=+1$ row is compared with the $E_7$ frieze generated from 1's by exact integer "
            r"recursion. Note that $T_a[n]$ cannot be generated by recursion in $\mathbb Z[\mathbb Z_2]$ alone: $1+J$ is a zero "
            r"divisor, and in the sector $J=-1$ entries vanish (e.g. $T_7[1]=1+J$).",
-       paper=("sec:conclusions",))
+       paper=("sec:E7", "sec:conclusions"))
 
 def frieze(ctx, out):
     from . import towers as TW
@@ -679,7 +738,7 @@ def _ir(k):
            r"phase-aligned with and subdominant to a tower $b'$ present on both sides, $(b'-b)\,\omega^r\in\mathbb R_{>0}$: tested "
            r"exactly for every change, including the jumps of the IR defect of a tower that stays. The eye inequalities are "
            r"sampled at 7 interior points of every sector.",
-       paper=("sec:conclusions",))
+       paper=("sec:E7", "sec:conclusions"))
 
 def towers(ctx, out):
     from . import towers as TW

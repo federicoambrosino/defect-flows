@@ -47,4 +47,4 @@ def test_orbit_coverage_has_exact_result(report):
     from e8defects.runner import run_claim
     result = run_claim("orbits", echo=False)
     checks = [item for item in result["items"] if item["kind"] == "check"]
-    assert result["ok"] and len(checks) == 2 and all(item["ok"] for item in checks)
+    assert result["ok"] and len(checks) == 3 and all(item["ok"] for item in checks)

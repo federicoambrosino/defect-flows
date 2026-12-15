@@ -22,7 +22,7 @@ The separate [Laurent tests](../tests/test_laurent.py) check the cubic and both 
 hold for specialisations of the Laurent family. The numerical examples on the generic card
 illustrate the result.
 
-For $E_8$ the Coxeter calculation uses integer root coordinates and projections modulo $\Phi_{60}$.
+The Coxeter calculations use integer root coordinates and projections modulo $\Phi_{60}$ for $E_8$ and $\Phi_{36}$ for $E_7$.
 It checks 240 distinct roots, closure under every simple reflection and nine identities in two
 channels at 30 shifts of the permitted parity. The Appendix B check computes the two products
 in opposite orders and verifies the conjugations after eliminating the radical. A numerical

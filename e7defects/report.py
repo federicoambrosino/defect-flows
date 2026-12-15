@@ -42,6 +42,10 @@ class Report:
         self.items.append({"kind": "table", "header": header, "rows": rows, "caption": caption})
         if caption: self._print("  " + _plain(caption))
         for r in rows: self._print("    " + " | ".join(_plain(str(c)) for c in r))
+    def html(self, html, caption=None):
+        """a figure (SVG/HTML), drawn by the page as given"""
+        self.items.append({"kind": "html", "html": html, "caption": caption})
+        if caption: self._print("  " + _plain(caption) + "  [figure]")
     def rep(self, R, title, max_entries=6, note=None):
         """a representation: dimension vector and its arrows (only the non-empty ones)."""
         arrows, large = {}, False

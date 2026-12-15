@@ -79,7 +79,7 @@ The paper snapshot has its own SHA-256. Auxiliary explorer and plot files are se
 | 2. Eight defects from seven fusing relations | relations (c7)–(c2), each a certified short exact sequence. Each card shows the embedding, the basis that the new defect inherits from the fused space, its coupling matrices, and its loop traces. Also: End = C for all eight; the paper's coupling data, including the closed form at node 2; the loop spectra |
 | 3. The E8 T-system by direct fusion | all eight nodes. Node 5 takes about a minute in the browser. Node 4 runs natively only |
 | 4. The algebraic route | Gröbner basis of the cubic relation; $n_2,n_3\in I$; $g\,n_4\in I$; the invertibility of $g$; exceptional points; UV contents; generic T-system solutions |
-| 5. Masses and fusing angles | Perron–Frobenius masses and the wedge; both channels of every constructing relation; the poles of $S_{11}$ and $S_{12}$ |
+| 5. Masses and fusing angles | Perron–Frobenius masses and the wedge; both channels of every constructing relation; the eight Coxeter orbits of the roots, with a picture of the Coxeter plane and the two sums of roots behind each relation; the poles of $S_{11}$ and $S_{12}$ |
 | 6. Frieze | the table of subleading multiplicities: the mesh rule, and its regeneration from a seed of 1's |
 | Guide: using the code | a tutorial in nine steps with editable cells that run in the browser: defects and $\mathbb Q(w)$, fusion, exact sequences ((c7) and (c4) step by step), isomorphisms, certification, upper bounds and irreducibility, the explorer, the Gröbner route, working with the repository. The cells live in `guide/guide.md` and are run by the tests |
 | 7. Sub-leading towers in 3d | the exponents $b=b_1(i,n,k)$ of the sub-leading expansion (`Ising_sub_exp2` in `sec:E8_2`), i.e. the asymptotic towers in the 32 sectors, computed exactly as Laurent polynomials in the seed; the 170 towers of $\mathcal D_{1+\sigma}$ (blue, red and 168 sub-leading), their windows and the Stokes rule at every switching; an interactive 3d plot of $\theta\mapsto(\theta,\mathrm{Im}\,\mathcal E_b,\mathrm{Re}\,\mathcal E_b)$, $\mathcal E_b=\frac{f}{|f_k|}b\,e^{8i\theta/15}$ the free energy density of the term in units of $|f_k|$, for $\mathcal D_{1+\sigma}$, $\mathcal D_{1+\sigma+\epsilon}$, $\mathcal D_{1+2\sigma+\epsilon}$, with the projections onto the eye $(\theta,\mathrm{Im}\,\mathcal E)$, the suppression $(\theta,\mathrm{Re}\,\mathcal E)$ and the view along $\theta$ |
@@ -103,7 +103,7 @@ included, and any pair can be decomposed live.
 | 2. Constructing the seven defects | relations (c6), (c1), (c5), (c4), (c3), (c2), each a certified exact sequence |
 | 3. The twisted E7 T-system | $T_a(u+1)T_a(u-1)=J^{n_a}+\prod_bT_b(u)^{I_{ab}}$ at all seven nodes, $n_a=1$ at nodes 2, 5, 7; periodicity $T_a(u+20)\cong J^{n_a}T_a(u)$ |
 | 4. The tricritical Ising relations inside the T-system | `TIMrel3`, `TIMrel5` (= `eq:E7-TIMrel5`), the $A_2^{(2)}$ chain and the quartic `eq:TIMq2` (`quartic`), and the primary-gauge constants and the $3/7$ factor (numerical) |
-| 5. Masses, bound states and coupling data | Perron–Frobenius masses and quantum dimensions; fusing angles; the poles of $S_{11}$ and $S_{12}$; gauge-invariant coupling data |
+| 5. Masses, bound states and coupling data | Perron–Frobenius masses and quantum dimensions; fusing angles; the seven Coxeter orbits of the roots, with a picture of the Coxeter plane and the two sums of roots behind each relation; the poles of $S_{11}$ and $S_{12}$; gauge-invariant coupling data |
 | 6. Multiplicities of sub-leading defects | the IR defects of the towers lie in $\mathbb N[\mathbb Z_2]=\{A\,\mathcal D_1+B\,J\}$; their totals $T_a[n]$ form a twisted $E_7$ frieze over $\mathbb Z[\mathbb Z_2]$, which on $J=+1$ states is the $E_7$ frieze with two columns of 1's |
 | 7. Sub-leading towers in 3d | the exact solution of the twisted T-system for the exponents, in both sectors $J=\pm1$; the 49 towers of $\mathcal D_\sigma$ on $\theta\in(0,\pi)$ and their IR defects; the Stokes rule for every change at a ray; a 3d plot for $\mathcal D_\sigma$, $\mathcal D_{1+\epsilon}$, $\mathcal D_{\sigma+\sigma'}$ in each sector |
 
@@ -197,6 +197,7 @@ e8defects/           the E8 library
   claims.py          the statements of the paper, each with the function that checks it
   explore.py         decomposition of T_a(Delta) T_b(0): fusing relations generated on demand
   towers.py          exact exponents of the asymptotic towers in the 32 sectors (Z[e^{i pi/30}], Laurent march)
+  coxeter.py         the picture of the 240 roots in the Coxeter plane, on the card (orbits)
   guidefile.py, report.py, runner.py   guide parser, structured output, entry points for the CLI and the browser
 e7defects/           the E7 library
   cyclo.py           exact matrices over Q(zeta_40) (flint planes), multimodular reconstruction
@@ -205,6 +206,7 @@ e7defects/           the E7 library
   gmorph.py          Hom spaces mod p, certified exact sequences, dense and cyclic-vector isomorphisms
   e7.py              E7 Dynkin data, UV contents, twists, masses
   towers.py          the twisted T-system for the exponents and IR defects in the 20 sectors (Z[e^{i pi/18}], both sectors J = +-1)
+  coxeter.py         the picture of the 126 roots in the Coxeter plane, on the card (orbits)
   claims.py, pretty.py, report.py, runner.py
 outlook/             the outlook page: deligne.py (exceptional series, D-series invariants, magic chart), cluster.py
                      (friezes, triangulations, cluster algebras with principal coefficients, F-polynomials), claims.py,
