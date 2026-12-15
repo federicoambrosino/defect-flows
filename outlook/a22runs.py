@@ -362,11 +362,14 @@ def relation_latex(rel, q, per_line=6):
 def closed_block(p, q, out):
     rel, exact = closed_relation(p, q)
     deg = max(sum(e[:4 * q]) for e in rel)
+    out.math(relation_latex(rel, q),
+             rf"<b>The closed relation</b> of degree {q - 1} on $X$ alone ({len(rel)} terms), with $X_k=X(e^{{i\pi k/{2 * q}}}\lambda)$, "
+             rf"so $X_0=X(\lambda)$ and $X_{{{2 * q}}}=X(-\lambda)$" + ("" if p % 2 else r", and $J=\mathcal D_{(1,q-1)}$") +
+             r". It is $(C)_{q-2}$ together with the truncation, after $T^{(2)},\dots,T^{(q-2)}$ are eliminated through "
+             r"$(C)_1,\dots,(C)_{q-3}$; all of these are certified below." + (" Scroll inside the box for all of it." if len(rel) > 40 else ""), scroll=len(rel) > 40)
     out.check(rf"eliminating $T^{{(2)}},\dots,T^{{({q - 2})}}$: every division is exact, and the truncation becomes a closed "
               rf"relation of degree ${q - 1}$ in $X$ alone ({len(rel)} terms)", exact and deg == q - 1)
-    out.math(relation_latex(rel, q),
-             rf"The closed relation of degree {q - 1} ({len(rel)} terms), $X_k=X(e^{{i\pi k/{2 * q}}}\lambda)$, $X_{{{2 * q}}}=X(-\lambda)$"
-             + ("" if p % 2 else r", $J=\mathcal D_{(1,q-1)}$") + ": click to show", collapsed=True)
+    out.text(r"<b>The chain</b> in this model, relation by relation:")
 
 def paper_cubic():
     """(6.10): D(z^-6)D(1)D(z^6) + D(-1) + 1 = D(z^-6)D(z^-5) + D(z^5)D(z^6) + D(z^-3)D(z^3), z = e^{i pi/8}; M(3,4), 4q = 16"""

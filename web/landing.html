@@ -43,9 +43,19 @@
   .note { font-size: 15px; color: var(--muted); max-width: 820px; }
   footer { font-family: var(--sans); font-size: 12.5px; color: var(--muted); margin: 30px 0 40px; }
   .papernote { font-size: 16px; margin: 22px 0 6px; }
+  .card { transition: box-shadow .18s, border-color .18s, transform .18s; }
+  .card:hover { transform: translateY(-3px); }
+  .card .go { float: right; color: var(--accent); font-weight: 600; opacity: .55; transition: opacity .18s, transform .18s; }
+  .card:hover .go { opacity: 1; transform: translateX(3px); }
+  .card svg .frz text { font-family: var(--sans); font-size: 15px; fill: var(--ink); }
+  .card svg .frz text.q { fill: #2f7f95; font-weight: 700; }
+  .card svg .frz text.b { fill: #a3a9b1; }
+  .card:hover svg line[stroke="#2f7f95"] { stroke-width: 2.4; }
+  .card:hover svg circle.hl { fill: #a6d8ea; }
 </style>
 </head>
 <body>
+<!--TEMPLATE--><div style="background:#fff3cd;color:#5c4400;font-family:sans-serif;font-size:14px;padding:10px 24px;border-bottom:1px solid #e0c36a">This is the template of the landing page; the {{…}} fields are filled in by <code>python build_site.py</code>. Open <b>site/index.html</b> for the page itself.</div><!--/TEMPLATE-->
 <header>
   <div class="wrap">
     <h1>E-type T-systems from perturbed defects</h1>
@@ -84,18 +94,7 @@
       </ul>
       <div class="stats">{{STATS_E7}}</div>
     </a>
-    <a class="card" href="outlook/index.html">
-      <div class="model">§8 · discussion and outlook</div>
-      <h2>Beyond E<sub>8</sub> and E<sub>7</sub></h2>
-      <svg viewBox="0 0 400 96"><g><polygon class="poly" points="200.0,8.0 231.3,23.1 239.0,56.9 217.4,84.0 182.6,84.0 161.0,56.9 168.7,23.1"/><line x1="239.0" y1="56.9" x2="182.6" y2="84.0"/><line x1="231.3" y1="23.1" x2="182.6" y2="84.0"/><line x1="231.3" y1="23.1" x2="161.0" y2="56.9"/><line x1="200.0" y1="8.0" x2="161.0" y2="56.9"/><text x="268" y="52" class="dlab">M(2,7)</text></g></svg>
-      <ul>
-        <li>why the fundamental defects are $\mathcal D_{1+\sigma}$ and $\mathcal D_{1+\epsilon}$: the exceptional series, \eqref{eq:concl-coset}–\eqref{eq:concl-dimg}</li>
-        <li>$\phi_{1,3}$ in $M(2,q)$: friezes, Conway–Coxeter triangulations and $F$-polynomials, \eqref{eq:concl-Fib}</li>
-        <li>the $A_2^{(2)}$ chain \eqref{eq:concl-A22} in $M(p,q)$: for generic $A$ and in 21 models, with the truncation</li>
-      </ul>
-      <div class="stats">{{STATS_OUTLOOK}}</div>
-    </a>
-  </div>
+{{OUTLOOK_CARDS}}  </div>
   <p class="papernote"><a href="paper/index.html"><b>Paper → code</b></a>: every equation, table and figure of
     §\ref{sec:E8_1}, §\ref{sec:E8_2} and §\ref{sec:E7} with the checks that test it ({{COVERAGE}}).</p>
   <p class="note">The pages are self-contained HTML files; KaTeX, plotly.js and the Python engine (Pyodide with numpy and

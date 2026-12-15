@@ -21,7 +21,7 @@ Each page is a single self-contained HTML file (plus data/ and docs/): the Pytho
 recorded outputs are embedded, and KaTeX, Pyodide and plotly are loaded from a CDN.  The pages work from a web server
 (e.g. GitHub Pages) and when opened directly from disk; they link to each other with relative links.
 """
-import argparse, datetime, html as _html, inspect, json, os, re, shutil, sys, textwrap, time
+import argparse, re, datetime, html as _html, inspect, json, os, re, shutil, sys, textwrap, time
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
@@ -33,8 +33,18 @@ FLINT = ["python-flint==0.9.0",
          "python_flint-0.9.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"]
 PAPER = ("F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts, "
          "<em>Infrared fixed points of defect flows from fusing relations</em>")
-MODELS = ["e8", "e7", "outlook"]
-LABEL = {"e8": "E<sub>8</sub> · Ising", "e7": "E<sub>7</sub> · tricritical Ising", "outlook": "§8 · outlook"}
+MODELS = ["e8", "e7", "outlook"]                     # packages; outlook is built as three pages, OUTLOOK below
+LABEL = {"e8": "E<sub>8</sub> · Ising", "e7": "E<sub>7</sub> · tricritical Ising", "outlook": "§8 · outlook",
+         "outlook-series": "§8 · exceptional series", "outlook-m2q": "§8 · M(2,q)",
+         "outlook-a22": "§8 · A<sub>2</sub><sup>(2)</sup> chain"}
+OUTLOOK = {"deligne": "outlook-series", "mtwo": "outlook-m2q", "a22": "outlook-a22"}     # section -> page
+NAV = ["e8", "e7"] + list(OUTLOOK.values())
+
+def page_of(model, cid):
+    """the page that shows a claim: the package's page, or for outlook the page of the claim's section"""
+    if model != "outlook": return model
+    from outlook.claims import CLAIMS
+    return OUTLOOK[CLAIMS[cid].section]
 SCAN_PAIRS = [(8, 8), (8, 1), (8, 7), (8, 2), (8, 6), (8, 3), (8, 5), (1, 1), (1, 7), (1, 2), (1, 6), (1, 3),
               (7, 7), (7, 2), (7, 6), (2, 2)]
 
@@ -127,7 +137,7 @@ def library(package, names):
 
 def nav(model):
     links = ['<a href="../index.html">all pages</a>']
-    for m in MODELS:
+    for m in NAV:
         cls = ' class="here"' if m == model else ""
         links.append(f'<a{cls} href="../{m}/index.html">{LABEL[m]}</a>')
     cls = ' class="here"' if model == "paper" else ""
@@ -488,44 +498,195 @@ def outlook_towers():
                       "Click a legend entry to hide or show those towers, double-click to show only them."})
     return T
 
+OUTLOOK_TEXT = {
+    "deligne": dict(
+        h1="The exceptional series",
+        title="§8: the exceptional series and the adjoint coset field — interactive companion",
+        lead="Why the fundamental defects of the $E_8$ and $E_7$ pages are $\\mathcal D_{1+\\sigma}$ and $\\mathcal D_{1+\\epsilon}$: "
+             "in the coset $(G)_1\\times(G)_1/(G)_2$ the adjoint field is $\\phi_{1,2}$ or $\\phi_{2,1}$ of a minimal model "
+             "exactly on the exceptional series \\eqref{eq:concl-dimg}. With the $D$-series members and the intermediate "
+             "algebras of Landsberg and Manivel.",
+        compute="Each statement is a finite computation, run for every simple Lie algebra up to rank 12 and the intermediate "
+                "algebras; nothing is searched.",
+        certify="Exact rational arithmetic throughout.",
+    ),
+    "mtwo": dict(
+        h1="$\\phi_{1,3}$ in $M(2,q)$", h1_html="φ<sub>1,3</sub> in <i>M</i>(2,<i>q</i>)",
+        title="§8: φ1,3 in M(2,q): friezes, triangulations, F-polynomials and towers — interactive companion",
+        lead="The sub-leading solution of $\\phi_{1,3}$ in $M(2,q)$, solved completely: the number of exponentials in each "
+             "sector is a Conway–Coxeter frieze \\eqref{eq:concl-Fib} (the frieze of a triangulation of the $q$-gon), the "
+             "exponentials themselves are the monomials of $F$-polynomials of type $A_{q-3}$, and their rates are drawn as "
+             "plots and as towers in 3d.",
+        compute="Each statement is a finite computation, run for every $q$ in the stated range ($q\\le21$); nothing is searched.",
+        certify="Integer Laurent polynomials (FLINT) for the friezes and $F$-polynomials; cyclotomic integers for comparing "
+                "exponents. Only the plots use floating point.",
+    ),
+    "a22": dict(
+        h1="The $A_2^{(2)}$ chain in $M(p,q)$", h1_html="The A<sub>2</sub><sup>(2)</sup> chain in <i>M</i>(<i>p</i>,<i>q</i>)",
+        title="§8: the A2(2) chain of φ1,2 in M(p,q) — interactive companion",
+        lead="The fusion chain \\eqref{eq:concl-A22} of $X=\\mathcal D_{(1,1)+(1,2)}$ for $\\phi_{1,2}$ in $M(p,q)$: what one "
+             "exact computation over $\\mathbb Q(A)$ proves in every model, the closed relation of degree $q-1$ on $X$ "
+             "alone (the cubic of Ising, the quartic of tricritical Ising, and one for each example), and the whole chain "
+             "with its truncation model by model.",
+        compute="Maps are found modulo primes, as on the $E_8$ and $E_7$ pages.",
+        certify="Every identity is then verified exactly over $\\mathbb Q(\\zeta_{4q})$ or, for generic $A$, over "
+                "$\\mathbb Q(A)$; the closed relations are polynomial identities over $\\mathbb Z$.",
+    ),
+}
+
 def build_outlook(args, out_dir):
+    """three pages from the one package outlook (one per section), and site/outlook/index.html as a hub that forwards
+    the links of the former single page"""
     from outlook.claims import CLAIMS, SECTIONS
     rec = load_json(os.path.join(ROOT, "recorded", "outlook", "results.json"), {})
-    claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "outlook/claims.py")
-    lib = library("outlook", ["__init__.py", "deligne.py", "cluster.py", "report.py", "claims.py", "runner.py", "a22runs.py"]
-                  + ["a22/" + f for f in sorted(os.listdir(os.path.join(ROOT, "outlook", "a22"))) if f.endswith(".py")])
-    data = {"meta": meta(rec, "outlook", ""), "config": config(args, "outlook"), "sections": sections, "claims": claims,
-            "nodes": {}, "dynkin": None, "explorer": {}, "sizes": {}, "library": lib, "guide": [], "towers": outlook_towers(),
-            "paper": paper_data()}
+    claims_all, sections_all = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "outlook/claims.py")
     note = recorded_note(rec)
-    nrec = sum(1 for c in claims.values() if c["recorded"])
-    texts = {
-        "title": "Discussion and outlook: the exceptional series, M(2,q) and the A2(2) chain — interactive companion",
-        "h1": "Discussion and outlook",
-        "sub": f"Interactive companion to §\\ref{{sec:conclusions}} of {PAPER}. Every statement below comes with the Python "
-               "code that checks it, and cites the equation of the paper it checks.",
-        "intro": '''        <p class="lead intro">§\\ref{sec:conclusions} places the $E_8$ and $E_7$ T-systems of the other two pages in a
-          wider picture. This page checks the statements there that do not need a perturbed defect: why the fundamental
-          defects are $\\mathcal D_{1+\\sigma}$ and $\\mathcal D_{1+\\epsilon}$ (the exceptional series), and the sub-leading
-          solution of $\\phi_{1,3}$ in $M(2,q)$: the multiplicities form the Conway–Coxeter frieze of a triangulation of the
-          $q$-gon, and the exponents are given by $F$-polynomials of type $A_{q-3}$; and the $A_2^{(2)}$ chain
-          \\eqref{eq:concl-A22} of $\\phi_{1,2}$ in $M(p,q)$, in general and model by model.</p>
-''' + method_box("Sections 1 and 2 search nothing: each statement is a finite computation, run for every case in the "
-                 "stated range. Section 3 finds its maps modulo primes, as on the model pages.",
-                 note, search_title="Compute",
-                 certify="All arithmetic is exact: fractions for the exceptional series; integer Laurent polynomials (FLINT) "
-                         "for the friezes and $F$-polynomials; cyclotomic integers for the exponents. In section 3 every "
-                         "identity is verified exactly over $\\mathbb Q(\\zeta_{4q})$ or $\\mathbb Q(A)$."),
-        "build_info": (f"Built {data['meta']['built']} from outlook; {nrec} of {len(claims)} checks recorded ({note}). "
-                       "Python in the browser: Pyodide (WebAssembly) with numpy and python-flint."),
-    }
-    size = render("outlook", data, texts, os.path.join(out_dir, "outlook", "index.html"), args)
-    print(f"wrote site/outlook/index.html ({size / 1024:.0f} kB; {nrec}/{len(claims)} claims recorded)")
-    return {"claims": len(claims), "recorded": nrec, "ok": sum(1 for c in claims.values() if c["recorded"] and c["recorded"]["ok"])}
+    common = ["__init__.py", "report.py", "claims.py", "runner.py"]
+    a22files = ["a22/" + f for f in sorted(os.listdir(os.path.join(ROOT, "outlook", "a22"))) if f.endswith(".py")]
+    pages = {}
+    for sid, page in OUTLOOK.items():
+        T = OUTLOOK_TEXT[sid]
+        secs = [x for x in sections_all if x["id"] == sid]
+        claims = {cid: claims_all[cid] for cid in secs[0]["claims"]}
+        # claims.py imports every module, so every page ships the whole package (the worker installs it)
+        lib = library("outlook", common + ["deligne.py", "cluster.py", "a22runs.py"] + a22files)
+        data = {"meta": meta(rec, "outlook", ""), "config": config(args, "outlook"), "sections": secs, "claims": claims,
+                "nodes": {}, "dynkin": None, "explorer": {}, "sizes": {}, "library": lib, "guide": [],
+                "towers": outlook_towers() if sid == "mtwo" else None, "paper": paper_data()}
+        nrec = sum(1 for c in claims.values() if c["recorded"])
+        others = " and ".join(f'<a href="../{OUTLOOK[o]}/index.html">{OUTLOOK_TEXT[o]["h1"]}</a>' for o in OUTLOOK if o != sid)
+        texts = {
+            "title": T["title"], "h1": T.get("h1_html", T["h1"]),      # the page heading is not typeset
+            "sub": f"Interactive companion to §\\ref{{sec:conclusions}} of {PAPER}. Every statement below comes with the "
+                   "Python code that checks it, and cites the equation of the paper it checks.",
+            "intro": f'        <p class="lead intro">{T["lead"]} The other parts of §\\ref{{sec:conclusions}}: {others}.</p>\n'
+                     + method_box(T["compute"], note, search_title="Compute", certify=T["certify"]),
+            "build_info": (f"Built {data['meta']['built']} from outlook (section {sid}); {nrec} of {len(claims)} checks "
+                           f"recorded ({note}). Python in the browser: Pyodide (WebAssembly) with numpy and python-flint."),
+        }
+        size = render(page, data, texts, os.path.join(out_dir, page, "index.html"), args)
+        print(f"wrote site/{page}/index.html ({size / 1024:.0f} kB; {nrec}/{len(claims)} claims recorded)")
+        pages[page] = {"claims": len(claims), "recorded": nrec,
+                       "ok": sum(1 for c in claims.values() if c["recorded"] and c["recorded"]["ok"])}
+    tot = {k: sum(p[k] for p in pages.values()) for k in ("claims", "recorded", "ok")}
+    tot["pages"] = pages
+    return tot
+
+def build_outlook_hub(out_dir, args, stats):
+    """site/outlook/index.html: the three §8 pages as cards (as on the landing page); a link to #claim-x or #sec-x of the
+    former single page goes to its new page"""
+    from outlook.claims import CLAIMS
+    where = {cid: OUTLOOK[c.section] for cid, c in CLAIMS.items()}
+    secs = {f"sec-{s}": p for s, p in OUTLOOK.items()}
+    navlinks = nav("outlook").replace('href="../', 'href="../')
+    html = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>§8 discussion and outlook — interactive companion</title>
+<script>(function () {{
+  var W = {json.dumps(where)}, S = {json.dumps(secs)}, h = decodeURIComponent(location.hash.slice(1));
+  var p = h.indexOf("claim-") === 0 ? W[h.slice(6)] : S[h];
+  if (p) location.replace("../" + p + "/index.html#" + h);
+}})();</script>
+<link rel="stylesheet" href="{args.katex_url}katex.min.css">
+<script defer src="{args.katex_url}katex.min.js"></script>
+<script defer src="{args.katex_url}contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {{delimiters: [{{left: '$', right: '$', display: false}}], throwOnError: false}})"></script>
+{landing_style()}
+<style>
+  .hubnav {{ font-family: var(--sans); font-size: 13px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }}
+  .hubnav a {{ color: #c9c6bd; border: 1px solid #3a4556; border-radius: 999px; padding: 3px 10px; }}
+  .hubnav a:hover {{ color: #fff; border-color: #c9c6bd; }}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav class="hubnav">{navlinks}</nav>
+  <h1>Discussion and outlook</h1>
+  <p>§\\ref{{sec:conclusions}} of {PAPER} places the $E_8$ and $E_7$ T-systems in a wider picture. Its checks are on three
+    pages; click one.</p>
+</div></header>
+<div class="wrap">
+  <div class="cards">
+{outlook_cards(stats, "../")}  </div>
+  <p class="papernote"><a href="../paper/index.html#sec-sec:conclusions"><b>Paper → code</b></a>: every equation of
+    §\\ref{{sec:conclusions}} with the checks that test it.</p>
+</div>
+</body></html>
+"""
+    html = PR.resolve(html)                     # numbers as text: the cards are links, and links cannot nest
+    os.makedirs(os.path.join(out_dir, "outlook"), exist_ok=True)
+    with open(os.path.join(out_dir, "outlook", "index.html"), "w", encoding="utf-8") as f: f.write(html)
+    print("wrote site/outlook/index.html (hub)")
 
 # ----------------------------------------------------------------------------------------------
 # landing page
 # ----------------------------------------------------------------------------------------------
+def outlook_art():
+    """the pictures on the three §8 cards, drawn from the data: the exceptional series with dim g; the triangulation of the
+    heptagon next to its frieze (M(2,7)); the A2(2) chain of X with its truncation"""
+    import math
+    from outlook import cluster as K
+    # 1. the exceptional series
+    alg = [("A₁", 3), ("A₂", 8), ("G₂", 14), ("D₄", 28), ("F₄", 52), ("E₆", 78), ("E₇", 133), ("E₈", 248)]
+    xs = [22 + 50.8 * i for i in range(8)]
+    o = ['<svg viewBox="0 0 400 112"><g>', f'<line x1="{xs[0]}" y1="56" x2="{xs[-1]}" y2="56"/>']
+    for (n, d), x in zip(alg, xs):
+        r = 5 + 2.6 * math.log(d)
+        hl = ' class="hl"' if n in ("E₇", "E₈") else ""
+        o.append(f'<circle cx="{x:.1f}" cy="56" r="{r:.1f}"{hl}/><text x="{x:.1f}" y="{56 - r - 6:.1f}" text-anchor="middle" '
+                 f'font-size="15">{d}</text><text x="{x:.1f}" y="106" text-anchor="middle" class="dlab" font-size="19">{n}</text>')
+    o.append("</g></svg>")
+    series = "".join(o)
+    # 2. M(2,7): triangulation and frieze
+    q = 7
+    t, _ = K.frieze(q, nmax=2 * q); a = K.quiddity(q, t); d, _ = K.triangulate(a)
+    poly = K.polygon_svg(q, d, a, size=150)
+    poly = re.sub(r'^<svg viewBox="0 0 150 150" width="150" height="150" xmlns="http://www.w3.org/2000/svg" class="poly">', "", poly)[:-6]
+    N = q - 3
+    val = lambda s_, n: 1 if s_ in (0, N + 1) else t[s_][n]
+    fr = []
+    for s_ in range(0, N + 2):
+        for n in range(1, 12):
+            if (s_ + n) % 2: continue
+            x, y = 172 + 22.5 * (n - 1), 16 + 22 * s_
+            cls = ' class="q"' if s_ == 1 else ' class="b"' if s_ in (0, N + 1) else ""
+            fr.append(f'<text x="{x:.1f}" y="{y + 4}" text-anchor="middle"{cls}>{val(s_, n)}</text>')
+    poly = poly.replace('font-size="12"', 'font-size="17"').replace('r="3"', 'r="3.5"')
+    m2q = (f'<svg viewBox="0 0 400 142"><g transform="translate(-4,-6) scale(1.02)">{poly}</g>'
+           f'<g class="frz">{"".join(fr)}</g></svg>')
+    # 3. the A2(2) chain
+    labs = ["X", "T⁽²⁾", "T⁽³⁾", "…", "T⁽q⁻²⁾"]
+    xs = [30, 105, 180, 250, 322]
+    o = ['<svg viewBox="0 -4 400 120"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" '
+         'orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a909a"/></marker></defs><g>']
+    for i in range(4):
+        o.append(f'<line x1="{xs[i] + (24 if i != 3 else 14)}" y1="50" x2="{xs[i + 1] - (27 if i != 2 else 14)}" y2="50" marker-end="url(#ah)"/>')
+    for i, (l, x) in enumerate(zip(labs, xs)):
+        if l == "…": o.append(f'<text x="{x}" y="56" text-anchor="middle" class="dlab" font-size="22">…</text>'); continue
+        o.append(f'<circle cx="{x}" cy="50" r="{22 if i < 4 else 28}"{" class=\"hl\"" if i == 0 else ""}/>'
+                 f'<text x="{x}" y="56" text-anchor="middle" class="dlab" font-size="{19 if i < 4 else 16}">{l}</text>')
+    o.append('<path d="M 346 30 C 398 -4, 398 104, 346 70" fill="none" stroke="#9b3b3b" stroke-width="2" marker-end="url(#ah)"/>'
+             '<text x="200" y="108" text-anchor="middle" font-size="15">fuse with X: (C)₁, (C)₂, …   then the chain closes</text>')
+    o.append("</g></svg>")
+    # inline styles: the card stylesheet sets a font size for svg text, which beats a font-size attribute
+    big = lambda h: re.sub(r'font-size="([\d.]+)"', r'style="font-size:\1px"', h)
+    return {"{{ART_SERIES}}": big(series), "{{ART_M2Q}}": big(m2q), "{{ART_A22}}": big("".join(o))}
+
+def outlook_cards(stats, root):
+    """web/outlook_cards.html with links relative to root ("" on the landing page, "../" on the hub) and the claim counts"""
+    html = open(os.path.join(ROOT, "web", "outlook_cards.html"), encoding="utf-8").read().split("-->\n", 1)[1]
+    def st(p):
+        s = stats.get("outlook", {}).get("pages", {}).get(p)
+        return f"{s['claims']} statements, {s['ok']} of them passing in the recorded run" if s else ""
+    for k, v in list(outlook_art().items()) + [("{{ROOT}}", root), ("{{STATS_SERIES}}", st("outlook-series")), ("{{STATS_M2Q}}", st("outlook-m2q")),
+                 ("{{STATS_A22}}", st("outlook-a22"))]:
+        html = html.replace(k, v)
+    return html
+
+def landing_style():
+    s = open(os.path.join(ROOT, "web", "landing.html"), encoding="utf-8").read()
+    return s[s.index("<style>"):s.index("</style>") + len("</style>")]
+
 def build_landing(out_dir, stats, args, coverage=None):
     web = os.path.join(ROOT, "web")
     page = open(os.path.join(web, "landing.html"), encoding="utf-8").read()
@@ -534,7 +695,9 @@ def build_landing(out_dir, stats, args, coverage=None):
         if not s: return ""
         return f"{s['claims']} statements, {s['ok']} of them passing in the recorded run"
     built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    for k, v in [("{{PAPER}}", PAPER), ("{{STATS_E8}}", st("e8")), ("{{STATS_E7}}", st("e7")), ("{{STATS_OUTLOOK}}", st("outlook")),
+    page = re.sub(r"<!--TEMPLATE-->.*?<!--/TEMPLATE-->\n", "", page, flags=re.S)   # the note shown only in the raw template
+    page = page.replace("{{OUTLOOK_CARDS}}", outlook_cards(stats, ""))
+    for k, v in [("{{PAPER}}", PAPER), ("{{STATS_E8}}", st("e8")), ("{{STATS_E7}}", st("e7")),
                  ("{{BUILT}}", built),
                  ("{{KATEX_URL}}", args.katex_url), ("{{COVERAGE}}", coverage_summary(coverage))]:
         page = page.replace(k, v)
@@ -567,7 +730,7 @@ def build_paper(out_dir, args):
 
     def chk(model, cid):
         t = PR.resolve(titles[model][cid], link=None)
-        return f'<a class="chk" href="../{model}/index.html#claim-{e(cid)}" title="{e(t)}">{model.upper()} · {e(cid)}</a>'
+        return f'<a class="chk" href="../{page_of(model, cid)}/index.html#claim-{e(cid)}" title="{e(t)}">{model.upper()} · {e(cid)}</a>'
 
     def body(row):
         if row.get("tex"):
@@ -705,6 +868,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     with open(stats_path, "w") as f: json.dump(stats, f, indent=1)
     cov = build_paper(args.out, args)
+    build_outlook_hub(args.out, args, stats)
     build_landing(args.out, stats, args, cov)
 
 if __name__ == "__main__":

@@ -102,7 +102,7 @@
         d.addEventListener("toggle", () => { if (d.open && !d.dataset.done) { d.append(tex(it.latex, true)); d.dataset.done = "1"; } });
         box.append(d);
       } else if (it.kind === "math") {
-        const d = h("div", { class: "it-math" });
+        const d = h("div", { class: "it-math" + (it.scroll ? " scroll" : "") });
         if (it.caption) { const c = richText(it.caption, "div"); c.className = "cap"; d.append(c); }
         d.append(tex(it.latex, true));
         box.append(d);

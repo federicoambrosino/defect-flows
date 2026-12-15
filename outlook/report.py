@@ -26,9 +26,10 @@ class Report:
         return ok
     def text(self, s):
         self.items.append({"kind": "text", "text": s}); self._print("  " + _plain(s))
-    def math(self, latex, caption=None, collapsed=False):
+    def math(self, latex, caption=None, collapsed=False, scroll=False):
         it = {"kind": "math", "latex": latex, "caption": caption}
         if collapsed: it["collapsed"] = True
+        if scroll: it["scroll"] = True                  # long formulas: shown in a box of fixed height
         self.items.append(it)
         if caption: self._print("  " + _plain(caption))
     def table(self, header, rows, caption=None):

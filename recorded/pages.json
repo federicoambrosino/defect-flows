@@ -12,6 +12,23 @@
  "outlook": {
   "claims": 35,
   "recorded": 35,
-  "ok": 35
+  "ok": 35,
+  "pages": {
+   "outlook-series": {
+    "claims": 4,
+    "recorded": 4,
+    "ok": 4
+   },
+   "outlook-m2q": {
+    "claims": 6,
+    "recorded": 6,
+    "ok": 6
+   },
+   "outlook-a22": {
+    "claims": 25,
+    "recorded": 25,
+    "ok": 25
+   }
+  }
  }
 }

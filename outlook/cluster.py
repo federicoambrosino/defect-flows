@@ -449,3 +449,37 @@ def rates_svg(q, s, W=620, H=470):
                  f'<text x="{xx + 22}" y="18" fill="#172b3b" font-size="11">{lab}</text>')
     o.append("</svg>")
     return "".join(o)
+
+def cc_frieze_html(q):
+    """the integer frieze of multiplicities in Conway-Coxeter form: rows 0, 1, M_2, ..., M_{q-2}, 1, 0 (row s+1 is
+    D_(1,s+1)), staggered, entries at s + n even for n = 0..2q; each interior entry carries the determinant of its
+    diamond as a tooltip"""
+    N = q - 3
+    t, _ = frieze(q, nmax=2 * q + 2)
+    val = lambda s, n: 0 if s in (-1, N + 2) else 1 if s in (0, N + 1) else t[s][n]
+    ns = list(range(0, 2 * q + 1))
+    head = "<tr><th></th>" + "".join(f"<th>{n % q}</th>" for n in ns) + "</tr>"
+    rows = []
+    for s in range(-1, N + 3):
+        lab = "" if s in (-1, N + 2) else "$\\mathcal D_{(1,1)}$" if s == 0 else "$J$" if s == N + 1 else f"$\\mathcal D_{{(1,{s + 1})}}$"
+        cells = []
+        for n in ns:
+            if (s + n) % 2:
+                cells.append("<td></td>"); continue
+            v = val(s, n)
+            cls = "zero" if s in (-1, N + 2) else "one" if s in (0, N + 1) else "a" if s == 1 else ""
+            tip = ""
+            if 0 <= s <= N + 1 and 0 < n < 2 * q:
+                a, d, b, c = val(s, n - 1), val(s, n + 1), val(s - 1, n), val(s + 1, n)
+                tip = f' title="{a}·{d} − {b}·{c} = {a * d - b * c}"'
+            cells.append(f'<td class="{cls}"{tip}>{v}</td>')
+        rows.append(f"<tr><th>{lab}</th>" + "".join(cells) + "</tr>")
+    return f'<div class="frieze-wrap"><table class="frieze cc">{head}{"".join(rows)}</table></div>'
+
+def diamonds_ok(q, span=None):
+    """every diamond  b / a d / c  of the frieze (rows of 0 and 1 included) has ad - bc = 1"""
+    N = q - 3; span = span or 2 * q
+    t, _ = frieze(q, nmax=span + 2)
+    val = lambda s, n: 0 if s in (-1, N + 2) else 1 if s in (0, N + 1) else t[s][n]
+    return all(val(s, n - 1) * val(s, n + 1) - val(s - 1, n) * val(s + 1, n) == 1
+               for s in range(0, N + 2) for n in range(1, span))

@@ -229,9 +229,14 @@ def mfrieze(ctx, out):
     out.check(r"$M_s(n)=M_{q-s}(n)$, i.e. $\mathcal D_{(1,s)}=\mathcal D_{(1,q-s)}$", ok_sym)
     out.text(r"As printed, \eqref{eq:concl-Fib} does not hold for $s>\frac{q-1}2$ "
              f"(fails for q = {', '.join(map(str, hi_fails))}): there it has to be read with $s\\to q-s$.")
-    t7, _ = K.frieze(7)
-    out.table(["$n$"] + [f"$\\mathcal D_{{(1,{s + 1})}}$" for s in range(1, 5)],
-              [[str(n)] + [str(t7[s][n]) for s in range(1, 5)] for n in range(7)], r"$M(2,7)$: multiplicities in the 7 sectors")
+    out.check(r"every diamond $\begin{smallmatrix}&b&\\a&&d\\&c&\end{smallmatrix}$ has $ad-bc=1$, rows of 0 and 1 "
+              r"included, $q=5,\dots,21$", all(K.diamonds_ok(q) for q in QS))
+    for q in (5, 7, 9):
+        out.html(K.cc_frieze_html(q),
+                 rf"$M(2,{q})$: the frieze. Row $\mathcal D_{{(1,s)}}$, column = sector $n$ mod {q}; the entry is the number "
+                 r"of exponentials $M_s(n)$. Hover over an entry for $ad-bc$ of its diamond. The shaded row "
+                 r"($\mathcal D_{(1,2)}$) is the quiddity sequence of the triangulation below." +
+                 (r" Lee–Yang: $1,2,3,2,1$ along the rows." if q == 5 else ""))
 
 @claim("triang", "mtwo", "The frieze is the Conway–Coxeter frieze of a triangulation of the $q$-gon",
        r"a_k=M_2(2k+1),\quad \sum_ka_k=3(q-2),\qquad T_s(n)=m_{\frac{n-s}2-1,\,\frac{n+s}2}\ \ (\text{indices mod }q)",
@@ -305,29 +310,64 @@ def fpoly(ctx, out):
               r"$M(2,7)$, parity class with $x=(T_1(-1),T_2(0),T_3(-1),T_4(0))$: the sectors $n\le3$ (the others follow by "
               r"reflection)")
 
-@claim("ffrieze", "mtwo", "The frieze of $F$-polynomials",
-       r"\begin{array}{ccccc}&F_{s+1,n}&\\F_{s,n-1}&&F_{s,n+1}\\&F_{s-1,n}&\end{array}\qquad "
-       r"F_{s,n}\big|_{y=1}=M_{s+1}(n)",
+@claim("ffrieze", "mtwo", "Which exponentials: the $F$-polynomials, worked out for Lee–Yang",
+       r"T_s(n)=x^{\mathbf g_{s,n}}\,F_{s,n}(\hat y),\qquad \#\{\text{exponentials}\}=F_{s,n}(1,\dots,1)=M_{s+1}(n)",
        paper=("sec:conclusions", "eq:concl-Fib"),
-       how=r"Each parity class of the T-system is one frieze: row $s$ is $\mathcal D_{(1,s+1)}$, column $n$ the sector, "
-           r"bounded by rows of 1's ($\mathcal D_{(1,1)}$ and $J$). Writing every entry as $x^{\mathbf g}F_{s,n}(\hat y)$ and "
-           r"keeping only $F_{s,n}$ gives a frieze of polynomials whose value at $y=1$ (in orange) is the frieze of "
-           r"multiplicities. Each monomial of $F_{s,n}$ is one exponential of $\mathcal D_{(1,s+1)}$ in sector $n$. "
-           r"The shaded entries are the seed $x_s=T_s(n_s)$, a single exponential next to $\arg\lambda=0$.")
+       how=r"The integer frieze counts the exponentials; the $F$-polynomials list them. Start next to $\arg\lambda=0$ with "
+           r"one exponential per defect, $x_s=e^{u_s}$ (the seed). Every step of the T-system multiplies and divides "
+           r"these, so each $T_s(n)$ comes out as a Laurent polynomial in the $x_s$ (the Laurent phenomenon), and each "
+           r"of its monomials is one exponential: $x_1^{k_1}x_2^{k_2}\cdots=e^{k_1u_1+k_2u_2+\cdots}$. Setting every "
+           r"$x_s=1$ counts them, which is the integer frieze. The $F$-polynomial is the same Laurent polynomial with "
+           r"one monomial $x^{\mathbf g}$ factored out, written in the ratios $\hat y_j=\prod_ix_i^{b_{ij}}$: a polynomial "
+           r"with constant term 1. Here every coefficient is 1, so each exponential comes with $\mathcal D_1$ once. "
+           r"Below: Lee–Yang by hand, then the friezes of $F$-polynomials.")
 def ffrieze(ctx, out):
+    q = 5
+    L, B0, nseed, X = K.belt(q, 1, nmax=q)
+    # the seed of the class s + n odd: x_1 = T_1(0), x_2 = T_2(-1); coefficient-free values (y = 1)
+    cf = lambda A: {e[:2]: c for e, c in _collapse(L.terms(A)).items()}
+    out.text(r"<b>Lee–Yang, $M(2,5)$.</b> Two defects, $\mathcal D_{(1,2)}$ ($s=1$) and $\mathcal D_{(1,3)}=\mathcal D_{(1,2)}$ "
+             r"($s=2$); the T-system is $T_s(n+1)\,T_s(n-1)=1+T_{s-1}(n)\,T_{s+1}(n)$ with $T_0=T_3=1$. Seed: "
+             r"$x_1=T_1(0)$ and $x_2=T_2(-1)$, one exponential each.")
+    T12 = cf(X[(1, 2)]); T21 = cf(X[(2, 1)]); T23 = cf(X[(2, 3)])
+    out.math(r"\begin{aligned}T_2(1)&=\frac{1+x_1}{x_2}=e^{-u_2}+e^{u_1-u_2}&&2\text{ exponentials}\\"
+             r"T_1(2)&=\frac{1+T_2(1)}{x_1}=\frac{1+x_1+x_2}{x_1x_2}=e^{-u_1}+e^{-u_2}+e^{-u_1-u_2}&&3\text{ exponentials}\\"
+             r"T_2(3)&=\frac{1+T_1(2)}{T_2(1)}=\frac{1+x_2}{x_1}=e^{-u_1}+e^{u_2-u_1}&&2\text{ exponentials}\\"
+             r"T_1(4)&=\frac{1+T_2(3)}{T_1(2)}=x_2&&1\text{ exponential}\end{aligned}",
+             r"The steps (each division is exact):")
+    want21 = {(0, -1): 1, (1, -1): 1}; want12 = {(-1, 0): 1, (0, -1): 1, (-1, -1): 1}; want23 = {(-1, 0): 1, (-1, 1): 1}
+    out.check(r"these are the Laurent polynomials the code finds", T21 == want21 and T12 == want12 and T23 == want23
+              and cf(X[(1, 4)]) == {(0, 1): 1})
+    out.text(r"Reading $T_1$ in sectors $0,2,4$ and $T_2=T_1$ in sectors $1,3$ gives $1,2,3,2,1$ exponentials: the "
+             r"Lee–Yang row of the frieze. The $F$-polynomial of $T_1(2)$ factors out $x_1^{-1}$, i.e. $\mathbf g=(-1,0)$:")
+    F, g, sep = K.separate(L, K.belt(q, 1, nmax=q)[1], X[(1, 2)], 2)
+    out.math(r"T_1(2)=x_1^{-1}\big(1+\hat y_1+\hat y_1\hat y_2\big),\qquad \hat y_1=x_2^{-1},\ \ \hat y_2=x_1,"
+             r"\qquad F_{1,2}=1+y_1+y_1y_2,\quad F_{1,2}(1,1)=3")
+    out.check(r"$\mathbf g=(-1,0)$ and $F_{1,2}=1+y_1+y_1y_2$", tuple(g) == (-1, 0) and F == {(0, 0): 1, (1, 0): 1, (1, 1): 1})
     ok = True
     for q in (5, 6, 7, 8, 9):
         t, _ = K.frieze(q, nmax=q)
         for cls in (0, 1):
-            Fs, nseed = K.fpoly_frieze(q, cls)
+            Fs, ns_ = K.fpoly_frieze(q, cls)
             ok &= all(sum(F.values()) == t[s][n] for (s, n), F in Fs.items())
-            ok &= all(Fs[(s, n)] == {(0,) * (q - 3): 1} for (s, n) in Fs if n == nseed[s])
-    out.check(r"$F_{s,n}(1,\dots,1)$ is the multiplicity frieze, entry by entry, $q=5,\dots,9$; the seed has $F=1$", ok)
+            ok &= all(Fs[(s, n)] == {(0,) * (q - 3): 1} for (s, n) in Fs if n == ns_[s])
+    out.check(r"in general, $F_{s,n}(1,\dots,1)$ is the integer frieze entry by entry ($q=5,\dots,9$); the seed has $F=1$", ok)
+    out.text(r"The friezes of $F$-polynomials: each parity class $s+n$ of the T-system separately, with its own seed "
+             r"(shaded); under each entry, in orange, its value at $y=1$, the integer frieze.")
     for q in (5, 7):
         for cls in (0, 1):
             Fs, nseed = K.fpoly_frieze(q, cls)
             seed = ", ".join(f"$x_{{{s}}}=T_{{{s}}}({nseed[s]})$" for s in sorted(nseed))
             out.html(K.frieze_html(q, cls), rf"$M(2,{q})$, parity $s+n\equiv{cls}$ mod 2; seed {seed}")
+
+def _collapse(terms):
+    """Laurent terms in (x, y) -> coefficient-free: set every y = 1"""
+    out = {}
+    for e, c in terms.items():
+        n = len(e) // 2
+        k = tuple(e[:n]) + (0,) * n
+        out[k] = out.get(k, 0) + c
+    return out
 
 @claim("rates", "mtwo", "Leading and sub-leading exponentials: examples",
        r"\mathcal D_{(1,s)}(\lambda)\sim\sum_{b}e^{\,b\,\kappa\lambda^{\alpha}}\,\mathcal D_1,\qquad "
@@ -484,8 +524,8 @@ LIVE_Q = 9                     # models up to this q run in the browser
 
 def _chain_claim(p, q):
     def chain_model(ctx, out, p=p, q=q):
+        A22.closed_block(p, q, out)                 # the closed relation first, then the chain it rests on
         A22.chain(p, q, out)
-        A22.closed_block(p, q, out)
     t = "T^{(q-2)}(\\lambda)" if p % 2 else "J\\,T^{(q-2)}(-\\lambda)"
     claim(f"m{p}_{q}", "a22", f"$M({p},{q})$", rf"(C)_1,\dots,(C)_{{{q - 2}}},\qquad T^{{({q - 1})}}={t},"
           rf"\qquad\text{{closed relation of degree {q - 1} in }}X",

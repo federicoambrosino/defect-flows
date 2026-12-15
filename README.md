@@ -11,7 +11,9 @@ The website has a landing page and one page per model:
 |---|---|---|---|
 | `site/e8/index.html` | Ising, $(1,2)$ perturbation: the $E_8$ T-system | *The E8 T-system from perturbed defects* and *Subleading asymptotic defects* (labels `sec:E8_1`, `sec:E8_2`) | `e8defects/` |
 | `site/e7/index.html` | tricritical Ising, $(1,2)$ perturbation: the twisted $E_7$ T-system | *The $E_7$ T-system* (`sec:E7`) | `e7defects/` |
-| `site/outlook/index.html` | §8, discussion and outlook: the exceptional series, $\phi_{1,3}$ in $M(2,q)$ | *Discussion and Outlook* (`sec:conclusions`) | `outlook/` |
+| `site/outlook-series/index.html` | §8: the exceptional series and the adjoint coset field | *Discussion and Outlook* (`sec:conclusions`) | `outlook/` |
+| `site/outlook-m2q/index.html` | §8: $\phi_{1,3}$ in $M(2,q)$: friezes, triangulations, $F$-polynomials, rates and towers | *Discussion and Outlook* (`sec:conclusions`) | `outlook/` |
+| `site/outlook-a22/index.html` | §8: the $A_2^{(2)}$ chain of $\phi_{1,2}$ in $M(p,q)$ | *Discussion and Outlook* (`sec:conclusions`) | `outlook/` |
 | `site/paper/index.html` | paper → code | every equation, table and figure of those sections, with the checks that test it | `paper/` |
 
 Each page lists every computational statement of its part of the paper. Each statement comes with the
@@ -94,13 +96,16 @@ included, and any pair can be decomposed live.
 | 6. Multiplicities of sub-leading defects | the IR defects of the towers lie in $\mathbb N[\mathbb Z_2]=\{A\,\mathcal D_1+B\,J\}$; their totals $T_a[n]$ form a twisted $E_7$ frieze over $\mathbb Z[\mathbb Z_2]$, which on $J=+1$ states is the $E_7$ frieze with two columns of 1's |
 | 7. Sub-leading towers in 3d | the exact solution of the twisted T-system for the exponents, in both sectors $J=\pm1$; the 49 towers of $\mathcal D_\sigma$ on $\theta\in(0,\pi)$ and their IR defects; the Stokes rule for every change at a ray; a 3d plot for $\mathcal D_\sigma$, $\mathcal D_{1+\epsilon}$, $\mathcal D_{\sigma+\sigma'}$ in each sector |
 
-## The outlook page
+## The outlook pages
 
-| section | content |
+One package, `outlook/`, recorded once (`python run_all.py --model outlook`), shown as three pages, one per
+section below. `site/outlook/index.html` lists them and forwards old links (`#claim-…`) to the right page.
+
+| page | content |
 |---|---|
-| 1. The exceptional series and the adjoint coset field | (8.3)–(8.5) for every simple Lie algebra up to rank 12 and $E_{7+\frac12}$; the adjoint field as $\phi_{1,2}$ or $\phi_{2,1}$ of a minimal model; the $D$-series members, with $h_J$ and the number of primaries counted both from the coset and from the $D$-series modular invariant; the intermediate algebras of Landsberg–Manivel: on the sextonionic row only $E_{7+\frac12}$ has the level-2 null vector |
-| 2. $\phi_{1,3}$ in $M(2,q)$ | the multiplicities as an $A_{q-3}$ frieze and (8.6); the Conway–Coxeter triangulation of the $q$-gon; $F$-polynomials and $g$-vectors (separation formula with principal coefficients), and the frieze of $F$-polynomials; the leading and sub-leading rates of every exponential (plots for $q=5,7,9$ and 3d towers for $q\le13$, coloured as on the $E_8$/$E_7$ pages); exact comparison of the exponents in $\mathbb Z[x]/\Phi_{2(q-2)}$ |
-| 3. The $A_2^{(2)}$ chain in $M(p,q)$ | in general: (8.2) for $m\le4$ in every model with $q\ge9$, one exact computation over $\mathbb Q(A)$; the closed relation of degree $q-1$ on $X$ alone that the truncation gives (the cubic (6.10) for Ising, the quartic (7.31) for tricritical Ising, and one for each example); then the examples: the whole chain and its truncation in 15 models ($q\le11$, $p\le8$; live for $q\le9$), where the chain stops for $p\equiv2$ mod 4 (6 models), and where $X(\mu)X(\lambda)$ is reducible (11 models) |
+| `outlook-series`: the exceptional series and the adjoint coset field | (8.3)–(8.5) for every simple Lie algebra up to rank 12 and $E_{7+\frac12}$; the adjoint field as $\phi_{1,2}$ or $\phi_{2,1}$ of a minimal model; the $D$-series members, with $h_J$ and the number of primaries counted both from the coset and from the $D$-series modular invariant; the intermediate algebras of Landsberg–Manivel: on the sextonionic row only $E_{7+\frac12}$ has the level-2 null vector |
+| `outlook-m2q`: $\phi_{1,3}$ in $M(2,q)$ | the multiplicities as an $A_{q-3}$ frieze and (8.6); the Conway–Coxeter triangulation of the $q$-gon; $F$-polynomials and $g$-vectors (separation formula with principal coefficients), and the frieze of $F$-polynomials; the leading and sub-leading rates of every exponential (plots for $q=5,7,9$ and 3d towers for $q\le13$, coloured as on the $E_8$/$E_7$ pages); exact comparison of the exponents in $\mathbb Z[x]/\Phi_{2(q-2)}$ |
+| `outlook-a22`: the $A_2^{(2)}$ chain in $M(p,q)$ | in general: (8.2) for $m\le4$ in every model with $q\ge9$, one exact computation over $\mathbb Q(A)$; the closed relation of degree $q-1$ on $X$ alone that the truncation gives (the cubic (6.10) for Ising, the quartic (7.31) for tricritical Ising, and one for each example); then the examples: the whole chain and its truncation in 15 models ($q\le11$, $p\le8$; live for $q\le9$), where the chain stops for $p\equiv2$ mod 4 (6 models), and where $X(\mu)X(\lambda)$ is reducible (11 models) |
 
 Sections 1 and 2 are exact rational, Laurent-polynomial or cyclotomic arithmetic, with nothing searched. Sections 3–5 search
 modulo primes and certify every identity exactly, as on the model pages.
