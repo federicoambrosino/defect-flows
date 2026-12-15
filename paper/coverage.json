@@ -43,10 +43,6 @@
    "status": "argument",
    "note": "leading terms of the checked T-system; not computed separately"
   },
-  "eq:E8-orbits": {
-   "status": "todo",
-   "note": "Coxeter orbits of the E8 roots. The text says that both terms of every relation \\eqref{eq:E8-construction}, \\eqref{eq:T-rel5} were checked to be projections of root identities; the code checks the mass triangles \\eqref{eq:triangle}, \\eqref{eq:triangle2} numerically, not the root identities"
-  },
   "eq:E8-Ysystem": {
    "status": "literature",
    "note": "the standard Y-system of the E8 T-system"

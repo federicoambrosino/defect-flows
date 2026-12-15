@@ -203,8 +203,8 @@ ul.plain li { margin: 4px 0; }
 .pe .ps { font-family: var(--sans); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .pe .ps .note { color: var(--muted); font-size: 13px; }
 .st { padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 11.5px; }
-.st.checked { background: var(--ok-soft); color: var(--ok); }
-.st.definition, .st.argument, .st.literature, .st.numerics { background: #eef0f3; color: var(--muted); }
+.st.linked { background: var(--accent-soft); color: var(--accent); }
+.st.context, .st.definition, .st.argument, .st.literature, .st.numerics { background: #eef0f3; color: var(--muted); }
 .st.todo, .st.unclassified { background: var(--warn-soft); color: var(--warn); }
 a.chk { font-family: var(--mono); font-size: 11.5px; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; background: #fff; }
 a.chk:hover { background: var(--accent-soft); text-decoration: none; }

@@ -37,14 +37,15 @@ MODELS = ["e8", "e7", "outlook"]                     # packages; outlook is buil
 LABEL = {"e8": "E<sub>8</sub> · Ising", "e7": "E<sub>7</sub> · tricritical Ising", "outlook": "§8 · outlook",
          "outlook-series": "§8 · exceptional series", "outlook-m2q": "§8 · M(2,q)",
          "outlook-a22": "§8 · A<sub>2</sub><sup>(2)</sup> chain"}
-OUTLOOK = {"deligne": "outlook-series", "mtwo": "outlook-m2q", "a22": "outlook-a22"}     # section -> page
+OUTLOOK = {"deligne": "outlook-series", "mtwo": "outlook-m2q", "a22": "outlook-a22"}     # first section -> page
+SECTION_PAGE = {**OUTLOOK, "a22ex": "outlook-a22"}                                       # every section -> page
 NAV = ["e8", "e7"] + list(OUTLOOK.values())
 
 def page_of(model, cid):
     """the page that shows a claim: the package's page, or for outlook the page of the claim's section"""
     if model != "outlook": return model
     from outlook.claims import CLAIMS
-    return OUTLOOK[CLAIMS[cid].section]
+    return SECTION_PAGE[CLAIMS[cid].section]
 SCAN_PAIRS = [(8, 8), (8, 1), (8, 7), (8, 2), (8, 6), (8, 3), (8, 5), (1, 1), (1, 7), (1, 2), (1, 6), (1, 3),
               (7, 7), (7, 2), (7, 6), (2, 2)]
 
@@ -70,10 +71,8 @@ def link_to(prefix):
 def clean_title(t):
     """a section title of the paper as KaTeX-renderable text"""
     t = re.sub(r"\\texorpdfstring\{((?:[^{}]|\{[^{}]*\})*)\}\{(?:[^{}]|\{[^{}]*\})*\}", r"\1", t or "")
-    t = re.sub(r"\\(boldmath|unboldmath)\b", "", t)
-    t = re.sub(r"\s*\\cite\{[^}]*\}", "", t)
-    t = t.replace("\\ ", " ").replace("~", " ")
-    return re.sub(r"\s+", " ", t).strip().rstrip(".")
+    t = re.sub(r"\\codechecksection\{[^{}]*\}", "", t)
+    return PR.resolve(PR.prose(t)).rstrip(".")
 
 def display_tex(tex):
     """the LaTeX of an equation of the paper, ready for KaTeX display mode"""
@@ -85,7 +84,7 @@ def cite(lab):
     v = PR.labels().get(lab, {})
     d = {"label": lab, "number": v.get("number"), "kind": v.get("kind")}
     if v.get("tex"): d["tex"] = display_tex(v["tex"])
-    if v.get("caption"): d["caption"] = PR.resolve(v["caption"])
+    if v.get("caption"): d["caption"] = PR.resolve(PR.prose(v["caption"]))
     if v.get("section_titles"): d["where"] = clean_title(v["section_titles"][-1])
     return d
 
@@ -106,10 +105,79 @@ def load_json(path, default):
     return default
 
 def recorded_note(rec):
-    env = rec.get("environment", {})
-    bits = env.get("modulus_bits", "?")
-    return (f"{rec.get('date', 'not recorded')}, python-flint {env.get('python_flint', '?')}, "
-            + (f"{bits}-bit primes" if isinstance(bits, int) else "exact arithmetic")) if rec.get("date") else "no recorded outputs yet"
+    if not rec.get("results"):
+        return "no recorded outputs yet"
+    if rec.get("partial") or not rec.get("source_sha256"):
+        return "partial or legacy recording, see individual cards"
+    env = rec["environment"]
+    return f"{rec['date']}, python-flint {env['python_flint']}, SHA-256 {rec['source_sha256'][:12]}"
+
+
+def require_release(model, rec):
+    """Reject incomplete runs, mixed sources, bad results and changed parameters."""
+    from run_all import PACKAGES, source_sha256
+    from importlib import import_module
+    claims = import_module(PACKAGES[model] + ".claims").CLAIMS
+    results = rec.get("results", {})
+    digest = source_sha256(model)
+    if (set(results) != set(claims) or rec.get("partial", True) or rec.get("source_sha256") != digest
+            or not rec.get("date") or not rec.get("environment") or rec.get("selected") is not None
+            or (model == "e8" and not rec.get("node4"))):
+        raise ValueError(f"Missing, partial or stale {model} run. Run python run_all.py --node4 --record")
+    for cid, claim in claims.items():
+        item = results[cid]
+        stamp = item.get("provenance", {})
+        if (item.get("ok") is not True or item.get("id") != cid or stamp.get("parameters") != claim.params
+                or any(stamp.get(k) != rec.get(k) for k in
+                       ("source_sha256", "date", "environment", "commit", "dirty", "selected", "node4"))
+                or not any(i["kind"] == "check" for i in item["items"])
+                or any(i["ok"] is not True for i in item["items"] if i["kind"] == "check")):
+            raise ValueError(f"Invalid or mixed recording for {model}/{cid}")
+
+
+def evidence(module, cid):
+    """Describe the calculation on this card separately from its paper references."""
+    pkg = module.split("/")[0]
+    if pkg == "e8defects":
+        if cid.startswith("c") and cid[1:].isdigit():
+            return "Exact maps for proposed rotations"
+        if cid in {"spectra", "pf", "angles", "poles"}:
+            return "Numerical comparison"
+        if cid in {"generic", "ginv"}:
+            return "Exact algebra and numerical samples"
+        if cid in {"towers", "march", "couplings", "appendix"}:
+            return "Exact algebra and numerical comparisons"
+        if cid in {"scan81", "scan88", "orbits", "frieze", "uv", "fund"}:
+            return "Finite calculation"
+        if cid in {"commute", "groebner", "a22", "t0", "fusion11"}:
+            return "Polynomial identity"
+        return "Exact maps and invariants"
+    if pkg == "e7defects":
+        if cid in {"masses", "triangles", "cat"}:
+            return "Numerical comparison"
+        if cid in {"scan71", "scan77"}:
+            return "Finite scan and modular bounds"
+        if cid in {"jsym", "d2", "towers", "data"} or cid.startswith("c") and cid[1:].isdigit():
+            return "Exact algebra and numerical comparisons"
+        if cid == "comm":
+            return "Generic isomorphism"
+        if cid in {"quartic", "frieze"}:
+            return "Exact Laurent calculation"
+        return "Exact maps and invariants"
+    if cid == "deligne":
+        return "All classical ranks and exceptional data"
+    if cid == "rates":
+        return "Certified intervals for the stated seed"
+    if cid in {"gen4", "gen5"}:
+        return "Rational identity with exclusions"
+    if cid == "closed":
+        return "17 models · general truncation conjectural"
+    if cid == "scan":
+        return "Polynomial identity in 11 models"
+    if cid.startswith(("m", "b")) and "_" in cid:
+        return "Exact maps in one row model"
+    return "Finite calculation for the listed inputs"
+
 
 def claims_payload(CLAIMS, SECTIONS, results, module):
     link = link_to("../paper/index.html")
@@ -118,7 +186,7 @@ def claims_payload(CLAIMS, SECTIONS, results, module):
         claims[cid] = {"id": cid, "title": PR.resolve(c.title, link=link), "statement": PR.resolve(c.statement, math=True),
                        "paper": [cite(lab) for lab in c.paper], "how": PR.resolve(c.how, link=link),
                        "live": c.live, "cost": c.cost, "section": c.section, "source": claim_source(c),
-                       "module": module, "recorded": results.get(cid)}
+                       "module": module, "evidence": evidence(module, cid), "recorded": results.get(cid)}
     sections = [dict(s, title=PR.resolve(s["title"]), intro=PR.resolve(s["intro"], link=link),
                      claims=[cid for cid, c in CLAIMS.items() if c.section == sid]) for sid, s in SECTIONS.items()]
     return claims, sections
@@ -171,14 +239,14 @@ def meta(rec, model, large_note):
             "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "large_note": large_note, "run_cmd": f"python run_all.py --model {model}"}
 
-CERTIFY = ("Every identity a statement rests on is then proved exactly: denominators cleared, coefficients bounded by $B$, "
-           "vanishing checked modulo independent primes until their product exceeds $2B$. A wrong search can only cause a retry.")
+CERTIFY = ("Map identities are certified exactly. We clear denominators, bound coefficients by $B$ and check "
+           "vanishing modulo independent primes until their product exceeds $2B$. Other cards state their own scope.")
 
 def method_box(search, rec_note, certify=CERTIFY, search_title="Search"):
     return f'''        <div class="method">
           <div><b>{search_title}</b>{search}</div>
           <div><b>Certify</b>{certify}</div>
-          <div><b>Run</b>The outputs shown were recorded with the native code ({rec_note}). <em>Run</em> re-executes a check in
+          <div><b>Run</b>A pass applies to the inputs and method on that card. Outputs were recorded with the native code ({rec_note}). <em>Run</em> re-executes a check in
             your browser: Pyodide (Python in WebAssembly) with numpy and python-flint, started on first use. If it does not
             start from a page opened from disk, serve the folder (<code>python3 -m http.server</code> in <code>site/</code>).</div>
         </div>'''
@@ -309,13 +377,12 @@ def build_e8(args, out_dir):
     texts = {
         "title": "The E8 T-system from perturbed Ising defects — interactive companion",
         "h1": "The E<sub>8</sub> T-system from perturbed Ising defects",
-        "sub": f"Interactive companion to §\\ref{{sec:E8_1}} and §\\ref{{sec:E8_2}} of {PAPER}. Every statement below comes with "
-               "the Python code that checks it, and cites the equation of the paper it checks.",
+        "sub": f"Interactive companion to §\\ref{{sec:E8_1}} and §\\ref{{sec:E8_2}} of {PAPER}. Each card comes with "
+               "the Python code that checks it, with links to related equations.",
         "intro": '''        <p class="lead intro">Section \\ref{sec:E8_1} of the paper builds eight defects of the $(1,2)$-perturbed Ising model from
           $\\mathcal D_{1+\\sigma}(\\lambda)$ by seven fusing relations, shows that $T_a(u)=\\mathcal D_{X_a}(\\zeta^{u/2}\\lambda)$ satisfy the
           $E_8$ T-system, and reads off the masses of Zamolodchikov's $E_8$ theory; section \\ref{sec:E8_2} derives the sub-leading
-          asymptotics from it. This page lists every computational statement of these sections, each with the code that checks
-          it and the output of that code. The numbers next to each check are the equations of the paper it checks; the
+          asymptotics from it. Each card shows a calculation, its scope and its output. The rotations are inputs to the construction. The numbers next to each check are related paper references. The
           <a href="../paper/index.html">paper → code</a> page goes the other way.</p>
 ''' + method_box("Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra "
                  "modulo primes $p\\equiv1$ mod 32, at the 16 roots of $x^{16}+1$, and lifted to exact matrices over $\\mathbb Q(e^{i\\pi/16})$.", note) + '''
@@ -438,15 +505,15 @@ def build_e7(args, out_dir):
     texts = {
         "title": "The E7 T-system from perturbed tricritical Ising defects — interactive companion",
         "h1": "The E<sub>7</sub> T-system from perturbed tricritical Ising defects",
-        "sub": f"Interactive companion to §\\ref{{sec:E7}} of {PAPER}. Every statement below comes with the Python code that "
-               "checks it, and cites the equation of the paper it checks.",
+        "sub": f"Interactive companion to §\\ref{{sec:E7}} of {PAPER}. Each card comes with the Python code that "
+               "checks it, with links to related equations.",
         "intro": '''        <p class="lead intro">For the tricritical Ising model perturbed by $\\epsilon=\\phi_{1,2}$, the defect $\\mathcal D_\\sigma(\\lambda)$
           generates by fusion seven indecomposable perturbed defects $T_1,\\dots,T_7$, one for each node of $E_7$. With
           $T_a(u)$ the defect with every coupling rotated by $e^{i\\pi u/20}$ and $J=\\mathcal D_{\\epsilon''}$, they satisfy the twisted
           level-2 T-system $T_a(u+1)T_a(u-1)=J^{\\,n_a}+\\prod_bT_b(u)^{I_{ab}}$, and the IR free energies are the masses of the $E_7$
-          scattering theory. This page lists every computational statement behind that, each with the code that checks it,
+          scattering theory. The cards show the scope and results of the individual calculations,
           and the sub-leading asymptotics that the twisted T-system implies (the supplemental material of §\\ref{sec:conclusions}). The numbers next to
-          each check are the equations of the paper it checks; the <a href="../paper/index.html">paper → code</a> page goes
+          each check are related paper references. The <a href="../paper/index.html">paper → code</a> page goes
           the other way.</p>
 ''' + method_box("Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra "
                  "modulo primes $p\\equiv1$ mod 40, at the 16 roots of $\\Phi_{40}$, and lifted to exact matrices over $\\mathbb Q(e^{i\\pi/20})$.", note) + '''
@@ -488,12 +555,12 @@ def outlook_towers():
                                 "larger $\\mathrm{Re}\\,\\mathcal E_b$ means more suppressed",
                          lead="a_s", leadref="eq:concl-Fib", red="e^{-2\\pi i\\alpha}a_s",
                          redtext="the same exponential continued once around $\\lambda=0$, leading next to $\\theta=2\\pi$",
-                         tcsa="", extra=" Every exponential is one monomial of an $F$-polynomial and has IR defect "
+                         tcsa="", extra=" Each monomial contributes a term with IR defect "
                                         "$\\mathcal D_1$; for $q=11$ a few appear twice ($2\\mathcal D_1$), see (distinct)."),
                      TOWER_BOX[1].format(what="model and defect", value="$b/a_s$", hover="its IR defect")],
         "summary": "Towers: " + ", ".join(f"{k.replace('  ', ' ')} {v}" for k, v in n.items()) +
                    ". Computed by outlook/cluster.py (plot_data) from the F-polynomials checked by (fpoly) and (rates).",
-        "legend_title": "every tower has IR defect D<sub>1</sub>",
+        "legend_title": "each term contributes D<sub>1</sub> before collecting equal rates",
         "annotation": "Drag to rotate; the buttons on the right give the exact (orthographic) projections.<br>"
                       "Click a legend entry to hide or show those towers, double-click to show only them."})
     return T
@@ -502,33 +569,33 @@ OUTLOOK_TEXT = {
     "deligne": dict(
         h1="The exceptional series",
         title="§8: the exceptional series and the adjoint coset field — interactive companion",
-        lead="Why the fundamental defects of the $E_8$ and $E_7$ pages are $\\mathcal D_{1+\\sigma}$ and $\\mathcal D_{1+\\epsilon}$: "
-             "in the coset $(G)_1\\times(G)_1/(G)_2$ the adjoint field is $\\phi_{1,2}$ or $\\phi_{2,1}$ of a minimal model "
+        lead="A proposed explanation for the two fundamental defects $\\mathcal D_{1+\\sigma}$ and $\\mathcal D_{1+\\epsilon}$: "
+             "in the coset $(G)_1\\times(G)_1/(G)_2$ the level-two null-vector condition holds "
              "exactly on the exceptional series \\eqref{eq:concl-dimg}. With the $D$-series members and the intermediate "
              "algebras of Landsberg and Manivel.",
-        compute="Each statement is a finite computation, run for every simple Lie algebra up to rank 12 and the intermediate "
-                "algebras; nothing is searched.",
+        compute="The dimension test uses polynomial identities at all classical ranks. The other cards give the "
+                "range of each calculation.",
         certify="Exact rational arithmetic throughout.",
     ),
     "mtwo": dict(
         h1="$\\phi_{1,3}$ in $M(2,q)$", h1_html="φ<sub>1,3</sub> in <i>M</i>(2,<i>q</i>)",
         title="§8: φ1,3 in M(2,q): friezes, triangulations, F-polynomials and towers — interactive companion",
-        lead="The sub-leading solution of $\\phi_{1,3}$ in $M(2,q)$, solved completely: the number of exponentials in each "
+        lead="The sub-leading solution of $\\phi_{1,3}$ in $M(2,q)$, for a specified seed. The number of terms with multiplicity in each "
              "sector is a Conway–Coxeter frieze \\eqref{eq:concl-Fib} (the frieze of a triangulation of the $q$-gon), the "
-             "exponentials themselves are the monomials of $F$-polynomials of type $A_{q-3}$, and their rates are drawn as "
-             "plots and as towers in 3d.",
-        compute="Each statement is a finite computation, run for every $q$ in the stated range ($q\\le21$); nothing is searched.",
+             "exponentials themselves are obtained from $F$-polynomials of type $A_{q-3}$. Their rates are "
+             "shown as plots and as towers in 3d.",
+        compute="Finite calculations in the stated ranges, including the multiplicity formula through odd $q=101$.",
         certify="Integer Laurent polynomials (FLINT) for the friezes and $F$-polynomials; cyclotomic integers for comparing "
-                "exponents. Only the plots use floating point.",
+                "exponents. Arb intervals certify the signs. The plots are numerical.",
     ),
     "a22": dict(
         h1="The $A_2^{(2)}$ chain in $M(p,q)$", h1_html="The A<sub>2</sub><sup>(2)</sup> chain in <i>M</i>(<i>p</i>,<i>q</i>)",
         title="§8: the A2(2) chain of φ1,2 in M(p,q) — interactive companion",
-        lead="The fusion chain \\eqref{eq:concl-A22} of $X=\\mathcal D_{(1,1)+(1,2)}$ for $\\phi_{1,2}$ in $M(p,q)$: what one "
-             "exact computation over $\\mathbb Q(A)$ proves in every model, the closed relation of degree $q-1$ on $X$ "
-             "alone (the cubic of Ising, the quartic of tricritical Ising, and one for each example), and the whole chain "
-             "with its truncation model by model.",
-        compute="Maps are found modulo primes, as on the $E_8$ and $E_7$ pages.",
+        lead="The fusion chain \\eqref{eq:concl-A22} of $X=\\mathcal D_{(1,1)+(1,2)}$ for $\\phi_{1,2}$ in $M(p,q)$, in two parts: "
+             "<a href='#sec-a22'>the general story</a>, with what holds in every model and the closed relation of degree $q-1$ on $X$ alone, and "
+             "<a href='#sec-a22ex'>the examples</a>, the whole chain worked out in 21 models.",
+        compute="The reducibility scan computes a determinant directly over the cyclotomic field. "
+                "For the fusion sequences we search for maps modulo primes, as on the $E_8$ and $E_7$ pages.",
         certify="Every identity is then verified exactly over $\\mathbb Q(\\zeta_{4q})$ or, for generic $A$, over "
                 "$\\mathbb Q(A)$; the closed relations are polynomial identities over $\\mathbb Z$.",
     ),
@@ -546,8 +613,8 @@ def build_outlook(args, out_dir):
     pages = {}
     for sid, page in OUTLOOK.items():
         T = OUTLOOK_TEXT[sid]
-        secs = [x for x in sections_all if x["id"] == sid]
-        claims = {cid: claims_all[cid] for cid in secs[0]["claims"]}
+        secs = [x for x in sections_all if SECTION_PAGE[x["id"]] == page]
+        claims = {cid: claims_all[cid] for x in secs for cid in x["claims"]}
         # claims.py imports every module, so every page ships the whole package (the worker installs it)
         lib = library("outlook", common + ["deligne.py", "cluster.py", "a22runs.py"] + a22files)
         data = {"meta": meta(rec, "outlook", ""), "config": config(args, "outlook"), "sections": secs, "claims": claims,
@@ -557,8 +624,8 @@ def build_outlook(args, out_dir):
         others = " and ".join(f'<a href="../{OUTLOOK[o]}/index.html">{OUTLOOK_TEXT[o]["h1"]}</a>' for o in OUTLOOK if o != sid)
         texts = {
             "title": T["title"], "h1": T.get("h1_html", T["h1"]),      # the page heading is not typeset
-            "sub": f"Interactive companion to §\\ref{{sec:conclusions}} of {PAPER}. Every statement below comes with the "
-                   "Python code that checks it, and cites the equation of the paper it checks.",
+            "sub": f"Interactive companion to §\\ref{{sec:conclusions}} of {PAPER}. Each card comes with the "
+                   "Python code that checks it, with links to related equations.",
             "intro": f'        <p class="lead intro">{T["lead"]} The other parts of §\\ref{{sec:conclusions}}: {others}.</p>\n'
                      + method_box(T["compute"], note, search_title="Compute", certify=T["certify"]),
             "build_info": (f"Built {data['meta']['built']} from outlook (section {sid}); {nrec} of {len(claims)} checks "
@@ -576,8 +643,8 @@ def build_outlook_hub(out_dir, args, stats):
     """site/outlook/index.html: the three §8 pages as cards (as on the landing page); a link to #claim-x or #sec-x of the
     former single page goes to its new page"""
     from outlook.claims import CLAIMS
-    where = {cid: OUTLOOK[c.section] for cid, c in CLAIMS.items()}
-    secs = {f"sec-{s}": p for s, p in OUTLOOK.items()}
+    where = {cid: SECTION_PAGE[c.section] for cid, c in CLAIMS.items()}
+    secs = {f"sec-{s}": p for s, p in SECTION_PAGE.items()}
     navlinks = nav("outlook").replace('href="../', 'href="../')
     html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -609,7 +676,7 @@ def build_outlook_hub(out_dir, args, stats):
   <div class="cards">
 {outlook_cards(stats, "../")}  </div>
   <p class="papernote"><a href="../paper/index.html#sec-sec:conclusions"><b>Paper → code</b></a>: every equation of
-    §\\ref{{sec:conclusions}} with the checks that test it.</p>
+    §\\ref{{sec:conclusions}} with links to related calculations.</p>
 </div>
 </body></html>
 """
@@ -708,7 +775,7 @@ def build_landing(out_dir, stats, args, coverage=None):
 # ----------------------------------------------------------------------------------------------
 # paper -> code
 # ----------------------------------------------------------------------------------------------
-STATUS_TEXT = {"checked": "checked", "definition": "definition", "argument": "argument in the text",
+STATUS_TEXT = {"linked": "linked", "context": "context", "definition": "definition", "argument": "argument in the text",
                "literature": "known result", "numerics": "TCSA numerics", "todo": "not checked yet",
                "unclassified": "unclassified"}
 
@@ -717,7 +784,7 @@ def coverage_summary(r):
     from collections import Counter
     cnt = Counter(x["status"] for x in r["rows"])
     open_ = cnt["todo"] + cnt["unclassified"]
-    return (f"{cnt['checked']} of {len(r['rows'])} checked, {len(r['rows']) - cnt['checked'] - open_} with nothing to compute"
+    return (f"{cnt['linked']} of {len(r['rows'])} linked to calculations, {len(r['rows']) - cnt['linked'] - open_} classified separately"
             + (f", {open_} not checked yet" if open_ else ""))
 
 def build_paper(out_dir, args):
@@ -736,7 +803,7 @@ def build_paper(out_dir, args):
         if row.get("tex"):
             return f'<div class="eq">$$ {e(display_tex(row["tex"]))} $$</div>'
         if row.get("caption"):
-            return f'<div class="cap">{PR.resolve(row["caption"], link=link)}</div>'
+            return f'<div class="cap">{PR.resolve(PR.prose(row["caption"]), link=link)}</div>'
         return ""
 
     def entry(row, show_where=False):
@@ -758,15 +825,16 @@ def build_paper(out_dir, args):
     for sc in cfg["scope"]:
         sec = L[sc["section"]]
         rows = [x for x in r["rows"] if sc["section"] in x["sections"] and x["model"] == sc["model"]]
-        if not rows: continue
         groups = OrderedDict()
         for x in rows:
             depth = x["sections"].index(sc["section"])
             sub = x["section_titles"][depth + 1] if len(x["section_titles"]) > depth + 1 else ""
             groups.setdefault(sub, []).append(x)
         model_link = f'<a href="../{sc["model"]}/index.html">{LABEL[sc["model"]]} page</a>'
-        parts.append(f'<h2 id="sec-{e(sc["section"], quote=True)}">§{sec["number"]} {e(clean_title(sec.get("title", "")))}'
+        parts.append(f'<h2 id="sec-{e(sc["section"], quote=True)}"><span id="{e(sc["section"], quote=True)}"></span>§{sec["number"]} {e(clean_title(sec.get("title", "")))}'
                      f' <span class="mlink">{model_link}</span></h2>')
+        if not rows:
+            parts.append('<p class="intro">This section has no separately labelled equations, figures or tables.</p>')
         for sub, xs in groups.items():
             if sub: parts.append(f'<h3>{e(clean_title(sub))}</h3>')
             parts += [entry(x) for x in xs]
@@ -774,23 +842,41 @@ def build_paper(out_dir, args):
     # labels outside the scope that checks cite
     in_scope = {x["label"] for x in r["rows"]}
     other = OrderedDict()
+    context = {lab for note in cfg["notes"].values() for lab in PR.refs_in(note.get("note"))}
     for m in COV.PACKAGES:
-        for cid, c in COV.claims(m)[0].items():
+        claims, sections = COV.claims(m)
+        for sec in sections.values():
+            context.update(PR.refs_in(sec["intro"], sec["title"]))
+        for cid, c in claims.items():
+            context.update(PR.refs_in(c.how, c.title, c.statement))
             for lab in c.paper:
                 if lab not in in_scope and lab in L:
                     other.setdefault(lab, []).append((m, cid))
+    # Explanatory references in notes and introductions need actual anchors too.
+    # So do the references in the captions shown on the page, including those of the entries added here.
+    pending = context | in_scope | set(other)
+    seen = set()
+    while pending:
+        lab = pending.pop()
+        if lab in seen or lab not in L: continue
+        seen.add(lab)
+        if lab not in in_scope: other.setdefault(lab, [])
+        pending.update(PR.refs_in(L[lab].get("caption")))
     orows = []
     for lab in sorted(other, key=lambda k: (L[k]["line"])):
         v = L[lab]
         if v["kind"] == "section":
             continue
         orows.append(entry({"label": lab, "number": v["number"], "kind": v["kind"], "tex": v.get("tex"),
-                            "caption": v.get("caption"), "status": "checked", "claims": other[lab],
+                            "caption": v.get("caption"), "status": "linked" if other[lab] else "context", "claims": other[lab],
                             "section_titles": [f'§{L[v["sections"][-1]]["number"]} ' + clean_title(L[v["sections"][-1]].get("title", ""))]
                                               if v["sections"] else v["section_titles"]}, show_where=True))
     beyond = "".join(f'<li>{chk(m, cid)} {PR.resolve(t, link=link)}</li>' for m, cid, t in r["beyond"])
     secs_cited = sorted({lab for lab in other if L[lab]["kind"] == "section"}, key=lambda k: L[k]["line"])
-    sec_list = "".join(f'<li>§{L[lab]["number"]} {e(clean_title(L[lab].get("title", "")))}: '
+    anchors = {sc["section"] for sc in cfg["scope"]}
+    def section_id(lab):
+        return "" if lab in anchors else f' id="{e(lab, quote=True)}"'
+    sec_list = "".join(f'<li{section_id(lab)}>§{L[lab]["number"]} {e(clean_title(L[lab].get("title", "")))} '
                        + " ".join(chk(m, c) for m, c in other[lab]) + "</li>" for lab in secs_cited)
 
     p = r["paper"]
@@ -815,15 +901,14 @@ def build_paper(out_dir, args):
 <header class="top"><div class="wrap"><div>
   <nav class="sitenav">{nav("paper")}</nav>
   <h1>Paper → code</h1>
-  <div class="sub">Every equation, table and figure of {scope_txt} of {PAPER}, with the checks that test it.</div>
+  <div class="sub">Every equation, table and figure of {scope_txt} of {PAPER}, with links to related calculations.</div>
 </div></div></header>
 <main class="wrap paper-main">
-  <p class="lead">Each entry is the equation as it is printed in the paper, its number, and either the checks on the
-    $E_8$ and $E_7$ pages that test it, or why there is nothing to compute. A check is a link: it opens the card with the
-    statement, the Python code and its output, which can be re-run in the browser. In total: {summary}.</p>
-  <p class="meta">Paper source: <code>{e(p.get("file", ""))}</code>, commit <code>{e(p.get("commit", "")[:7])}</code>
-    ({e((p.get("date") or "")[:10])}, {e(p.get("author", ""))}). Numbers are taken from the compiled paper; see
-    <code>paper/extract_labels.py</code>.</p>
+  <p class="lead">A link identifies a calculation that cites the item. Read its scope and assumptions to see
+    which part of the statement it supports. {summary}.</p>
+  <p class="meta">The main TeX source <code>{e(p.get("file", ""))}</code> has SHA-256
+    <code style="overflow-wrap:anywhere">{e(p.get("sha256", "unavailable"))}</code>.
+    Numbers come from the compiled paper via <code>paper/extract_labels.py</code>.</p>
   {f'<div class="open"><b>Not checked yet</b><ul>{open_items}</ul></div>' if open_items else ''}
   {''.join(parts)}
   <h2 id="other">Other places in the paper that the checks use</h2>
@@ -845,6 +930,7 @@ document.addEventListener("DOMContentLoaded", function () {{
 </body>
 </html>
 """
+    html = "\n".join(line.rstrip(" \t") for line in html.split("\n"))
     os.makedirs(os.path.join(out_dir, "paper"), exist_ok=True)
     with open(os.path.join(out_dir, "paper", "index.html"), "w", encoding="utf-8") as f: f.write(html)
     print(f"wrote site/paper/index.html ({len(r['rows'])} entries in scope: {summary})")
@@ -860,7 +946,13 @@ def main():
     ap.add_argument("--katex-url", default=KATEX_URL)
     ap.add_argument("--plotly-url", default=PLOTLY_URL)
     ap.add_argument("--flint", default=None, help="comma-separated micropip specs/URLs for python-flint")
+    ap.add_argument("--release", action="store_true", help="require complete passing recordings for current sources")
     args = ap.parse_args()
+    if args.release:
+        if args.model != "all":
+            ap.error("--release builds all models together")
+        for model in MODELS:
+            require_release(model, load_json(os.path.join(ROOT, "recorded", model, "results.json"), {}))
     stats_path = os.path.join(ROOT, "recorded", "pages.json")            # claim counts per page, for the landing page
     stats = load_json(stats_path, {})
     for m in (MODELS if args.model == "all" else [args.model]):

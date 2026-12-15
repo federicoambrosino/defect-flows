@@ -16,11 +16,14 @@ import flint
 
 from .arith import QW, QMat, ONE, ZETA, SQRT2
 from .quiver import Rep, ARROWS, VNAME, fuse, fuse_all, fundamental, unit, channels_latex, content_latex
-from .morphisms import find_ses, find_iso, find_isomorphism, hom_dim, verify_identity
+from .morphisms import find_ses, find_iso, find_isomorphism, hom_dim, verify_identity, verify_iso
 from .pretty import qw_latex, mat_latex, defect_latex, coupling_latex
 from .e8 import (NBR, NBR_ORDER, CONTENT, MASS_INDEX, MASS_CLOSED, PARITY, E8_EDGES,
                  masses, fusing_angle_ok)
 from .report import Report
+
+if not __debug__:
+    raise RuntimeError("E8 certificates require Python assertions. Run without -O or -OO.")
 
 # ----------------------------------------------------------------------------------------------
 # registry
@@ -56,7 +59,10 @@ class Context:
     def require(self, *nodes):
         for a in nodes:
             if a not in self.T:
-                CLAIMS[PROVIDER[a]].fn(self, Report(echo=False))
+                report = Report(echo=False)
+                CLAIMS[PROVIDER[a]].fn(self, report)
+                if not report.ok or a not in self.T:
+                    raise AssertionError(f"construction of node {a} failed")
 
 def D(node, u=None):
     """LaTeX symbol of the defect at a node, D_{content}(zeta^{u/2} lambda)"""
@@ -74,7 +80,7 @@ section("fusion", "Defects as quiver representations, and their fusion",
     r"$t_1=h_{\sigma1}h_{1\sigma}$ and $t_\epsilon=h_{\sigma\epsilon}h_{\epsilon\sigma}$. "
     r"Fusion is the operation \eqref{fusion_couplings} on representations. If $0\to S\to Z\to Q\to0$ is exact, the arrows of $Z$ are block "
     r"triangular in an adapted basis and $\mathcal D_Z=\mathcal D_S+\mathcal D_Q$: every fusing relation on this page is "
-    r"established as an exact sequence. All computations are exact over $K=\mathbb Q(w)$, $w=\zeta^{1/2}=e^{i\pi/16}$.")
+    r"established as an exact sequence. The map certificates use exact arithmetic over $K=\mathbb Q(w)$, $w=\zeta^{1/2}=e^{i\pi/16}$.")
 
 @claim("fund", "fusion", "The fundamental defect, rotations of the coupling, and homogeneity",
        r"\begin{gathered}\mathcal D_{1+\sigma}(\lambda):\ V=(\mathbb C,\mathbb C,0),\ h_{1\sigma}=1,\ h_{\sigma1}=\lambda,\\"
@@ -143,6 +149,55 @@ def t0(ctx, out):
         out.check(rf"$t_1=\Lambda\,t_1^{{(0)}}$ and $t_\epsilon=\Lambda\,t_\epsilon^{{(0)}}$ at $\lambda={lam}$",
                   (t1 - t10.scale(Lam)).is_zero() and (te - te0.scale(Lam)).is_zero())
 
+@claim("appendix", "fusion", "Both changes of basis in Appendix B",
+       r"U_1^{-1}t_i^{(0)}U_1=t_i^{(1)},\qquad U_2t_i^{(0)}=t_i^{\rm rev}U_2",
+       paper=("sim_tr1", "sim_tr2", "t1teps0"),
+       how=r"Fuse at the two centred couplings in both orders. Eliminate the square root $T$ "
+           r"using $T^2=\tau$ and check the two intertwining equations for each invertible matrix. "
+           r"The radical equations are exact. Numerical signs only identify the branches.")
+def appendix(ctx, out):
+    w = QW.w
+    z=w(2)
+    I=w(8)
+    h=w(4)+w(-4)
+    sn=(z-w(-2))/(2*I)
+    a=h*(z+w(-2))/2
+    cos=(w(1)+w(-1))/2
+    tau=2*(a-1)  # T^2 = tau, T positive
+    def mat(a,b,c,d,f=1):return QMat.from_entries([[a,b],[c,d]]).scale(QW(1)*f)
+    def det(A):return A.entry(0,0)*A.entry(1,1)-A.entry(0,1)*A.entry(1,0)
+    def equal(A,B):assert (A-B).is_zero()
+    def loops(lam,mu):
+        return fuse(fundamental(lam), fundamental(mu)).to_paper_gauge().loops_sigma()
+    A,B=loops(w(-1),w(1))
+    C,D=loops(w(1),w(-1))
+    equal(A,mat(z+h/2,z+h/2,1+z/h,1+z/h,w(-1)))
+    equal(B,mat(1,I,w(-6),z,w(-1)/(2*h)))
+    equal(C,mat(w(-2)+h/2,w(-2)+w(-4)/h,1+z/h,1+w(-2)/h,w(1)))
+    equal(D,mat(1,w(4),w(-6),w(-2),w(1)/(2*h)))
+    out.check("Both orders agree entry by entry and the reversed epsilon loop has rank one",
+              det(D) == 0 and not D.is_zero())
+    u=(2*z+h)/(2+z*h)
+    kappa=cos/((2*a-1)*h)
+    k=-kappa*(1+u)/(B.entry(0,0)-B.entry(0,1)+B.entry(1,0)-B.entry(1,1))
+    r2=k*k*tau
+    den=-5+I+4*w(10)+2*I*h-z*h+2*h*w(14)
+    b=w(-6)*(60-16*h+(44-21*h)/sn)/(den*den)
+    # U1=U0 diag(1,T). Conjugate the target by diag(1,T) so both equations are over Q(w).
+    U0=mat(u,k,1,-k)
+    equal(A*U0,U0*mat((2+h)*cos,0,0,0))
+    equal(B*U0,U0*mat(1,-1,-tau,tau,kappa))
+    out.check("First change of basis and its fourth-root equation", det(U0) != 0 and r2*r2 == b)
+    c=(D.entry(0,0)-B.entry(0,0))/(B.entry(1,0)-D.entry(0,1))
+    V=mat(1,c,c,z)
+    assert det(V)!=0
+    assert c*c==w(-30)*(2-h-h*sn)
+    equal(V*A,C*V)
+    equal(V*B,D*V)
+    out.check("Second change of basis and its square-root equation", det(V) != 0 and c*c == w(-30)*(2-h-h*sn))
+    root = k.to_complex() * tau.to_complex().real**0.5
+    out.check("Numerical branch markers", root.real > 0 > root.imag and (c*w(15)).to_complex().real > 0)
+
 @claim("commute", "fusion", "The defects commute",
        r"\begin{gathered}\mathcal D_{1+\sigma}(\lambda)\mathcal D_{1+\sigma}(\mu)\cong\mathcal D_{1+\sigma}(\mu)\mathcal D_{1+\sigma}(\lambda)"
        r"\ \text{ for }\ \mu/\lambda\notin\{\zeta^{\pm1},\zeta^{\pm6}\},\\ [\mathcal D_{1+\sigma}(\lambda),\mathcal D_{1+\sigma}(\mu)]=0\end{gathered}",
@@ -184,17 +239,28 @@ section("construction", "Eight defects from seven fusing relations",
     r"not pivot rows of the embedding $\phi$. The matrices are shown at the reference coupling $\lambda=1$ in the "
     r"unitary gauge; $\mathcal D_a(\lambda)$ is obtained by multiplying the arrows into $\sigma$ by $\lambda$.")
 
-def _report_construction(out, ses, node):
-    Z, S, Q = ses.Z, ses.S, ses.Q
+def _verify_sequence(ses, S, Z, label):
+    # Bind the returned maps to this product and the requested subobject.
+    if ses is None or ses.S is not S or ses.Z is not Z:
+        raise AssertionError(f"{label}: missing exact sequence or wrong endpoints")
+    return ses.verify(label) is True
+
+def _construct(ctx, out, node, S, Z):
+    label = f"c{node}"
+    ses = find_ses(S, Z, label)
+    exact = _verify_sequence(ses, S, Z, label)
+    Q = ses.Q
     ch = channels_latex(Z)
     out.math(r"\quad ".join(ch[u] for u in range(3)),
              f"fused representation $Z$, dimension vector ${tuple(Z.dims)}$; channels $(c,d)$ stand for $V'_c\\otimes V''_d$")
-    out.check(r"$\mathrm{Hom}(S,Z)\cong\mathbb C$: the embedding is unique", True,
-              "modular dimension 1 at all roots (an upper bound) and a certified exact embedding")
-    out.check(r"the exact sequence $0\to S\to Z\to Q\to0$ is certified", True,
+    out.check(r"$\mathrm{Hom}(S,Z)\cong\mathbb C$: the embedding is unique up to scale",
+              exact and hom_dim(S, Z) == 1, "modular upper bound and an exact embedding")
+    out.check(r"the exact sequence $0\to S\to Z\to Q\to0$ is certified", exact,
               f"{ses.identities} exact identities; {ses.nprimes} search prime(s)")
     out.check(f"the quotient has UV content ${content_latex(CONTENT[node])}$", Q.dims == CONTENT[node],
               f"dimension vector {Q.dims}")
+    if not out.ok:
+        return
     phis = [rf"\phi_{{{VNAME[v]}}}={mat_latex(ses.phi[v], 12, 12)}" for v in range(3) if S.dims[v]]
     if phis and max(Z.dims) <= 12:
         out.math(r",\qquad ".join(phis), r"the embedding $\phi:S\to Z$ (normalised: first non-zero entry $=1$)")
@@ -207,6 +273,9 @@ def _report_construction(out, ses, node):
     tr = lambda M: sum((M.entry(i, i) for i in range(M.m)), QW(0))
     out.math(rf"\mathrm{{tr}}\,t_1={qw_latex(tr(t1))},\qquad \mathrm{{tr}}\,t_\epsilon={qw_latex(tr(te))}",
              "gauge-invariant loop traces (unitary gauge)")
+    # Only verified quotients may become inputs to later claims.
+    ctx.T[node] = Q.named(f"X{node}")
+    ctx.ses[node] = ses
 
 @claim("c7", "construction", "Node 7 from two fundamental defects",
        r"\mathcal D_{1+\sigma}(\zeta^{1/2}\lambda)\,\mathcal D_{1+\sigma}(\zeta^{-1/2}\lambda)=\mathcal D_1+\mathcal D_{1+2\sigma+\epsilon}(\lambda)",
@@ -214,10 +283,7 @@ def _report_construction(out, ses, node):
 def c7(ctx, out):
     X = ctx.X                                       # D_{1+sigma} at lambda = 1
     Z = fuse(X.shift(+1), X.shift(-1))              # D(zeta^{1/2} lambda) D(zeta^{-1/2} lambda)
-    ses = find_ses(unit(), Z, "c7")                 # embedding of D_1, quotient, certificate
-    ctx.T[7] = ses.Q.named("X7")                    # the quotient defines D_{1+2sigma+eps}
-    ctx.ses[7] = ses
-    _report_construction(out, ses, 7)
+    _construct(ctx, out, 7, unit(), Z)
 
 @claim("c6", "construction", "Node 6",
        r"\mathcal D_{1+\sigma}(\zeta\lambda)\,\mathcal D_{1+2\sigma+\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_{1+\sigma}(\zeta^{-1}\lambda)+\mathcal D_{2+3\sigma+3\epsilon}(\lambda)",
@@ -226,10 +292,7 @@ def c6(ctx, out):
     ctx.require(7)
     X, T7 = ctx.X, ctx.T[7]
     Z = fuse(X.shift(+2), T7.shift(-1))             # D(zeta lambda) D_{121}(zeta^{-1/2} lambda)
-    ses = find_ses(X.shift(-2), Z, "c6")            # sub-defect D(zeta^{-1} lambda)
-    ctx.T[6] = ses.Q.named("X6")                    # defines D_{2+3sigma+3eps}
-    ctx.ses[6] = ses
-    _report_construction(out, ses, 6)
+    _construct(ctx, out, 6, X.shift(-2), Z)
 
 @claim("c5", "construction", "Node 5",
        r"\mathcal D_{1+\sigma}(\zeta^{3/2}\lambda)\,\mathcal D_{2+3\sigma+3\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_{1+2\sigma+\epsilon}(\zeta^{-1}\lambda)+\mathcal D_{4+6\sigma+5\epsilon}(\lambda)",
@@ -238,10 +301,7 @@ def c5(ctx, out):
     ctx.require(6, 7)
     X, T6, T7 = ctx.X, ctx.T[6], ctx.T[7]
     Z = fuse(X.shift(+3), T6.shift(-1))
-    ses = find_ses(T7.shift(-2), Z, "c5")           # sub-defect D_{121}(zeta^{-1} lambda)
-    ctx.T[5] = ses.Q.named("X5")                    # defines D_{4+6sigma+5eps}
-    ctx.ses[5] = ses
-    _report_construction(out, ses, 5)
+    _construct(ctx, out, 5, T7.shift(-2), Z)
 
 @claim("c4", "construction", "Node 4",
        r"\mathcal D_{1+\sigma}(\zeta^{2}\lambda)\,\mathcal D_{4+6\sigma+5\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_{2+3\sigma+3\epsilon}(\zeta^{-1}\lambda)+\mathcal D_{8+12\sigma+8\epsilon}(\lambda)",
@@ -250,10 +310,7 @@ def c4(ctx, out):
     ctx.require(5, 6)
     X, T5, T6 = ctx.X, ctx.T[5], ctx.T[6]
     Z = fuse(X.shift(+4), T5.shift(-1))
-    ses = find_ses(T6.shift(-2), Z, "c4")           # sub-defect D_{233}(zeta^{-1} lambda)
-    ctx.T[4] = ses.Q.named("X4")                    # defines D_{8+12sigma+8eps}
-    ctx.ses[4] = ses
-    _report_construction(out, ses, 4)
+    _construct(ctx, out, 4, T6.shift(-2), Z)
 
 @claim("c1", "construction", "Node 1",
        r"\mathcal D_{1+\sigma}(\zeta^{3}\lambda)\,\mathcal D_{1+\sigma}(\zeta^{-3}\lambda)=\mathcal D_{1+\sigma}(-\lambda)+\mathcal D_{1+\sigma+\epsilon}(\lambda)",
@@ -261,10 +318,7 @@ def c4(ctx, out):
 def c1(ctx, out):
     X = ctx.X
     Z = fuse(X.shift(+6), X.shift(-6))              # D(zeta^3 lambda) D(zeta^{-3} lambda)
-    ses = find_ses(X.shift(16), Z, "c1")            # sub-defect D(-lambda), since w^16 = -1
-    ctx.T[1] = ses.Q.named("X1")                    # defines D_{1+sigma+eps}
-    ctx.ses[1] = ses
-    _report_construction(out, ses, 1)
+    _construct(ctx, out, 1, X.shift(16), Z)
 
 @claim("c3", "construction", "Node 3",
        r"\mathcal D_{1+\sigma+\epsilon}(\zeta^{1/2}\lambda)\,\mathcal D_{1+\sigma+\epsilon}(\zeta^{-1/2}\lambda)=\mathcal D_1+\mathcal D_{2+4\sigma+3\epsilon}(\lambda)",
@@ -273,10 +327,7 @@ def c3(ctx, out):
     ctx.require(1)
     T1 = ctx.T[1]
     Z = fuse(T1.shift(+1), T1.shift(-1))
-    ses = find_ses(unit(), Z, "c3")                 # embedding of D_1
-    ctx.T[3] = ses.Q.named("X3")                    # defines D_{2+4sigma+3eps}
-    ctx.ses[3] = ses
-    _report_construction(out, ses, 3)
+    _construct(ctx, out, 3, unit(), Z)
 
 @claim("c2", "construction", "Node 2",
        r"\mathcal D_{1+\sigma}(\zeta^{5/2}\lambda)\,\mathcal D_{1+\sigma+\epsilon}(\zeta^{-3/2}\lambda)=\mathcal D_{1+\sigma}(\zeta^{-9/2}\lambda)+\mathcal D_{1+2\sigma+2\epsilon}(\lambda)",
@@ -285,10 +336,7 @@ def c2(ctx, out):
     ctx.require(1)
     X, T1 = ctx.X, ctx.T[1]
     Z = fuse(X.shift(+5), T1.shift(-3))
-    ses = find_ses(X.shift(-9), Z, "c2")            # sub-defect D(zeta^{-9/2} lambda)
-    ctx.T[2] = ses.Q.named("X2")                    # defines D_{1+2sigma+2eps}
-    ctx.ses[2] = ses
-    _report_construction(out, ses, 2)
+    _construct(ctx, out, 2, X.shift(-9), Z)
 
 @claim("bricks", "construction", "The eight defects are indecomposable",
        r"\mathrm{End}(X_a)=\mathbb C\,\mathbf 1\qquad (a=1,\dots,8)",
@@ -358,7 +406,7 @@ def spectra(ctx, out):
         ev = np.concatenate([np.linalg.eigvals(M.to_numpy_complex()) for M in (t1, te)])
         out.check(rf"$X_{a}$: spectra of $t_1$ and $t_\epsilon$ real and $\ge0$",
                   np.max(np.abs(ev.imag)) < 1e-9 and np.min(ev.real) > -1e-9,
-                  f"max t_1 eigenvalue {max(np.linalg.eigvals(t1.to_numpy_complex()).real):.6f}")
+                  f"largest eigenvalue of t₁: {max(np.linalg.eigvals(t1.to_numpy_complex()).real):.6f}")
 
 # ----------------------------------------------------------------------------------------------
 # 3. the T-system by direct fusion
@@ -375,13 +423,16 @@ def _tsystem(a):
         ctx.require(a, *NBR_ORDER[a])
         T = ctx.T
         B = fuse(T[a].shift(+1), T[a].shift(-1))             # T_a(u+1) T_a(u-1)
-        ses = find_ses(unit(), B, f"node {a}")                # 0 -> 1 -> B -> Q -> 0, certified
+        S, label = unit(), f"node {a}"
+        ses = find_ses(S, B, label)
+        exact = _verify_sequence(ses, S, B, label)
+        if not out.check(rf"$0\to\mathbf 1\to T_{a}(u+1)T_{a}(u-1)\to Q\to0$ certified", exact,
+                         f"fused dimension vector {B.dims}; {ses.identities} identities"):
+            return
         C = fuse_all([T[b] for b in NBR_ORDER[a]])            # prod_{b ~ a} T_b(u)
-        iso, method = find_isomorphism(C, ses.Q, f"node {a}") # certified isomorphism C -> Q
-        out.check(rf"$0\to\mathbf 1\to T_{a}(u+1)T_{a}(u-1)\to Q\to0$ certified", True,
-                  f"fused dimension vector {B.dims}; {ses.identities} identities")
-        out.check(r"$Q\cong " + "".join(f"T_{b}" for b in NBR_ORDER[a]) + "$ (certified isomorphism)", True,
-                  f"dimension vector {C.dims}, {method} method")
+        iso, method = find_isomorphism(C, ses.Q, label)
+        out.check(r"$Q\cong " + "".join(f"T_{b}" for b in NBR_ORDER[a]) + "$ (certified isomorphism)",
+                  verify_iso(C, ses.Q, iso, label) is True, f"dimension vector {C.dims}, {method} method")
     tsystem.__name__ = f"tsystem_{a}"
     return tsystem
 
@@ -439,7 +490,7 @@ def _cubic(x, u):
        r"\begin{gathered}n_a=T_a(u+1)T_a(u-1)-1-\prod_{b\sim a}T_b(u):\\ n_8=n_7=n_6=n_5=n_1=0,\quad n_2,n_3\in I,\quad "
        r"g\,n_4\in I,\quad g=x(u-3)^2+x(u-3)+1\end{gathered}",
        paper=('eq:cubic-via-T', 'Ising_rel_cubic', 'eq:E8-Tsystem-explicit'),
-       how=r"$I$ is the ideal generated by the 16 shifts of the cubic relation "
+       how=r"Here $x(u)=T_8(u)$, and $I$ is the ideal generated by the 16 shifts of the cubic relation "
            r"$x(u-12)x(u)x(u+12)+x(u+16)+1=x(u-12)x(u-10)+x(u+10)x(u+12)+x(u-6)x(u+6)$. Its Gröbner basis "
            r"(degrevlex over $\mathbb Q$, FLINT's Buchberger algorithm) decides membership by normal forms. "
            r"$n_8,n_1$ vanish by the definitions of $T_7,T_3$, and $n_7,n_6,n_5$ by the Desnanot–Jacobi identity "
@@ -450,7 +501,7 @@ def groebner(ctx, out):
     C = [_cubic(x, 2 * k) for k in range(16)]
     G, done = flint.fmpz_mpoly_vec(C, R).buchberger_naive(limits=(2000, 200000, 4000))
     G = G.autoreduction()
-    out.check("Groebner basis of the 16 shifted cubics", done and G.is_groebner(), f"{len(G)} elements")
+    out.check("Gröbner basis of the 16 shifted cubics", done and G.is_groebner(), f"{len(G)} elements")
     def n(a, u):
         prod = None
         for b in NBR[a]:
@@ -464,7 +515,7 @@ def groebner(ctx, out):
     g = x(-2) ** 2 + x(-2) + 1
     out.check(r"$n_4\notin I$, but $g\,n_4\in I$", n4.reduction_primitive_part(G) != 0
               and (g * n4).reduction_primitive_part(G) == 0)
-    out.check("(T-rel5) at u-12 is the cubic: c(0) = x(-12) T_1(6) - T_1(0) - T_7(11)",
+    out.check(r"\eqref{eq:T-rel5} at $u-12$ is the cubic: at $u=0$ it equals $x(-12)\,T_1(6)-T_1(0)-T_7(11)$",
               _cubic(x, 0) == x(-12) * T[1](6) - T[1](0) - T[7](11))
 
 @claim("a22", "algebraic", r"The $A_2^{(2)}$ chain of $\mathcal D_{1+\sigma}$ and its truncation",
@@ -514,7 +565,7 @@ def ginv(ctx, out):
         return sum(complex(int(c)) * np.prod([vals[i] ** int(e) for i, e in enumerate(mon)]) for mon, c in P.to_dict().items())
     n4 = T[4](2) * T[4](0) - 1 - T[2](1) * T[3](1) * T[5](1)
     out.check("the exceptional points solve all 16 cubics", all(abs(ev(_cubic(x, 2 * k))) < 1e-9 for k in range(16)))
-    out.check(r"but violate $n_4=0$", abs(ev(n4)) > 1e-6, f"n_4 = {ev(n4):.4f}")
+    out.check(r"but violate $n_4=0$", abs(ev(n4)) > 1e-6, f"n₄ = {ev(n4):.4f}".replace("j", "i"))
 
 @claim("uv", "algebraic", "UV contents and constant solutions",
        r"X_a\big|_{\lambda=0}\ \text{as in the table},\qquad X_a^2=1+\prod_{b\sim a}X_b\ \text{in the Ising fusion ring}",
@@ -544,7 +595,7 @@ def uv(ctx, out):
         rows.append([name] + [f"{g[a]:.4f}" for a in [8, 1, 7, 2, 6, 3, 5, 4]])
     out.table(["sector"] + [f"$X_{a}$" for a in [8, 1, 7, 2, 6, 3, 5, 4]], rows, "quantum dimensions")
 
-@claim("generic", "algebraic", "Identities of generic T-system solutions",
+@claim("generic", "algebraic", "Identities on sampled T-system solutions",
        r"\begin{gathered}T_a(u+32)=T_a(u),\quad T_8(u+6)T_8(u-6)=T_8(u+16)+T_1(u),\ \dots,\ \text{cubic};\\"
        r"\text{but }(0,1,-1,0,1,0,-1,0)\ \text{solves the T-system and not the cubic}\end{gathered}",
        paper=('eq:Tperiod', 'eq:T-rel', 'eq:cubic-via-T'),
@@ -578,7 +629,7 @@ def generic(ctx, out):
         t(8, u - 12) * t(8, u - 10) + t(8, u + 10) * t(8, u + 12) + t(8, u - 6) * t(8, u + 6)), ev)
     sol = {1: 0, 2: 1, 3: -1, 4: 0, 5: 1, 6: 0, 7: -1, 8: 0}
     ts = all(sol[a] ** 2 == 1 + np.prod([sol[b] for b in NBR[a]]) for a in range(1, 9))
-    out.check(r"$(0,1,-1,0,1,0,-1,0)$ solves the T-system but violates (T-rel5) and the cubic",
+    out.check(r"$(0,1,-1,0,1,0,-1,0)$ solves the T-system but violates \eqref{eq:T-rel5} and the cubic",
               ts and sol[8] * sol[1] - sol[1] - sol[7] != 0 and sol[8] ** 3 + sol[8] + 1 - 3 * sol[8] ** 2 != 0)
 
 # ----------------------------------------------------------------------------------------------
@@ -627,7 +678,58 @@ def angles(ctx, out):
         out.check(f"{name}: $m_{{{MASS_INDEX[a]}}}m_{{{MASS_INDEX[b]}}}\\to {lab(c)}$ at $U={s + r}$; second channel $\\to {lab(d)}$ at $U={32 - s - r}$",
                   abs(z1 - m[c]) < 1e-12 and abs(z2 - tgt2) < 1e-12)
 
-@claim("poles", "masses", "Bound-state poles of S_11 and S_12",
+@claim("orbits", "masses", "Coxeter orbits and both root channels",
+       r"\beta_{a,u}\mapsto m_a e^{i\pi u/30},\quad u\equiv\epsilon_a\pmod 2",
+       paper=("eq:E8-orbits", "eq:triangle", "eq:triangle2", "eq:T-rel5"),
+       how=r"Act on simple-root coordinates by the two colour classes of reflections. "
+           r"Check each projection modulo $\Phi_{60}$ and closure under every simple reflection. "
+           r"For nine relations including the reflected mixed relation, compare the integer vectors "
+           r"in each channel at every allowed shift. A vacuum channel has vector zero.")
+def orbits(ctx, out):
+    X = flint.fmpz_poly([0, 1])
+    phi=flint.fmpz_poly.cyclotomic(60)
+    def w(k):return X**(k%60)%phi
+    def c(k):return w(k)+w(-k)
+    m=[0, c(6),c(6)*c(7),c(6)*c(1),c(6)**2*c(4),c(6)**2*c(7),c(6)*c(4),c(1),w(0)]
+    V=range(1,9)
+    # In the simple-root basis project black roots onto m_a, white onto -w^-1 m_a.
+    # The bipartite Coxeter action then rotates by w^2.
+    def proj(x):return sum(x[a-1]*m[a]*(1 if not PARITY[a] else -w(-1)) for a in V)%phi
+    def step(x):
+        y=list(x)
+        for p in (1,0):
+            for a in V:
+                if PARITY[a]==p:y[a-1]=sum(y[b-1] for b in NBR[a])-y[a-1]
+        return tuple(y)
+    table={}
+    for a in V:
+        base=tuple(int(a==b) for b in V)
+        v=base if not PARITY[a] else tuple(-z for z in step(base))
+        start=v
+        for u in range(PARITY[a],60,2):
+            assert proj(v)==m[a]*w(u)%phi
+            table[a,u]=v
+            v=step(v)
+        assert v==start
+    out.check("Eight disjoint Coxeter orbits of length 30", len(set(table.values())) == 240)
+    # Exhaustiveness via closure under every simple reflection.
+    orbit=set(table.values())
+    for v in orbit:
+        for a in V:
+            y=list(v); y[a-1]=sum(y[b-1] for b in NBR[a])-y[a-1]
+            assert tuple(y) in orbit
+    rel=[(8,1,8,1,7,0,0),(8,2,7,1,6,8,-2),(8,3,6,1,5,7,-2),(8,4,5,1,4,6,-2),
+         (8,6,8,6,1,8,-16),(1,1,1,1,3,0,0),(8,5,1,3,2,8,-9),(1,6,8,12,1,7,-21),(8,12,1,6,1,7,-11)]
+    def rt(a,u):return table[a,u%60] if a else (0,)*8
+    total=0
+    for a,s,b,r,c1,d,v in rel:
+        for u in range(PARITY[c1],60,2):
+            for rotation,target,off in [(0,c1,0),(-32,d,v)]:
+                assert tuple(x+y for x,y in zip(rt(a,u+s+rotation),rt(b,u-r)))==rt(target,u+off)
+                total+=1
+    out.check("Closure under simple reflections and 540 root identities", total == 540)
+
+@claim("poles", "masses", r"Bound-state poles of $S_{11}$ and $S_{12}$",
        r"S_{11}:\ U\in\{2,12,20\}\to m_3,m_2,m_1;\qquad S_{12}:\ U\in\{8,14,18,24\}\to m_4,m_3,m_2,m_1\qquad(\times\tfrac{\pi}{30})",
        paper=('sssec:ZamE8',),
        how=r"All triangles $e^{i\pi s/30}+m_be^{-i\pi(U-s)/30}=m_c$ with integer angles are enumerated. The same positions "
@@ -827,7 +929,7 @@ def _scan_report(ctx, out, a, b, expected):
     from .explore import scan
     rows = scan(ctx, a, b)
     red = [r["delta"] for r in rows if not r["irreducible"]]
-    out.check(rf"irreducible for all $\Delta$ except {expected} (certified)",
+    out.check(rf"irreducible for all $\Delta$ except $\Delta\in\{{{','.join(map(str, expected))}\}}$ (certified)",
               red == expected and all(r["irreducible"] is True for r in rows if r["delta"] not in expected))
     for r in rows:
         if r["irreducible"]: continue

@@ -319,19 +319,65 @@ def find_iso(A, B, name="", primes=None, max_primes=None):
                 pass
     raise AssertionError(f"{name}: iso reconstruction did not stabilise")
 
-def verify_iso(A, B, phi, label=""):
-    cat = A.cat; F = cat.F
-    for (t, s) in cat.arrows:
+def verify_map(A, B, phi, label, rank):
+    """Check a supplied full rank map on the original representations."""
+    if A.cat is not B.cat or not isinstance(phi, dict) or set(phi) != set(range(A.cat.nv)):
+        raise AssertionError(f"{label}: incompatible category or missing vertex map")
+    F = A.cat.F
+    p = F.primes('verify')[0]
+    r = F.roots(p)[0]
+    for v, M in phi.items():
+        if M.F is not F or (M.m, M.n) != (B.dims[v], A.dims[v]):
+            raise AssertionError(f"{label}: wrong field or shape at vertex {v}")
+        # A full rank reduction certifies full rank over the number field.
+        if rank[v] and M.mod(p, r).rank() != rank[v]:
+            raise AssertionError(f"{label}: rank not certified at vertex {v}")
+    for t, s in A.cat.arrows:
         if B.dims[t] * A.dims[s]:
-            verify_identity([(1, [B.h[(t, s)], phi[s]]), (-1, [phi[t], A.h[(t, s)]])], f"{label} iso arrow {t}{s}")
-    # invertibility: determinant nonzero at some embedding (a nonzero reduction proves det != 0)
-    p = F.primes('verify')[0]; r = F.roots(p)[0]
-    for v in range(cat.nv):
-        if A.dims[v]:
-            M = phi[v].mod(p, r)
-            if M.rank() != A.dims[v]:
-                raise AssertionError(f"{label}: map at vertex {v} not invertible mod p")
+            verify_identity([(1, [B.h[t, s], phi[s]]), (-1, [phi[t], A.h[t, s]])],
+                            f"{label} arrow {t},{s}")
     return True
+
+
+def verify_iso(A, B, phi, label=""):
+    if A.dims != B.dims:
+        raise AssertionError(f"{label}: dimension vectors differ")
+    return verify_map(A, B, phi, label, A.dims)
+
+
+def certified_iso(A, B, name=""):
+    maps, method = find_isomorphism(A, B, name)
+    if verify_iso(A, B, maps, name) is not True:
+        raise AssertionError(f"{name}: unverified isomorphism")
+    return maps, method
+
+
+def verify_sequence(S, Z, Q, injection, projection, name=""):
+    if tuple(a + b for a, b in zip(S.dims, Q.dims)) != Z.dims:
+        raise AssertionError(f"{name}: incompatible dimensions for exactness")
+    verify_map(S, Z, injection, name + " injection", S.dims)
+    verify_map(Z, Q, projection, name + " projection", Q.dims)
+    for v in range(Z.cat.nv):
+        if S.dims[v] * Q.dims[v]:
+            verify_identity([(1, [projection[v], injection[v]])], f"{name}: composite at {v}")
+
+
+def certified_ses(S, Z, name=""):
+    seq = find_ses(S, Z, name)
+    if seq is None or seq.S is not S or seq.Z is not Z or seq.verify(name) is not True:
+        raise AssertionError(f"{name}: unverified sequence or wrong endpoints")
+    verify_sequence(S, Z, seq.Q, seq.phi, seq.q, name)
+    return seq
+
+
+def certified_onto(Z, Q, name=""):
+    seq = find_onto(Z, Q, name)
+    if seq is None:
+        raise AssertionError(f"{name}: missing quotient")
+    # The dual solver reconstructs its own copies. Test the actual maps on Z and Q.
+    verify_sequence(seq.K, Z, Q, seq.iota, seq.pi, name)
+    return seq
+
 
 def find_isomorphism(A, B, name=""):
     """exact certified isomorphism A -> B: dense Hom system for small representations,

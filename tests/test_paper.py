@@ -1,5 +1,5 @@
 """The website and the paper agree: every reference resolves, and every equation, table and figure of the sections the
-website accompanies is either checked by some claim or classified in paper/coverage.json.
+website accompanies is either linked to a claim or classified in paper/coverage.json.
 
 paper/labels.json comes from the compiled paper (paper/extract_labels.py); regenerate it whenever the paper changes.
 Set STRICT_COVERAGE=1 to also fail while statements marked "todo" remain."""
@@ -24,7 +24,7 @@ def test_every_statement_in_scope_is_classified(report):
 def test_notes_are_valid(report):
     assert report["bad_notes"] == [], report["bad_notes"]
     redundant = [x["label"] for x in report["rows"] if x.get("redundant_note")]
-    assert not redundant, "checked now; remove their notes from paper/coverage.json: " + ", ".join(redundant)
+    assert not redundant, "linked now, remove redundant notes from paper/coverage.json " + ", ".join(redundant)
 
 def test_scope_sections_exist():
     for sc in coverage.config()["scope"]:
@@ -36,7 +36,15 @@ def test_resolve():
     assert refs.resolve(r"$x\eqref{%s}$" % lab) == r"$x\text{(%s)}$" % v["number"]
     assert refs.resolve(r"\eqref{no-such-label}") == "[no-such-label?]"
 
-@pytest.mark.skipif(not os.environ.get("STRICT_COVERAGE"), reason="set STRICT_COVERAGE=1 to require every statement checked")
+@pytest.mark.skipif(not os.environ.get("STRICT_COVERAGE"), reason="set STRICT_COVERAGE=1 to reject unassigned computational items")
 def test_nothing_left_to_do(report):
     todo = [f"({x['number']}) {x['label']}" for x in report["rows"] if x["status"] == "todo"]
     assert not todo, "not checked yet: " + ", ".join(todo)
+
+def test_orbit_coverage_has_exact_result(report):
+    row = next(item for item in report["rows"] if item["label"] == "eq:E8-orbits")
+    assert row["status"] == "linked" and ("e8", "orbits") in row["claims"]
+    from e8defects.runner import run_claim
+    result = run_claim("orbits", echo=False)
+    checks = [item for item in result["items"] if item["kind"] == "check"]
+    assert result["ok"] and len(checks) == 2 and all(item["ok"] for item in checks)

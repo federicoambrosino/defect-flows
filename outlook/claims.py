@@ -1,12 +1,13 @@
 r"""
 claims.py -- the computational statements of §\ref{sec:conclusions} outside E8 and E7, each with the code that checks it.
 
-Every claim is a function f(ctx, out) registered with @claim(...); out is a Report.  Everything here is exact: rational
-arithmetic for the exceptional series, integer Laurent polynomials (flint) and cyclotomic integers for M(2,q).
+Every claim is a function f(ctx, out) registered with @claim(...); out is a Report.  We use rational, polynomial and cyclotomic arithmetic,
+interval bounds for signs and numerical illustrations.
 """
 from collections import OrderedDict
 from fractions import Fraction as Fr
 import math
+import flint
 
 from . import deligne as DL
 from . import cluster as K
@@ -45,20 +46,14 @@ section("deligne", "The exceptional series and the adjoint coset field",
     r"\eqref{eq:concl-coset}; asking for a null vector at level 2 gives \eqref{eq:cfixed}, hence \eqref{eq:concl-dimg}, which "
     r"singles out the exceptional series. Everything below is exact rational arithmetic.")
 
-CLASSICAL = lambda rmax: ([(f"A_{{{n}}}", n + 1, n * (n + 2)) for n in range(1, rmax + 1)] +
-                          [(f"B_{{{n}}}", 2 * n - 1, n * (2 * n + 1)) for n in range(2, rmax + 1)] +
-                          [(f"C_{{{n}}}", n + 1, n * (2 * n + 1)) for n in range(3, rmax + 1)] +
-                          [(f"D_{{{n}}}", 2 * n - 2, n * (2 * n - 1)) for n in range(4, rmax + 1)] +
-                          [(r"G_2", 4, 14), (r"F_4", 9, 52), (r"E_6", 12, 78), (r"E_7", 18, 133), (r"E_8", 30, 248)])
-
 @claim("deligne", "deligne", "The level-2 null vector selects the exceptional series",
        r"c=\frac{2h_{\rm adj}(5-8h_{\rm adj})}{2h_{\rm adj}+1}\ \Longleftrightarrow\ "
        r"\dim\mathfrak g=\frac{2(h^\vee+1)(5h^\vee-6)}{h^\vee+6}\ \Longleftrightarrow\ "
        r"\mathfrak g\in\{A_1,A_2,G_2,D_4,F_4,E_6,E_7,E_8\}",
        paper=("eq:concl-coset", "eq:cfixed", "eq:concl-dimg"),
        how=r"With $h_{\rm adj}=2/(h^\vee+2)$ and $c=2\dim\mathfrak g/((h^\vee+1)(h^\vee+2))$ \eqref{eq:concl-coset}, "
-           r"\eqref{eq:cfixed} is linear in $\dim\mathfrak g$; its solution is \eqref{eq:concl-dimg}. It is evaluated for "
-           r"every simple Lie algebra up to rank 12, and for $E_{7+\frac12}$ ($h^\vee=24$, $\dim=190$).")
+           r"\eqref{eq:cfixed} is linear in $\dim\mathfrak g$; its solution is \eqref{eq:concl-dimg}. Factor the resulting polynomial for each classical family "
+           r"at all ranks, then check the exceptional data and $E_{7+\frac12}$ ($h^\vee=24$, $\dim=190$).")
 def deligne(ctx, out):
     rows, ok_eq = [], True
     for name, tex, h, dim, comarks, Z in DL.SERIES:
@@ -67,9 +62,16 @@ def deligne(ctx, out):
         ok_eq &= good
         rows.append([f"${tex}$", str(h), str(dim), f"${DL.frac_tex(ha)}$", f"${DL.frac_tex(c)}$", str(h + 2), "✓" if good else "✗"])
     out.check(r"\eqref{eq:cfixed} and \eqref{eq:concl-dimg} hold for the eight algebras of the series", ok_eq)
-    sols = [n for n, h, d in CLASSICAL(12) if DL.dim_formula(h) == d]
-    out.check(r"among all simple Lie algebras of rank $\le12$, \eqref{eq:concl-dimg} holds exactly for $A_1,A_2,G_2,D_4,F_4,E_6,E_7,E_8$",
-              sorted(sols) == sorted(["A_{1}", "A_{2}", "G_2", "D_{4}", "F_4", "E_6", "E_7", "E_8"]), ", ".join(sols))
+    r = flint.fmpz_poly([0, 1])
+    for name, h, dim, factor, tex in [
+            ("A", r+1, r*(r+2), (r-1)*(r-2)*(r+2), "(r-1)(r-2)(r+2)"),
+            ("B", 2*r-1, r*(2*r+1), r*(2*r-7)**2, "r(2r-7)^2"),
+            ("C", r+1, r*(2*r+1), (r-1)*(r+4)*(2*r-1), "(r-1)(r+4)(2r-1)"),
+            ("D", 2*r-2, r*(2*r-1), 2*(r-4)**2*(2*r-1), "2(r-4)^2(2r-1)")]:
+        out.check(rf"${name}_r$, every rank $r$: $(h^\vee+6)\dim\mathfrak g-2(h^\vee+1)(5h^\vee-6)={tex}$",
+                  (h+6)*dim - 2*(h+1)*(5*h-6) == factor)
+    out.text(r"So \eqref{eq:concl-dimg} holds only at the zeros. The admissible integer zeros are $A_1,A_2,D_4$ (and $C_1=A_1$). "
+             r"The five exceptional simple Lie algebras pass individually.")
     name, tex, h, dim = DL.INTERMEDIATE
     out.check(r"$E_{7+\frac12}$ ($h^\vee=24$, $\dim=190$) satisfies it as well", DL.dim_formula(h) == dim)
     out.table([r"$\mathfrak g$", r"$h^\vee$", r"$\dim\mathfrak g$", r"$h_{\rm adj}=\frac{2}{h^\vee+2}$", "$c$",
@@ -195,40 +197,34 @@ def intermediate(ctx, out):
 # 2. phi_{1,3} in M(2,q)
 # ----------------------------------------------------------------------------------------------
 section("mtwo", "φ₁,₃ in M(2,q): friezes, triangulations and F-polynomials",
-    r"For $\phi_{1,3}$ in $M(2,q)$ a unit step of the Hirota relation \eqref{eq:concl-A1} (proved in the maths paper) moves "
+    r"For $\phi_{1,3}$ in $M(2,q)$ a unit step of the Hirota relation \eqref{eq:concl-A1} (proved in the mathematical companion paper cited there) moves "
     r"$\lambda$ by one sector, $\frac{2\pi n}{q}<\arg\lambda<\frac{2\pi(n+1)}{q}$, exactly as for $E_8$ and $E_7$. Write "
     r"$T_s(n)$ for $\mathcal D_{(1,s+1)}$ in sector $n$, $s=1,\dots,q-3$: then $T_s(n+1)T_s(n-1)=1+T_{s-1}(n)T_{s+1}(n)$ is the "
     r"$A_{q-3}$ T-system. With one exponential next to $\lambda>0$, $T_s(-1)=e^{\zeta^{-1}a_s}$, $T_s(0)=e^{a_s}$, "
     r"$\zeta=e^{i\pi/(q-2)}$ and $a_s=\sin\frac{s\pi}{q-2}\big/\sin\frac{\pi}{q-2}$ (the $A_{q-3}$ masses), every "
     r"$T_s(n)$ is a Laurent polynomial in the seed, as on the other pages. Setting every exponential to 1 gives the "
     r"multiplicities; the T-system splits by the parity of $s+n$ into two cluster algebras of type $A_{q-3}$, and the "
-    r"exponents are read off from $F$-polynomials. Everything is checked for $q=5,7,\dots,21$.")
+    r"exponents are read off from $F$-polynomials. Each card states the range of $q$ it covers.")
 
 @claim("mfrieze", "mtwo", "The multiplicities: a frieze of type $A_{q-3}$ and the Fibonacci formula",
-       r"M_s(n)=F_{\min(2s,\,2m+1)},\quad m=\min(n,q-1-n),\quad 2\le s\le\tfrac{q-1}2;\qquad M_{q-s}=M_s",
+       r"M_s(n)=F_{\min(2r,2m+1)},\quad r=\min(s,q-s),\quad m=\min(n,q-1-n)",
        paper=("eq:concl-Fib",),
-       how=r"Exact integer recursion from two columns of 1's; integrality at every step, period $q=h+2$, and the formula "
-           r"for every $q\le21$. As printed, \eqref{eq:concl-Fib} applies to $s\le\frac{q-1}2$; for larger $s$ use "
-           r"$\mathcal D_{(1,s)}=\mathcal D_{(1,q-s)}$.")
+       how=r"Exact recursion from two columns of ones, for every defect and sector at odd $5\le q\le101$. "
+           r"The Fibonacci numbers count terms with multiplicity for this seed.")
 def mfrieze(ctx, out):
-    ok_int = ok_per = ok_lo = ok_sym = True
-    hi_fails = []
-    for q in QS:
-        t, exact = K.frieze(q)
-        ok_int &= exact
+    ok_int = ok_per = ok_all = ok_sym = True
+    for q in range(5, 102, 2):
+        t, exact = K.frieze(q, q)
+        ok_int &= exact and all(x > 0 for row in t.values() for x in row.values())
         ok_per &= all(t[s][q - 1] == 1 and t[s][q] == 1 for s in t)
-        M = lambda s, n: t[s - 1][n]                       # D_(1,s) is node s-1
-        ok_lo &= all(M(s, n) == K.count_formula(s, n, q) for s in range(2, (q - 1) // 2 + 1) for n in range(q))
-        ok_sym &= all(M(s, n) == M(q - s, n) for s in range(2, q - 1) for n in range(q))
-        if any(M(s, n) != K.count_formula(s, n, q) for s in range((q - 1) // 2 + 1, q - 1) for n in range(q)): hi_fails.append(q)
-    out.check(r"every division exact: positive integers in all sectors, $q=5,\dots,21$", ok_int)
+        ok_all &= all(t[s - 1][n] == K.count_formula(s, n, q) for s in range(2, q-1) for n in range(q))
+        ok_sym &= all(t[s - 1][n] == t[q - s - 1][n] for s in range(2, q-1) for n in range(q))
+    out.check(r"Positive integers and exact division, odd $5\le q\le101$", ok_int)
     out.check(r"period $q=h+2$: the number of sectors", ok_per)
     t5, _ = K.frieze(5)
     out.check(r"Lee–Yang, $M(2,5)$: multiplicities $1,2,3,2,1$", [t5[1][n] for n in range(5)] == [1, 2, 3, 2, 1])
-    out.check(r"\eqref{eq:concl-Fib} for $2\le s\le\frac{q-1}2$ and all $n$", ok_lo)
-    out.check(r"$M_s(n)=M_{q-s}(n)$, i.e. $\mathcal D_{(1,s)}=\mathcal D_{(1,q-s)}$", ok_sym)
-    out.text(r"As printed, \eqref{eq:concl-Fib} does not hold for $s>\frac{q-1}2$ "
-             f"(fails for q = {', '.join(map(str, hi_fails))}): there it has to be read with $s\\to q-s$.")
+    out.check(r"\eqref{eq:concl-Fib} for all $2\le s\le q-2$ and every sector", ok_all)
+    out.check(r"$M_s(n)=M_{q-s}(n)$", ok_sym)
     out.check(r"every diamond $\begin{smallmatrix}&b&\\a&&d\\&c&\end{smallmatrix}$ has $ad-bc=1$, rows of 0 and 1 "
               r"included, $q=5,\dots,21$", all(K.diamonds_ok(q) for q in QS))
     for q in (5, 7, 9):
@@ -288,7 +284,7 @@ def fpoly(ctx, out):
                 nvar += 1
                 ok_sep &= sep
                 ok_one &= all(c == 1 for c in F.values())
-                ok_cnt &= sum(F.values()) == K.count_formula(min(s + 1, q - s - 1), n, q)
+                ok_cnt &= sum(F.values()) == K.count_formula(s + 1, n, q)
                 cf = {}
                 for e, c in L.terms(X[(s, n)]).items():
                     ex = [0] * (2 * N)
@@ -374,49 +370,19 @@ def _collapse(terms):
        r"\big|e^{\,b\kappa\lambda^\alpha}\big|=e^{\kappa|\lambda|^\alpha\,\mathrm{Re}(b\,e^{i\alpha\theta})},\quad "
        r"\alpha=\tfrac{q}{2(q-2)}",
        paper=("sec:conclusions", "eq:concl-Fib"),
-       how=r"For each exponential $b$ (one monomial of an $F$-polynomial) the rate $\mathrm{Re}(b\,e^{i\alpha\theta})$ is drawn "
-           r"over the sectors where it occurs; the thick line is the largest in each sector. Below, the number of distinct "
-           r"exponentials per sector (the leading one in blue). The checks: the leading rate at $\theta=0$ is $a_s$, it is "
-           r"unique on every ray except $\theta=\pi$, where two exponentials exchange dominance, it is symmetric under $\theta\to2\pi-\theta$ (real spectrum at $\lambda>0$), and every "
-           r"exponential that switches on or off at a sector boundary is strictly sub-leading there, so the leading rate is "
-           r"continuous.")
+       how=r"Group terms by exact cyclotomic keys. For $5\le q\le13$ in the formal recurrence "
+           r"compare every competing rate with $a_s$ rotated from the nearer positive ray. "
+           r"Use algebraic conjugation for equality and 192-bit Arb intervals for strict signs at "
+           r"both ends, splitting at $\pi$. Sine interpolation gives the sign throughout each interval "
+           r"because its length in $\alpha\theta$ is below $\pi$. The even values of $q$ are formal examples. "
+           r"The plots are numerical illustrations.")
 def rates(ctx, out):
-    import math
-    ok0 = okU = okS = okB = okP = True
-    for q in range(5, 14):
-        sec = 2 * math.pi / q
-        for s in range(1, q - 2):
-            sup, per = K.rates(q, s)
-            ok0 &= abs(K.leading(q, per, 1e-12) - K.masses(q)[s]) < 1e-9
-            for n in range(q):
-                u = {(round(b.real, 9), round(b.imag, 9)): b for b in per[n]}.values()
-                for f in (.13, .37, .61, .89):
-                    r = sorted(K.rate(b, (n + f) * sec, q) for b in u)
-                    okU &= len(r) == 1 or r[-1] - r[-2] > 1e-9
-            if q % 2:                                            # theta = pi inside the middle sector: a tie
-                r = sorted(K.rate(b, math.pi, q) for b in {(round(b.real, 9), round(b.imag, 9)): b for b in per[(q - 1) // 2]}.values())
-                okP &= len(r) > 1 and abs(r[-1] - r[-2]) < 1e-9
-                th = (n + .3) * sec
-                okS &= abs(K.leading(q, per, th) - K.leading(q, per, 2 * math.pi - th)) < 1e-9
-            for n in range(1, q):
-                key = lambda b: (round(b.real, 9), round(b.imag, 9))
-                A = {key(b): b for b in per[n - 1]}; B = {key(b): b for b in per[n]}
-                top = max(K.rate(b, n * sec, q) for b in per[n])
-                okB &= all(K.rate(b, n * sec, q) < top - 1e-9 for k, b in {**A, **B}.items() if (k in A) != (k in B))
-    out.check(r"leading rate at $\theta=0$ is $a_s=\sin\frac{s\pi}{q-2}/\sin\frac{\pi}{q-2}$, $q=5,\dots,13$", ok0)
-    out.check(r"one leading exponential on every ray $\theta\ne\pi$", okU)
-    out.check(r"for odd $q$, at $\theta=\pi$ (inside the middle sector) two exponentials exchange dominance: the kink "
-              r"of the leading rate", okP)
-    out.check(r"$\theta\to2\pi-\theta$ symmetry of the leading rate", okS)
-    out.check(r"exponentials switch on and off only where they are strictly sub-leading", okB)
-    okR = True
-    for q in range(5, 14):
-        for s in range(1, q - 2):
-            sup, per, blue, red, least = K.roles(q, s)
-            okR &= blue in {K._key(b) for b in per[0]} and red in {K._key(b) for b in per[q - 1]}
-            okR &= K._key(max(per[q - 1], key=lambda b: K.rate(b, 2 * math.pi - 1e-6, q))) == red
-    out.check(r"the leading exponential next to $\theta=2\pi$ is $e^{-2\pi i\alpha}a_s$, the one next to $\theta=0$ "
-              r"continued once around $\lambda=0$ (red in the plots)", okR)
+    with flint.ctx.workprec(192):
+        for q in range(5, 14):
+            count = K.dominance(q)
+            out.check(f"$q={q}$: the leading rate is the stated one in every sector, {count} comparisons", count > 0)
+    out.text(r"The branches meet at $\theta=\pi$. For odd $q$ the two leading terms tie inside "
+             r"the middle sector. For even $q$ the ray separates two sectors.")
     figs = [(5, 1), (7, 1), (7, 2), (9, 1), (9, 2), (9, 3)]
     out.html('<div class="polys">' + "".join(f"<figure>{K.rates_svg(q, s)}</figure>" for q, s in figs) + "</div>",
              r"Rates of all exponentials of $\mathcal D_{(1,2)}$ in $M(2,5)$; $\mathcal D_{(1,2)},\mathcal D_{(1,3)}$ in $M(2,7)$; "
@@ -435,42 +401,58 @@ def rates(ctx, out):
 def distinct(ctx, out):
     rows, ok = [], True
     for q in QS:
-        coll, where = 0, []
+        coll, where, total = 0, [], 0
         for cls in (0, 1):
             L, B0, nseed, X, D = K.sector_data(q, cls)
             for (s, n), (F, g, sep, mons) in D.items():
-                keys = {}
-                for e, c in mons.items():
-                    k = K.exact_key(q, e, nseed); keys[k] = keys.get(k, 0) + c
+                count, keys = K.rate_counts(q, nseed, mons)
+                ok &= count == K.count_formula(s+1, n, q)
+                if (s+1, n, q) == (5, 4, 11):
+                    out.check(r"$M(2,11)$, $\mathcal D_{(1,5)}$, sector $n=4$: 34 terms, 32 distinct exponents, two of them double",
+                              count == 34 and sorted(keys.values()) == [1]*30 + [2]*2)
+                total += count
                 extra = sum(v - 1 for v in keys.values() if v > 1)
                 if extra: coll += extra; where.append(f"$\\mathcal D_{{(1,{s + 1})}}$, $n={n}$")
         ok &= (coll > 0) == (q in (11, 17))
-        rows.append([f"$M(2,{q})$", str(q - 2), str(coll), ", ".join(where[:4]) + (" …" if len(where) > 4 else "")])
+        rows.append([f"$M(2,{q})$", str(total), str(total-coll), str(coll), ", ".join(where[:4]) + (" …" if len(where) > 4 else "")])
     out.check(r"coincident exponentials occur exactly for $q=11,17$ among $q\le21$", ok)
-    out.table(["model", "$q-2$", "coincidences", "where"], rows)
+    out.table(["model", "terms", "distinct per sector, summed", "coincidences", "where"], rows)
     out.text(r"So the statement that all coefficients are $\mathcal D_1$ holds term by term in the $F$-polynomials; for "
              r"$q=11,17$ some exponentials appear more than once, with coefficient $k\,\mathcal D_1$, $k\ge2$.")
 
 # ----------------------------------------------------------------------------------------------
 # 3. A2(2)
 # ----------------------------------------------------------------------------------------------
-section("a22", "The A₂⁽²⁾ chain in M(p,q)",
-    r"For $\phi_{1,2}$ the fundamental defect is $X=\mathcal D_{(1,1)+(1,2)}$. Fusing it with itself builds a chain $T^{(1)}=X,T^{(2)},T^{(3)},\dots$, where $T^{(m)}$ contains each of "
-    r"$(1,1),\dots,(1,m+1)$ once. Write $(C)_m$ for the $m$-th relation of \eqref{eq:concl-A22}, "
-    r"$T^{(m)}(A\lambda)T^{(m)}(A^{-1}\lambda)=T^{(m)}(-\lambda)+T^{(m+1)}(\lambda)T^{(m-1)}(\lambda)$, $A=e^{i\pi p/2q}$. "
-    r"The paper's claim is that $(C)_1,\dots,(C)_{q-2}$ hold, the last one with $T^{(q-1)}=T^{(q-2)}(\lambda)$ for $p$ odd and "
-    r"$T^{(q-1)}=J\,T^{(q-2)}(-\lambda)$ for $p\equiv0$ mod 4."
-    r"<br><br><b>In general.</b> The $F$- and $R$-matrices of the $(1,s)$ row are rational functions of $A$, so one exact "
-    r"computation over $\mathbb Q(A)$ holds in every model at once, except where a denominator vanishes. This proves "
-    r"$(C)_1,\dots,(C)_4$ in every $M(p,q)$ with $q\ge9$ ($q\ge11$ for $p\equiv2$ mod 4). It says nothing about the higher "
-    r"relations or the truncation, which depend on the model."
-    r"<br><br><b>Examples.</b> The whole chain, every $(C)_m$ and the truncation, in the 15 models computed "
-    r"($p$ odd or $p\equiv0$ mod 4, $q\le11$); for $p\equiv2$ mod 4 the chain stops at $m_0=\frac{q-3}2$ (6 models); and where "
-    r"$X(\mu)X(\lambda)$ is reducible (11 models). Every step is a certified exact sequence or isomorphism. Ising and tricritical "
-    r"Ising are on their own pages: <a href=\"../e8/index.html#claim-a22\">(a22)</a> and "
-    r"<a href=\"../e7/index.html#claim-quartic\">(quartic)</a>.")
+section("a22", "The A₂⁽²⁾ chain in M(p,q): the general story",
+    r"<b>The chain.</b> For $\phi_{1,2}$ the fundamental defect is $X=\mathcal D_{(1,1)+(1,2)}$. Fusing it with itself builds "
+    r"$T^{(1)}=X,T^{(2)},T^{(3)},\dots$, where $T^{(m)}$ contains each of $(1,1),\dots,(1,m+1)$ once. Write $(C)_m$ for the "
+    r"$m$-th relation of \eqref{eq:concl-A22}, $T^{(m)}(A\lambda)T^{(m)}(A^{-1}\lambda)=T^{(m)}(-\lambda)+T^{(m+1)}(\lambda)T^{(m-1)}(\lambda)$, "
+    r"$A=e^{i\pi p/2q}$."
+    r"<br><br><b>The first relations, in every model.</b> The $F$- and $R$-matrices of the $(1,s)$ row are rational functions of "
+    r"$A$, so one exact computation over $\mathbb Q(A)$ holds in every model at once, except where a denominator vanishes. "
+    r"This proves $(C)_1,\dots,(C)_4$ in every $M(p,q)$ with $q\ge9$ ($q\ge11$ for $p\equiv2$ mod 4)."
+    r"<br><br><b>All relations, model by model.</b> Two exact sequences at each step give a recursion for $T^{(m+1)}$ without any "
+    r"division, and the relations $(C)_1,\dots,(C)_{q-2}$ follow from it by a determinant identity. This is checked in each model of the next section."
+    r"<br><br><b>How the chain ends.</b> It depends on $p$ mod 4."
+    r"<ul><li>$p$ odd: $T^{(q-1)}(\lambda)=T^{(q-2)}(\lambda)$.</li>"
+    r"<li>$p\equiv0$ mod 4: $T^{(q-1)}(\lambda)=J\,T^{(q-2)}(-\lambda)$.</li>"
+    r"<li>$p\equiv2$ mod 4: from $m_0+1$ on, $m_0=\frac{q-3}2$, the defects $T^{(m)}$ with $m\lt q-2$ are reducible. The chain still continues to "
+    r"$T^{(q-1)}$, which is neither $T^{(q-2)}$ nor $J\,T^{(q-2)}$ at any rescaled coupling (checked in 6 models).</li></ul>"
+    r"In the first two cases the end of the chain is one closed relation of degree $q-1$ on $X$ alone (closed): the cubic "
+    r"\eqref{Ising_rel_cubic} for Ising, the quartic \eqref{eq:TIMq2} for tricritical Ising. It is checked in 17 models and conjectured in general.")
 
-@claim("gen5", "a22", r"In general: $(C)_1,\dots,(C)_4$ in every model",
+section("a22ex", "The A₂⁽²⁾ chain in M(p,q): examples",
+    r"<b>Closed chains</b> ($p$ odd or $p\equiv0$ mod 4, 15 models with $q\le11$). Each card shows the closed relation in full, then "
+    r"every $(C)_m$ and the end of the chain. Ising and tricritical Ising are on their own pages: "
+    r"<a href='../e8/index.html#claim-a22'>(a22)</a> and <a href='../e7/index.html#claim-quartic'>(quartic)</a>."
+    r"<br><br><b>Reducible chains</b> ($p\equiv2$ mod 4, 6 models). Each card builds the chain to $T^{(q-1)}$, finds the first reducible "
+    r"$T^{(m_0+1)}$, and shows that $(C)_{m_0+1}$, although true for the operators, does not come from a single exact sequence of the "
+    r"representations built here."
+    r"<br><br><b>Reducible products</b> (11 models). The ratios $\mu/\lambda$ at which $X(\mu)X(\lambda)$ is reducible."
+    r"<br><br>All of these are calculations in the diagonal $(1,s)$ row. For $p=2$ the labels are unfolded, before the Kac "
+    r"identification; the $D$-series models are not tested.")
+
+@claim("gen5", "a22", r"$(C)_1,\dots,(C)_4$ in every model with $q\ge9$ ($q\ge11$ for $p\equiv2$ mod 4)",
        r"(C)_m\ \text{for}\ m=1,\dots,4\quad\text{over}\ \mathbb Q(A)",
        paper=("eq:concl-A22",),
        how=r"Maps found modulo primes at random $A$, rebuilt as rational functions of $A$, then every identity checked exactly. "
@@ -489,11 +471,12 @@ def gen4(ctx, out):
        r"T^{(q-1)}\big[X\big]=T^{(q-2)}\big[X\big](\lambda)\ \ (p\ \text{odd}),\qquad "
        r"T^{(q-1)}\big[X\big]=J\,T^{(q-2)}\big[X\big](-\lambda)\ \ (p\equiv0\ \text{mod}\ 4)",
        paper=("eq:concl-A22", "Ising_rel_cubic", "eq:TIMq2"),
-       how=r"Solving $(C)_m$ for $T^{(m+1)}$ writes every $T^{(m)}$ as a polynomial of degree $m$ in $X$ at rotated couplings "
-           r"$X_k=X(e^{i\pi k/2q}\lambda)$ ($A$ is $k\to k+p$, $-\lambda$ is $k\to k+2q$). The truncation is then one relation "
-           r"of degree $q-1$ on $X$ alone, the analogue of the cubic \eqref{Ising_rel_cubic} and the quartic \eqref{eq:TIMq2}. "
-           r"It follows from the certified relations of each model below by eliminating $T^{(2)},\dots,T^{(q-2)}$ (dividing by "
-           r"$T^{(m-1)}(\lambda)$, invertible for generic $\lambda$); each model card shows its relation in full.")
+       how=r"Two exact sequences give $T_{m+1}=T_m(A\lambda)X(A^{-m}\lambda)"
+           r"-T_{m-1}(A^2\lambda)X(-A^{1-m}\lambda)+T_{m-2}(A^3\lambda)$. "
+           r"Check the top isomorphism with $J$ on the left, every quadratic identity and all coefficients "
+           r"against formal polynomial division. Generic commutativity uses ten exact maps for a "
+           r"nine-column affine Hom system. No operator is cancelled. The all-model extension is conjectural.",
+       live=False)
 def closed(ctx, out):
     rel, ex = A22.closed_relation(3, 4); P = A22.paper_cubic()
     out.check(r"$M(3,4)$: the closed relation is the cubic \eqref{Ising_rel_cubic}, term by term ($X_k=\mathcal D_{1+\sigma}(\zeta^k\lambda)$)",
@@ -503,13 +486,14 @@ def closed(ctx, out):
               ex and rel in (P, {k: -v for k, v in P.items()}))
     rows, counts, ok = [], {}, True
     for p, q in [(3, 4), (4, 5)] + CHAIN:
+        A22.closure(p, q)
         rel, ex = A22.closed_relation(p, q)
         deg = max(sum(e[:4 * q]) for e in rel)
         ok &= ex and deg == q - 1
         counts.setdefault(q, set()).add(len(rel))
         rows.append([f"$M({p},{q})$", str(deg), str(len(rel)), "yes" if ex else "no",
                      "\\eqref{Ising_rel_cubic}" if (p, q) == (3, 4) else "\\eqref{eq:TIMq2}" if (p, q) == (4, 5) else ""])
-    out.check(r"in all 17 models every division is exact and the relation has degree $q-1$", ok)
+    out.check(r"183 sequences and 17 top isomorphisms verified. Both polynomials agree at degree $q-1$", ok)
     N = {q: min(v) for q, v in counts.items()}
     out.check(r"the number of terms depends only on $q$: " + ", ".join(f"{N[q]}" for q in sorted(N)) +
               r" for $q=4,\dots,11$, each the sum of the previous three", all(len(v) == 1 for v in counts.values())
@@ -526,8 +510,8 @@ def _chain_claim(p, q):
     def chain_model(ctx, out, p=p, q=q):
         A22.closed_block(p, q, out)                 # the closed relation first, then the chain it rests on
         A22.chain(p, q, out)
-    t = "T^{(q-2)}(\\lambda)" if p % 2 else "J\\,T^{(q-2)}(-\\lambda)"
-    claim(f"m{p}_{q}", "a22", f"$M({p},{q})$", rf"(C)_1,\dots,(C)_{{{q - 2}}},\qquad T^{{({q - 1})}}={t},"
+    t = rf"T^{{({q - 2})}}(\lambda)" if p % 2 else rf"J\,T^{{({q - 2})}}(-\lambda)"
+    claim(f"m{p}_{q}", "a22ex", f"$M({p},{q})$", rf"(C)_1,\dots,(C)_{{{q - 2}}},\qquad T^{{({q - 1})}}={t},"
           rf"\qquad\text{{closed relation of degree {q - 1} in }}X",
           paper=("eq:concl-A22",), live=q <= LIVE_Q, params={"p": p, "q": q})(chain_model)
 
@@ -535,19 +519,30 @@ def _break_claim(p, q):
     def break_model(ctx, out, p=p, q=q):
         A22.breaks(p, q, out)
     m0 = (q - 3) // 2
-    claim(f"b{p}_{q}", "a22", f"$M({p},{q})$: the chain stops at $m_0={m0}$",
-          rf"(C)_m\ \text{{for}}\ m<{m0};\quad T^{{({m0})}}(A\lambda)X(A^{{-{m0}}}\lambda)\ \text{{gives no new}}\ T^{{({m0 + 1})}}",
-          paper=("eq:concl-A22",), live=True, params={"p": p, "q": q})(break_model)
+    claim(f"b{p}_{q}", "a22ex", f"$M({p},{q})$: a reducible $T^{{({m0 + 1})}}$, and the chain continues",
+          rf"m_0={m0},\quad T^{{({m0+1})}}\ \text{{reducible}},\quad (C)_m\ \text{{is an exact sequence for }}m\le m_0",
+          how=r"The two exact sequences of each step continue to $T^{(q-1)}$. In an exact sequence of representations the "
+              r"ranks of the arrows are constrained. At $m=m_0+1$ the exact ranks violate this for both orders of the product, so "
+              r"$(C)_{m_0+1}$ is not one exact sequence of these representations. It still holds for the operators, "
+              r"because they are additive on exact sequences and the recursion implies it. At the top, the ratio of two loops "
+              r"does not change when the coupling is rescaled, and it differs from that of $T^{(q-2)}$ and of $J\,T^{(q-2)}$.",
+          paper=("eq:concl-A22",), live=q <= LIVE_Q, params={"p": p, "q": q})(break_model)
 
 for _p, _q in CHAIN: _chain_claim(_p, _q)
 for _p, _q in BREAK: _break_claim(_p, _q)
 
-@claim("scan", "a22", r"Where $X(\mu)X(\lambda)$ is reducible (11 models)",
-       r"X(\mu)X(\lambda)\ \text{reducible}\iff \mu/\lambda\in\{-A^{\pm3},\,A^{\pm2}\},\qquad X(\mu)X(\lambda)\cong X(\lambda)X(\mu)",
+SCAN_MODELS = ((3, 4), (4, 5), (3, 5), (5, 6), (3, 7), (4, 7),
+               (6, 7), (5, 8), (4, 9), (3, 10), (6, 11))
+
+@claim("scan", "a22ex", rf"Where $X(\mu)X(\lambda)$ is reducible ({len(SCAN_MODELS)} models)",
+       r"X(t\lambda)X(\lambda)\ \text{reducible}\iff t\in\{-A^{\pm3},\,A^{\pm2}\},\qquad t,\lambda\ne0",
        paper=("eq:concl-A22",),
-       how=r"On the grid $\mu/\lambda=e^{i\pi s/2q}$: the only fusing relations of $X$ with itself are $(S)$ and the first step "
-           r"of the chain. Irreducibility is proved modulo a prime (Norton's test).")
+       how=r"For the dimension vector $(2,2,1)$, reducibility is detected by a singular square arrow or a common "
+           r"invariant line of the middle loops $L=h_{10}h_{01}$ and $M=h_{12}h_{21}$. We check that "
+           r"$\det h_{10}\det h_{01}\det(LM-ML)$ is a nonzero constant times "
+           r"$t(t+A^3)(t+A^{-3})(t-A^2)(t-A^{-2})$. Each arrow is affine in $t$, so the determinant product "
+           r"has degree at most 12. Agreement at $4q>12$ distinct points proves the identity for all complex $t$.")
 def scan(ctx, out):
-    for p, q in [(3, 4), (4, 5), (3, 5), (5, 6), (3, 7), (4, 7), (6, 7), (5, 8), (4, 9), (3, 10), (6, 11)]:
+    for p, q in SCAN_MODELS:
         out.text(f"$M({p},{q})$")
         A22.scan(p, q, out)

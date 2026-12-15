@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: build the page from the recorded outputs
-        run: python build_site.py
+        run: python build_site.py --release
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -161,6 +161,8 @@ class SES:
         return [j for j in range(self.Z.dims[v]) if j not in self.piv[v]]
     def verify(self, label=""):
         S, Z, Q = self.S, self.Z, self.Q
+        if any(s + q != z for s, z, q in zip(S.dims, Z.dims, Q.dims)):
+            raise AssertionError(f"{label}: dimensions do not add in the exact sequence")
         n = 0
         for (t, s) in ARROWS:
             if Z.dims[t] * S.dims[s]:
@@ -321,6 +323,13 @@ def find_iso(A, B, name="", primes=None, max_primes=None):
     raise AssertionError(f"{name}: iso reconstruction did not stabilise")
 
 def verify_iso(A, B, phi, label=""):
+    if A.dims != B.dims:
+        raise AssertionError(f"{label}: isomorphism dimensions differ: {A.dims} vs {B.dims}")
+    if phi is None:
+        raise AssertionError(f"{label}: missing isomorphism")
+    for v, dim in enumerate(A.dims):
+        if v not in phi or (phi[v].m, phi[v].n) != (dim, dim):
+            raise AssertionError(f"{label}: missing or incorrectly sized map at vertex {v}")
     for (t, s) in ARROWS:
         if B.dims[t] * A.dims[s]:
             verify_identity([(1, [B.h[(t, s)], phi[s]]), (-1, [phi[t], A.h[(t, s)]])], f"{label} iso arrow {t}{s}")

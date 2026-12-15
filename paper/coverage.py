@@ -1,5 +1,5 @@
 r"""
-coverage.py -- which statements of the paper the code checks, label by label.
+coverage.py -- which statements of the paper the code cites, label by label.
 
     python -m paper.coverage            # report: stale references, unclassified labels, open items
     python -m paper.coverage --strict   # exit status 1 also while open ("todo") items remain
@@ -9,9 +9,9 @@ Scope and classification live in paper/coverage.json:
   notes   for an equation, table or figure in scope that no claim cites: why (status) and a short note
 
 A label in scope is
-  checked        cited by the `paper=` of at least one claim, or a group (subequations) whose parts are all checked
+  linked        cited by the `paper=` of at least one claim, or a group (subequations) whose parts are all linked
   definition     notation, a definition or an ansatz: nothing to compute
-  argument       follows by a short argument in the text from checked statements
+  argument       follows by a short argument in the text from other statements
   literature     a known result, quoted
   numerics       TCSA numerics, outside this code
   todo           a computational statement the code does not check yet
@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 COVERAGE_JSON = os.path.join(HERE, "coverage.json")
 PACKAGES = {"e8": "e8defects", "e7": "e7defects", "outlook": "outlook"}
-STATUSES = ("checked", "definition", "argument", "literature", "numerics", "todo")
+STATUSES = ("linked", "definition", "argument", "literature", "numerics", "todo")
 
 def config():
     with open(COVERAGE_JSON, encoding="utf-8") as f:
@@ -73,15 +73,15 @@ def report():
                "tex": v.get("tex"), "caption": v.get("caption"), "claims": cited.get(lab, [])}
         parts = _group_parts(L, lab) if v["kind"] == "equation" else []
         if row["claims"]:
-            row["status"] = "checked"
+            row["status"] = "linked"
         elif parts and all(cited.get(p) for p in parts):
-            row["status"], row["note"] = "checked", "all parts are checked: " + ", ".join(f"({L[p]['number']})" for p in parts)
+            row["status"], row["note"] = "linked", "all parts are linked: " + ", ".join(f"({L[p]['number']})" for p in parts)
             row["claims"] = sorted({x for p in parts for x in cited[p]}, key=lambda t: (t[0], t[1]))
         elif lab in notes:
             row["status"], row["note"] = notes[lab]["status"], notes[lab].get("note", "")
         else:
             row["status"] = "unclassified"
-        if row["status"] == "checked" and lab in notes:
+        if row["status"] == "linked" and lab in notes:
             row["redundant_note"] = True
         rows.append(row)
     bad_notes = [(lab, notes[lab]["status"]) for lab in notes
@@ -99,7 +99,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     r = report()
     p = r["paper"]
-    print(f"paper: {p.get('file')} at {p.get('commit', '?')[:7]} ({p.get('date', '?')}, {p.get('author', '?')})")
+    print(f"paper: {p['file']} (SHA-256 {p.get('sha256', '?')})")
     from collections import Counter
     cnt = Counter(x["status"] for x in r["rows"])
     print(f"{len(r['rows'])} equations, tables and figures in scope: " + ", ".join(f"{cnt[s]} {s}" for s in
@@ -109,7 +109,7 @@ def main(argv=None):
         if x["status"] in ("unclassified", "todo"):
             print(f"  {x['status'].upper():9} ({x['number']}) {x['label']}  {refs.resolve(x.get('note', ''))}")
         if x.get("redundant_note"):
-            print(f"  NOTE      ({x['number']}) {x['label']} is checked; its note in coverage.json can go")
+            print(f"  NOTE      ({x['number']}) {x['label']} is linked; its note in coverage.json can go")
     for lab, st in r["bad_notes"]: print(f"  BAD NOTE  {lab} ({st}): not in scope, not in the paper, or unknown status")
     for model, cid, title in r["beyond"]: print(f"  beyond    {model}/{cid}: {title}")
     ok = not r["stale"] and not r["bad_notes"] and not cnt["unclassified"] and not (args.strict and cnt["todo"])

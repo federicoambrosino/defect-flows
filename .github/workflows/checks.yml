@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt pytest
       - name: "fast checks (including tests/test_paper.py: references and coverage of the paper)"
-        run: python -m pytest -q tests
+        run: STRICT_COVERAGE=1 python -m pytest -q tests
       - name: paper -> code coverage report
         run: python -m paper.coverage
       - name: full run including node 4

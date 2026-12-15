@@ -140,7 +140,7 @@ def _wrap(x):
     return x if (" " not in x and r"\otimes" not in x) else f"({x})"
 
 def fuse(A, B, name=None):
-    """exact fused representation A (x) B, i.e. the defect operator D_A D_B (A acts first).
+    """exact fused representation A (x) B, i.e. the defect operator D_A D_B (B acts first on states).
     Basis of V_u: e^A_{c,i} (x) e^B_{d,j} over the channels (c,d) with N_{cd}^u = 1, in lexicographic
     order of (c,d) and, inside a channel, with i the outer and j the inner index."""
     ch = channels(A, B)

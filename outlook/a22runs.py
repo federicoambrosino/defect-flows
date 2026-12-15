@@ -3,31 +3,27 @@ a22runs.py -- the A2(2) T-system for phi_(1,2)-perturbed defects of the (1,s) ro
 generic A = e^{i pi p/(2q)}.  Each function reports into a Report: a check per certified statement, tables of dimensions.
 
   chain(p, q)    p odd or p = 0 mod 4: the chain T^(m), (C)_m for m < q-2, and the truncation at m = q-2
-  breaks(p, q)   p = 2 mod 4: the chain up to m0 - 1, m0 = (q-3)/2, and how the fusion step decomposes at m0
-  scan(p, q)     reducible points of X(mu) X(lambda) on the grid mu/lambda = e^{i pi s/(2q)}; commutativity
+  breaks(p, q)   p = 2 mod 4: first reducible quotient, continuation and the next direct extension obstruction
+  scan(p, q)     exact reducibility polynomial of X(mu) X(lambda) over the cyclotomic field
   generic(M)     uniformly in A: (S), the fusion procedure and (C)_m for m < M, exactly over Q(A)
 
 X = T^(1) = D_{(1,1)+(1,2)} is the fundamental defect; the coupling lambda sits on the arrows (1,1) <-> (1,2).
 All statements are exact: found modulo primes, then verified over Q(zeta_{4q}) (or Q(A)), see a22/gmorph.py.
 """
 import time
+
+if not __debug__:
+    raise RuntimeError("Row certificates require assertions. Run without -O or -OO.")
 from .a22.row import Row
 from .a22.gquiver import Rep, fuse, topological
 from .a22 import gmorph as G
 from .a22.cyclo import FMat
-from .a22.exact import find_sub
-from .a22.meataxe import composition_factors, is_irreducible
+from flint import fmpq_mat, fmpq, fmpz_mpoly_ctx
+from functools import lru_cache
 
 def X3(R, lam=None):
     F = R.F; dims = [0] * R.nv; dims[0] = dims[1] = 1
     return Rep(R, dims, {(0, 1): FMat.from_entries(F, [[1]]), (1, 0): FMat.from_entries(F, [[lam or F.one()]])}, "X")
-
-def cf(Z):
-    F = Z.cat.F; p = F.primes('search')[0]; r = F.roots(p)[0]
-    return sorted(tuple(d) for d, _ in composition_factors(list(Z.dims), Z.mod(p, r), p))
-
-def _ones(m):
-    return lambda d: all(d[i] == 1 for i in range(m + 2)) and sum(d) == m + 2
 
 def _d(dims):
     """dimension vector without trailing zeros, as (d_{(1,1)}, d_{(1,2)}, ...)"""
@@ -38,41 +34,101 @@ def _d(dims):
 def _try(out, label, fn):
     """run a certification; a failed certificate (AssertionError) is a failed check, not a crash"""
     try:
-        r = fn(); out.check(label, True); return r
+        result = fn()
+        if not result:
+            raise AssertionError("missing certificate")
+        out.check(label, True)
+        return result
     except AssertionError as e:
         out.check(label, False, str(e)[:120]); return None
 
-def _build_chain(R, X, U, p, top, out, rows):
-    T = {0: U, 1: X}
-    for m in range(1, top):
+def recurrence(p, q):
+    """Construct the polynomial without division, then compare every coefficient."""
+    n = 4 * q
+    ctx = fmpz_mpoly_ctx.get([f'x{i}' for i in range(n)] + ['J'], 'lex')
+    gen = ctx.gens()
+    x = lambda k: gen[k % n]
+
+    @lru_cache(None)
+    def H(m, k):
+        if m == -1:
+            return ctx.constant(0)
+        if m == 0:
+            return ctx.constant(1)
+        if m == 1:
+            return x(k)
+        return H(m - 1, k + p) * x(k - (m - 1) * p) - H(m - 2, k + 2 * p) * x(k + (2 - m) * p + 2 * q) + H(m - 3, k + 3 * p)
+    for m in range(1, q - 1):
+        assert H(m, p) * H(m, -p) == H(m + 1, 0) * H(m - 1, 0) + H(m, 2 * q)
+    if p % 4 == 2:
+        return None
+    rel = H(q - 1, 0) - (H(q - 2, 0) if p % 2 else gen[-1] * H(q - 2, 2 * q))
+    old, exact = closed_relation(p, q)
+    assert exact and rel.to_dict() == old
+    return len(old)
+
+def build(p, q, rows=None):
+    """Build through q-1. Both sequences are needed to eliminate the intermediate S."""
+    row = Row(p, q)
+    X = X3(row)
+    J = topological(row, q - 2)
+    T = {0: topological(row, 0), 1: X}
+    for m in range(1, q - 1):
         Z = fuse(T[m].shift(p), X.shift(-m * p))
-        S, Q, phi, nid = find_sub(Z, want=lambda d, m=m: not _ones(m)(d), name=f"F{m}")
-        assert _ones(m)(Q.dims), Q.dims
+        if m == 1:
+            S = X.shift(2 * q)
+        else:
+            Y = fuse(T[m - 1].shift(2 * p), X.shift((1 - m) * p + 2 * q))
+            L = T[m - 2].shift(3 * p)
+            seq = G.certified_ses(L, Y, 'short')
+            S = seq.Q
+        seq = G.certified_ses(S, Z, 'long')
+        Q = seq.Q
+        if m < q - 2:
+            assert Q.dims == tuple((int(i <= m + 1) for i in range(row.nv)))
+        if rows is not None:
+            rows[m] = [str(m), _d(Z.dims), _d(S.dims), _d(Q.dims), str(seq.identities)]
         T[m + 1] = Q
-        rows[m] = [str(m), _d(Z.dims), _d(S.dims), _d(Q.dims), str(nid)]
-    return T
+    return (T, J)
+
+def commute(X):
+    """Ten exact maps force the nine-column affine Hom system to drop rank generically."""
+    for t in range(2, 12):
+        Y = X3(X.cat, X.cat.F.const(t))
+        V, W = (fuse(X, Y), fuse(Y, X))
+        assert V.dims == W.dims and sum((d * d for d in V.dims)) == 9
+        assert G.hom_dim(V, W) == 1
+        G.certified_iso(V, W, 'commutativity')
+
+def closure(p, q, rows=None):
+    assert p % 4 != 2
+    T, J = build(p, q, rows)
+    commute(T[1])
+    m = q - 2
+    top = T[m] if p % 2 else fuse(J, T[m].shift(2 * q))
+    G.certified_iso(top, T[m + 1], 'top')
+    assert recurrence(p, q) > 0
+    return (T, J)
 
 def chain(p, q, out):
     t0 = time.time()
     k = q - 2
     trunc = "T^{(q-1)}=T^{(q-2)}(\\lambda)" if p % 2 else "T^{(q-1)}=J\\,T^{(q-2)}(-\\lambda)"
-    R = Row(p, q); X = X3(R); U = topological(R, 0); J = topological(R, q - 2)
     rows = {}
-    T = _try(out, rf"fusion procedure: $T^{{(m)}}(A\lambda)\,X(A^{{-m}}\lambda)\to T^{{(m+1)}}(\lambda)$ for $m=1,\dots,{k - 1}$; "
-                   r"every $T^{(m+1)}$ has one copy of each $(1,1),\dots,(1,m+2)$",
-             lambda: _build_chain(R, X, U, p, k, out, rows))
-    if T is None: return
+    T, J = closure(p, q, rows)
+    out.check(rf"the chain is built up to $T^{{({q-1})}}$, the isomorphism at the top holds, and the recursion reproduces the closed relation",
+              len(rows) == k)
     out.table(["$m$", r"$T^{(m)}(A\lambda)X(A^{-m}\lambda)$", "sub", r"quotient $T^{(m+1)}$", "identities"],
               [rows[m] for m in sorted(rows)], r"Dimension vectors over $(1,1),(1,2),\dots$")
     crow = []
     def C(m):
         Z = fuse(T[m].shift(p), T[m].shift(-p))
-        ses = G.find_ses(T[m].shift(2 * q), Z, f"C{m}")
+        ses = G.certified_ses(T[m].shift(2 * q), Z, f"C{m}")
         P = fuse(T[m + 1], T[m - 1]) if m > 1 else T[2]
-        iso, meth = G.find_isomorphism(P, ses.Q, f"C{m}")
+        iso, meth = G.certified_iso(P, ses.Q, f"C{m}")
         crow.append([str(m), _d(Z.dims), _d(ses.Q.dims), str(ses.identities), meth])
         return True
-    ok = all(_try(out, rf"$(C)_{m}$: $0\to T^{{({m})}}(-\lambda)\to T^{{({m})}}(A\lambda)T^{{({m})}}(A^{{-1}}\lambda)\to "
+    ok = all(_try(out, rf"$(C)_{{{m}}}$: $0\to T^{{({m})}}(-\lambda)\to T^{{({m})}}(A\lambda)T^{{({m})}}(A^{{-1}}\lambda)\to "
                        rf"T^{{({m + 1})}}(\lambda)T^{{({m - 1})}}(\lambda)\to0$", lambda m=m: C(m)) for m in range(1, k))
     out.table(["$m$", r"$T^{(m)}(A\lambda)T^{(m)}(A^{-1}\lambda)$", r"quotient $\cong T^{(m+1)}T^{(m-1)}$", "identities",
                "isomorphism"], crow, r"$(C)_m$, the A$_2^{(2)}$ relations below the top")
@@ -80,69 +136,145 @@ def chain(p, q, out):
     def top():
         m = k
         Z = fuse(T[m].shift(p), T[m].shift(-p))
-        ses = G.find_ses(T[m].shift(2 * q), Z, f"C{m}")
+        ses = G.certified_ses(T[m].shift(2 * q), Z, f"C{m}")
         Pc = fuse(T[k], T[k - 1]) if p % 2 else fuse(fuse(J, T[k].shift(2 * q)), T[k - 1])
         assert tuple(Pc.dims) == tuple(ses.Q.dims), "dimensions differ"
-        iso, meth = G.find_isomorphism(Pc, ses.Q, "trunc")
+        iso, meth = G.certified_iso(Pc, ses.Q, "trunc")
         other = fuse(fuse(J, T[k].shift(2 * q)), T[k - 1]) if p % 2 else fuse(T[k], T[k - 1])
         h = G.hom_dim(other, ses.Q) if tuple(other.dims) == tuple(ses.Q.dims) else 0
-        out.text(f"Top relation: quotient {_d(ses.Q.dims)}, factors {cf(ses.Q)}; the other candidate has "
-                 + ("no morphism to it." if h == 0 else f"a {h}-dimensional Hom space."))
+        out.text((f"The quotient at the top has dimension vector {_d(ses.Q.dims)}. With the other choice, "
+                 + (r"$J\,T^{(q-2)}(-\lambda)$" if p % 2 else r"$T^{(q-2)}(\lambda)$") + (", there is no map to it." if h == 0 else f", the space of maps to it has dimension at most {h}.")))
         return True
     _try(out, rf"truncation, $(C)_{{{k}}}$ with ${trunc}$ (" + ("$p$ odd" if p % 2 else r"$p\equiv0$ mod 4") + ")", top)
     out.text(f"Native run: {time.time() - t0:.1f} s.")
 
+def rank(M):
+    """Restrict scalars to Q. A modular rank deficiency alone would be insufficient."""
+    d = M.F.D
+    B = fmpq_mat(d * M.m, d * M.n)
+    for i in range(M.m):
+        for j in range(M.n):
+            x = M.entry(i, j)
+            if x.is_zero():
+                continue
+            for a, row in enumerate(x.mulmat()):
+                for b, v in enumerate(row):
+                    if v:
+                        B[i * d + a, j * d + b] = fmpq(v.numerator, v.denominator)
+    r, rem = divmod(B.rank(), d)
+    assert rem == 0
+    return r
+
+def obstruction(p, q, T, out):
+    m = (q - 3) // 2 + 1
+    W = T[m].shift(2 * q)
+    Z = fuse(T[m].shift(p), T[m].shift(-p))
+    upper = G.hom_dim(W, Z)
+    seq = G.certified_ses(W, Z)
+    assert upper == 1 and seq.verify()
+    Q = seq.Q
+    P = fuse(T[m + 1], T[m - 1])
+    R = fuse(T[m - 1], T[m + 1])
+    assert Q.dims == P.dims == R.dims
+    bad = []
+    for i in range(q - 2):
+        k = (i, i + 1)
+        if not Q.dims[i + 1]:
+            continue
+        a, b, c = [rank(V.h[k]) for V in (Q, P, R)]
+        if a != b and a != c:
+            bad.append((k, a, b, c))
+            break
+    (i, _), a, b, c = bad[0] if bad else ((0, 1), 0, 0, 0)
+    out.check(rf"$(C)_{{{m}}}$ is not a direct exact sequence: $T^{{({m})}}(-\lambda)$ embeds uniquely, and the arrow "
+              rf"$(1,{i + 2})\to(1,{i + 1})$ has rank {a} on the quotient, but {b} on $T^{{({m + 1})}}T^{{({m - 1})}}$ and {c} on "
+              rf"$T^{{({m - 1})}}T^{{({m + 1})}}$", bool(bad))
+    out.check(rf"$T^{{({m})}}(-\lambda)$ is not a quotient either", G.hom_dim(Z, W) == 0)
+    V = fuse(T[m].shift(-p), T[m].shift(p))
+    assert V.dims == Z.dims
+    edge = (m - 1, m - 2)
+    v, w, a, b = [rank(o.h[edge]) for o in (V, W, P, R)]
+    out.check(rf"the order $T^{{({m})}}(A^{{-1}}\lambda)T^{{({m})}}(A\lambda)$ fails too: the arrow $(1,{edge[1] + 1})\to(1,{edge[0] + 1})$ "
+              rf"has rank {v}, and an exact sequence would need at least ${w}+{min(a, b)}$", v < w + min(a, b))
+
+def loop(o, i):
+    return o.h[i, i + 1].entry(0, 0) * o.h[i + 1, i].entry(0, 0)
+
 def breaks(p, q, out):
-    t0 = time.time()
-    R = Row(p, q); X = X3(R); J = topological(R, q - 2); U = topological(R, 0)
+    T, J = build(p, q)
+    commute(T[1])
+    recurrence(p, q)
+    k = q - 2
     m0 = (q - 3) // 2
-    rows = {}
-    T = _try(out, rf"fusion procedure for $m<{m0}$, $m_0=\frac{{q-3}}2={m0}$", lambda: _build_chain(R, X, U, p, m0, out, rows))
-    if T is None: return
-    if rows:
-        out.table(["$m$", r"$T^{(m)}(A\lambda)X(A^{-m}\lambda)$", "sub", r"quotient $T^{(m+1)}$", "identities"],
-                  [rows[m] for m in sorted(rows)])
-    def Cs():
-        for m in range(1, m0):
-            Z = fuse(T[m].shift(p), T[m].shift(-p))
-            ses = G.find_ses(T[m].shift(2 * q), Z, f"C{m}")
-            P = fuse(T[m + 1], T[m - 1]) if m > 1 else T[2]
-            G.find_isomorphism(P, ses.Q, f"C{m}")
-        return True
-    _try(out, rf"$(C)_m$ for $m<{m0}$" if m0 > 1 else r"$(C)_m$: none below $m_0$", Cs)
-    res = {}
-    def brk():
-        Z = fuse(T[m0].shift(p), X.shift(-m0 * p))
-        res["factors"] = cf(Z)
-        S, Q, phi, nid = find_sub(Z, want=lambda d: sum(d) > m0 + 2, name="K+B")
-        G.find_isomorphism(T[m0 - 1], Q, "A")
-        Ka, Kb, _, nid2 = find_sub(S, name="K/B")
-        B = Kb if sum(Kb.dims) == 2 else Ka
-        res.update(S=_d(S.dims), Q=_d(Q.dims), B=_d(B.dims), K=_d((Ka if B is Kb else Kb).dims))
-        G.find_isomorphism(fuse(J, B), B, "JB")
-        return True
-    ok = _try(out, rf"at $m_0$: $T^{{({m0})}}(A\lambda)X(A^{{-{m0}}}\lambda)$ has a quotient $\cong T^{{({m0 - 1})}}(\lambda)$ "
-                   r"and a sub $S$ with $0\to K\to S\to B\to0$, $J\,B\cong B$: the chain does not continue", brk)
-    if ok:
-        out.table(["$S$", "$K$", "$B$", r"quotient $\cong T^{(m_0-1)}$", "composition factors"],
-                  [[res["S"], res["K"], res["B"], res["Q"], ", ".join(_d(f) for f in res["factors"])]])
-    out.text(f"Native run: {time.time() - t0:.1f} s.")
+    out.check(rf"the chain is built up to $T^{{({k + 1})}}$ with {2 * k - 1} exact sequences, and the recursion gives $(C)_1,\dots,(C)_{{{k}}}$",
+              len(T) == q)
+    for m, t in T.items():
+        s = [(a, b) for (a, b), M in t.h.items() if M.m * M.n and M.is_zero()]
+        assert s == ([(q - 3 - m, q - 2 - m)] if m0 < m < k else []), (m, s)
+    out.check((rf"$T^{{({m0 + 1})}}$ is" if m0 + 1 == k - 1 else rf"$T^{{({m0 + 1})}}" + (r",\dots" if k - 1 > m0 + 2 else "") + rf",T^{{({k - 1})}}$ are") + " reducible: one arrow vanishes",
+              T[m0 + 1].h[q - 4 - m0, q - 3 - m0].is_zero())
+    U = T[k + 1]
+    assert tuple(U.dims) == (1,) * (q - 1)
+    for name, B in [("", T[k]), ("J\\,", fuse(J, T[k]))]:
+        assert U.dims == B.dims
+        assert all((loop(o, i) != 0 for o in (U, B) for i in range(q - 2)))
+        out.check(rf"$T^{{({k + 1})}}(\lambda)\ne {name}T^{{({k})}}(c\lambda)$ for every $c$: the ratios of the loops differ", loop(U, 0) * loop(B, 1) != loop(U, 1) * loop(B, 0))
+    for m in range(1, m0 + 1):
+        Z = fuse(T[m].shift(p), T[m].shift(-p))
+        W = T[m].shift(2 * q)
+        P = fuse(T[m + 1], T[m - 1])
+        seq = G.certified_ses(W, Z)
+        maps, _ = G.certified_iso(P, seq.Q, 'direct')
+        out.check(rf"$(C)_{{{m}}}$ is an exact sequence", bool(maps))
+    obstruction(p, q, T, out)
+
+def _xx_discriminant(Z):
+    """For the (2,2,1) product, vanishing is equivalent to reducibility over C.
+
+    A singular square arrow gives a subobject or quotient at vertex 0.
+    Otherwise the two loops on vertex 1 must preserve a common line, which
+    lifts using its images at the outer vertices. A subobject supported at
+    vertex 2 or a quotient there forces M = 0, also covered by this test.
+    For two 2x2 matrices a common line exists iff their commutator is
+    singular (put L in Jordan form).
+    """
+    if Z.dims[:3] != (2, 2, 1) or any(Z.dims[3:]):
+        raise ValueError(f"unexpected X-X dimensions {Z.dims}")
+
+    def det(A):
+        return A.entry(0, 0) * A.entry(1, 1) - A.entry(0, 1) * A.entry(1, 0)
+
+    h = Z.h
+    L = h[1, 0] * h[0, 1]
+    M = h[1, 2] * h[2, 1]
+    return det(h[1, 0]) * det(h[0, 1]) * det(L * M - M * L)
 
 def scan(p, q, out):
     R = Row(p, q); X = X3(R); n = R.n; F = R.F
-    pr = F.primes('search')[0]
-    red = []
+    # Keep repeated factors when two predicted ratios coincide.
+    shifts = [(2 * q + 3 * p) % n, (2 * q - 3 * p) % n, (2 * p) % n, (-2 * p) % n]
+    red, samples = [], []
     for s in range(n):
         Z = fuse(X.shift(s), X)
-        res = [is_irreducible(list(Z.dims), Z.mod(pr, r), pr)[0] for r in F.roots(pr)[:2]]
-        if res[0] is not True: red.append(s)
-    pred = sorted({(2 * q + 3 * p) % n, (2 * q - 3 * p) % n, (2 * p) % n, (-2 * p) % n})
-    out.check(rf"$X(e^{{i\pi s/{2 * q}}}\lambda)X(\lambda)$ is reducible exactly at $s\in\{{{','.join(map(str, red))}\}}$ "
-              rf"$=\{{2q\pm3p,\pm2p\}}$ mod ${n}$, irreducible at the other {n - len(red)} points", red == pred,
-              f"predicted {pred}")
-    mu = F.w(1) * 2 + 3
-    iso, _ = G.find_isomorphism(fuse(X3(R, mu), X), fuse(X, X3(R, mu)), "comm")
-    out.check(r"$X(\mu)X(\lambda)\cong X(\lambda)X(\mu)$ at $\mu/\lambda=3+2e^{i\pi/2q}$", iso is not None)
+        D = _xx_discriminant(Z)
+        if D.is_zero():
+            red.append(s)
+        t = F.w(s)
+        P = t
+        for k in shifts:
+            P = P * (t - F.w(k))
+        samples.append((D, P))
+
+    # Each arrow is affine in t. The two square determinants have degree
+    # at most 2 each, the commutator determinant at most 8. Thus >12 distinct
+    # points prove D(t) = c P(t). Require a nonzero scale to exclude D = 0.
+    D1, P1 = samples[0]  # t = 1, a regular point in these models
+    proportional = (n > 12 and not D1.is_zero() and not P1.is_zero()
+                    and all(D * P1 == D1 * P for D, P in samples))
+    out.check(r"$X(t\lambda)X(\lambda)$ is reducible exactly at $t\in\{-A^{\pm3},A^{\pm2}\}$ for $t,\lambda\ne0$",
+              proportional and red == sorted(set(shifts)),
+              f"exact zeros at shifts {red} mod {n}, predicted {sorted(set(shifts))}, "
+              f"polynomial identity up to nonzero scale: {proportional}")
 
 # ----------------------------------------------------------------------------------------------
 # generic A
@@ -365,8 +497,8 @@ def closed_block(p, q, out):
     out.math(relation_latex(rel, q),
              rf"<b>The closed relation</b> of degree {q - 1} on $X$ alone ({len(rel)} terms), with $X_k=X(e^{{i\pi k/{2 * q}}}\lambda)$, "
              rf"so $X_0=X(\lambda)$ and $X_{{{2 * q}}}=X(-\lambda)$" + ("" if p % 2 else r", and $J=\mathcal D_{(1,q-1)}$") +
-             r". It is $(C)_{q-2}$ together with the truncation, after $T^{(2)},\dots,T^{(q-2)}$ are eliminated through "
-             r"$(C)_1,\dots,(C)_{q-3}$; all of these are certified below." + (" Scroll inside the box for all of it." if len(rel) > 40 else ""), scroll=len(rel) > 40)
+             r". Two exact sequences give a division-free recurrence. Formal polynomial division provides a coefficient check.",
+             scroll=len(rel) > 40)
     out.check(rf"eliminating $T^{{(2)}},\dots,T^{{({q - 2})}}$: every division is exact, and the truncation becomes a closed "
               rf"relation of degree ${q - 1}$ in $X$ alone ({len(rel)} terms)", exact and deg == q - 1)
     out.text(r"<b>The chain</b> in this model, relation by relation:")

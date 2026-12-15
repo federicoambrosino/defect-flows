@@ -45,9 +45,19 @@ def frieze(q, nmax=None):
     return t, exact
 
 def count_formula(s, n, q):
-    """(8.6): the number of exponentials of D_(1,s) in sector n"""
-    m = min(n, q - 1 - n)
-    return fib(2 * m + 1) if m < s else fib(2 * s)
+    """Number of terms with multiplicity, including reflected labels and periodic sectors."""
+    n %= q
+    return fib(min(2 * min(s, q - s), 2 * min(n, q - 1 - n) + 1))
+
+
+def rate_counts(q, nseed, terms):
+    """Return the term count and the multiplicity of every distinct cyclotomic rate."""
+    from collections import Counter
+    keys = Counter()
+    for e, c in terms.items():
+        keys[exact_key(q, e, nseed)] += c
+    return sum(keys.values()), keys
+
 
 def quiddity(q, t):
     """a_k = t_1(2k+1), k = 0..q-1: the D_(1,2) row read at odd n"""
@@ -483,3 +493,72 @@ def diamonds_ok(q, span=None):
     val = lambda s, n: 0 if s in (-1, N + 2) else 1 if s in (0, N + 1) else t[s][n]
     return all(val(s, n - 1) * val(s, n + 1) - val(s - 1, n) * val(s + 1, n) == 1
                for s in range(0, N + 2) for n in range(1, span))
+
+
+def dominance(q):
+    """Certify both endpoints of each interval. Split at pi when it is interior.
+
+    A rate difference is a first harmonic in alpha*theta. Sine interpolation
+    on an interval shorter than pi extends the endpoint inequalities.
+    Exact conjugation detects ties before using Arb to certify strict signs.
+    """
+    from flint import fmpz_poly, arb
+    from functools import lru_cache
+    from collections import Counter
+    x = fmpz_poly([0, 1])
+    N = 4 * (q - 2)
+    mod = fmpz_poly.cyclotomic(N)
+
+    def u(i):
+        return x ** (i % N) % mod
+
+    @lru_cache(None)
+    def sign(c):
+        f = fmpz_poly(list(c))
+        anti = (f - f(u(-1))) % mod
+        if not anti:
+            return 0
+        v = sum((int(t) * (arb.pi() * (2 * i) / N).sin() for i, t in enumerate(c)))
+        if v > 0:
+            return 1
+        if v < 0:
+            return -1
+        raise ArithmeticError('Interval too wide')
+
+    def sgn(f):
+        return sign(tuple((int(t) for t in (f % mod).coeffs())))
+    all_rates = {}
+    for cls in [0, 1]:
+        _, _, nseed, _, data = sector_data(q, cls)
+        for (s, n), (_, _, _, terms) in data.items():
+            rates = Counter()
+            for e, c in terms.items():
+                key = fmpz_poly(list(exact_key(q, e, nseed)))
+                z = key(x * x) * u(-2 * n) % mod
+                rates[tuple((int(t) for t in z.coeffs()))] += c
+            all_rates[s, n] = rates
+    tested = 0
+    for s in range(1, q - 2):
+        blue = (u(2 * s) - u(-2 * s)) % mod
+        red = blue * u(-2 * q) % mod
+        for n in range(q):
+            rates = all_rates[s, n]
+            a, b = (2 * n, 2 * n + 2)
+            intervals = [(a, b)] if q != a + 1 else [(a, q), (q, b)]
+            if q == a + 1:
+                assert rates[tuple((int(t) for t in blue.coeffs()))] == rates[tuple((int(t) for t in red.coeffs()))] == 1
+            for l, r in intervals:
+                best = blue if r <= q else red
+                assert rates[tuple((int(t) for t in best.coeffs()))] == 1
+                for key in rates:
+                    z = fmpz_poly(list(key))
+                    if z == best:
+                        continue
+                    for j in [l, r]:
+                        v = sgn((best - z) * u(j))
+                        if j == q and (z == blue or z == red):
+                            assert v == 0
+                        else:
+                            assert v > 0, (q, s, n, j, v)
+                    tested += 1
+    return tested

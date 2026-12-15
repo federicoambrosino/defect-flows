@@ -5,7 +5,12 @@ Interactive companion to
 > F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts,
 > *Infrared fixed points of defect flows from fusing relations*.
 
-The website has a landing page and one page per model:
+The code constructs defects at proposed coupling rotations and verifies the resulting node identities.
+The diagram can also be recovered from the constructed contents assuming a simple undirected graph and the stated constant terms.
+This does not establish uniqueness of the rotations or of the physical asymptotic seed.
+See [Mathematical checks and their scope](docs/certificates.md) for the derivations, hypotheses and limitations.
+
+The website has a landing page and the following pages.
 
 | page | model | part of the paper | package |
 |---|---|---|---|
@@ -14,7 +19,7 @@ The website has a landing page and one page per model:
 | `site/outlook-series/index.html` | §8: the exceptional series and the adjoint coset field | *Discussion and Outlook* (`sec:conclusions`) | `outlook/` |
 | `site/outlook-m2q/index.html` | §8: $\phi_{1,3}$ in $M(2,q)$: friezes, triangulations, $F$-polynomials, rates and towers | *Discussion and Outlook* (`sec:conclusions`) | `outlook/` |
 | `site/outlook-a22/index.html` | §8: the $A_2^{(2)}$ chain of $\phi_{1,2}$ in $M(p,q)$ | *Discussion and Outlook* (`sec:conclusions`) | `outlook/` |
-| `site/paper/index.html` | paper → code | every equation, table and figure of those sections, with the checks that test it | `paper/` |
+| `site/paper/index.html` | paper → code | every equation, table and figure of those sections, with links to calculations and their scope | `paper/` |
 
 Each page lists every computational statement of its part of the paper. Each statement comes with the
 Python code that checks it and the output of that code, and can be re-run in the browser. The E8 page
@@ -40,23 +45,29 @@ cd site && python3 -m http.server     # then open http://localhost:8000
 
 ```
 pip install -r requirements.txt               # numpy, python-flint >= 0.9
-python run_all.py                             # both pages, all checks except E8 node 4 (about 3 min)
-python run_all.py --model e7                  # one page: e8, e7 or outlook (E7: about 20 s, outlook: about 15 s)
+python run_all.py                             # all models except E8 node 4
+python run_all.py --model e7                  # choose e8, e7 or outlook
 python run_all.py --node4                     # including the 928-dimensional E8 node-4 fusion (about 8 min more)
 python run_all.py --model e8 --only c7,t5     # selected checks
-python -m pytest -q tests                     # the browser-sized checks of both pages, the guide and the explorer
+STRICT_COVERAGE=1 python -m pytest -q tests  # includes negative controls, tensor and diagram tests
 ```
 
 **Rebuild the site.**
 
 ```
-python run_all.py --record [--model e8|e7] [--node4]           # record the outputs in recorded/<model>/results.json
-python build_site.py [--model e8|e7] [--scans] [--towers]
+python run_all.py --node4 --record
+python build_site.py --release
 ```
+
+Each result records its own UTC timestamp, environment, parameters and SHA-256 of the model's Python sources and
+`run_all.py`. A Git revision and working tree status are included when available. A partial recording preserves earlier
+entries with their original metadata. The release build checks every model for a complete passing run on the current
+source, with node 4 included, and rejects mixed or partial recordings. The digest covers calculation code.
+The paper snapshot has its own SHA-256. Auxiliary explorer and plot files are separate.
 
 | option | effect |
 |---|---|
-| `--model` | build one page (and the landing page) instead of all |
+| `--model` | build selected pages for local preview |
 | `--scans` | recomputes the recorded E8 explorer scans in `recorded/e8/explorer.json` (about 2 min) |
 | `--towers` | recomputes the E8 tower data in `recorded/e8/towers.json` (about 1.5 min); the E7 data take 0.3 s and are computed at every build |
 
@@ -88,39 +99,38 @@ included, and any pair can be decomposed live.
 
 | section | content |
 |---|---|
-| 1. Tricritical Ising, its quiver, and the fundamental defect | the braided fusion category (Ising$_7\times$Fib in a cyclotomic gauge over $\mathbb Q(\zeta_{40})$); the quiver and $\mathcal D_\sigma(\lambda)$; the $\mathbb Z_2$ charge $J=\mathcal D_{\epsilon''}$; commutativity |
+| 1. Tricritical Ising, its quiver, and the fundamental defect | the braided fusion category (Ising$_7\times$Fib in a cyclotomic gauge over $\mathbb Q(\zeta_{40})$); the quiver and $\mathcal D_\sigma(\lambda)$; the charge $J$ and generic commutativity by degree bounds |
 | 2. Constructing the seven defects | relations (c6), (c1), (c5), (c4), (c3), (c2), each a certified exact sequence |
 | 3. The twisted E7 T-system | $T_a(u+1)T_a(u-1)=J^{n_a}+\prod_bT_b(u)^{I_{ab}}$ at all seven nodes, $n_a=1$ at nodes 2, 5, 7; periodicity $T_a(u+20)\cong J^{n_a}T_a(u)$ |
-| 4. The tricritical Ising relations inside the T-system | `TIMrel3`, `TIMrel5` (= `eq:E7-TIMrel5`), the $A_2^{(2)}$ chain and the quartic `eq:TIMq2` (`quartic`), and the constant $d_2$ |
+| 4. The tricritical Ising relations inside the T-system | `TIMrel3`, `TIMrel5` (= `eq:E7-TIMrel5`), the $A_2^{(2)}$ chain and the quartic `eq:TIMq2` (`quartic`), and the primary-gauge constants and the $3/7$ factor (numerical) |
 | 5. Masses, bound states and coupling data | Perron–Frobenius masses and quantum dimensions; fusing angles; the poles of $S_{11}$ and $S_{12}$; gauge-invariant coupling data |
 | 6. Multiplicities of sub-leading defects | the IR defects of the towers lie in $\mathbb N[\mathbb Z_2]=\{A\,\mathcal D_1+B\,J\}$; their totals $T_a[n]$ form a twisted $E_7$ frieze over $\mathbb Z[\mathbb Z_2]$, which on $J=+1$ states is the $E_7$ frieze with two columns of 1's |
 | 7. Sub-leading towers in 3d | the exact solution of the twisted T-system for the exponents, in both sectors $J=\pm1$; the 49 towers of $\mathcal D_\sigma$ on $\theta\in(0,\pi)$ and their IR defects; the Stokes rule for every change at a ray; a 3d plot for $\mathcal D_\sigma$, $\mathcal D_{1+\epsilon}$, $\mathcal D_{\sigma+\sigma'}$ in each sector |
 
 ## The outlook pages
 
-One package, `outlook/`, recorded once (`python run_all.py --model outlook`), shown as three pages, one per
-section below. `site/outlook/index.html` lists them and forwards old links (`#claim-…`) to the right page.
+One package, `outlook/`, recorded once (`python run_all.py --model outlook`), shown as three pages, listed
+below. `site/outlook/index.html` lists them and forwards old links (`#claim-…`) to the right page.
 
 | page | content |
 |---|---|
-| `outlook-series`: the exceptional series and the adjoint coset field | (8.3)–(8.5) for every simple Lie algebra up to rank 12 and $E_{7+\frac12}$; the adjoint field as $\phi_{1,2}$ or $\phi_{2,1}$ of a minimal model; the $D$-series members, with $h_J$ and the number of primaries counted both from the coset and from the $D$-series modular invariant; the intermediate algebras of Landsberg–Manivel: on the sextonionic row only $E_{7+\frac12}$ has the level-2 null vector |
-| `outlook-m2q`: $\phi_{1,3}$ in $M(2,q)$ | the multiplicities as an $A_{q-3}$ frieze and (8.6); the Conway–Coxeter triangulation of the $q$-gon; $F$-polynomials and $g$-vectors (separation formula with principal coefficients), and the frieze of $F$-polynomials; the leading and sub-leading rates of every exponential (plots for $q=5,7,9$ and 3d towers for $q\le13$, coloured as on the $E_8$/$E_7$ pages); exact comparison of the exponents in $\mathbb Z[x]/\Phi_{2(q-2)}$ |
-| `outlook-a22`: the $A_2^{(2)}$ chain in $M(p,q)$ | in general: (8.2) for $m\le4$ in every model with $q\ge9$, one exact computation over $\mathbb Q(A)$; the closed relation of degree $q-1$ on $X$ alone that the truncation gives (the cubic (6.10) for Ising, the quartic (7.31) for tricritical Ising, and one for each example); then the examples: the whole chain and its truncation in 15 models ($q\le11$, $p\le8$; live for $q\le9$), where the chain stops for $p\equiv2$ mod 4 (6 models), and where $X(\mu)X(\lambda)$ is reducible (11 models) |
+| `outlook-series`: the exceptional series and the adjoint coset field | (8.3)–(8.5) by polynomial factorisation at all classical ranks, plus the exceptional data and $E_{7+\frac12}$; the adjoint field as $\phi_{1,2}$ or $\phi_{2,1}$ of a minimal model; the $D$-series members, with $h_J$ and the number of primaries counted both from the coset and from the $D$-series modular invariant; the intermediate algebras of Landsberg–Manivel: on the sextonionic row only $E_{7+\frac12}$ has the level-2 null vector |
+| `outlook-m2q`: $\phi_{1,3}$ in $M(2,q)$ | the reflected Fibonacci multiplicities for every label through odd $q=101$, with distinct rates counted separately through odd $q=21$; the Conway–Coxeter triangulation of the $q$-gon; $F$-polynomials and $g$-vectors (separation formula with principal coefficients), and the frieze of $F$-polynomials; the leading and sub-leading rates of every exponential (plots for $q=5,7,9$ and 3d towers for $q\le13$, coloured as on the $E_8$/$E_7$ pages); exact comparison of the exponents in $\mathbb Z[x]/\Phi_{2(q-2)}$ |
+| `outlook-a22`: the $A_2^{(2)}$ chain in $M(p,q)$ | two sections. *The general story*: the relations through $m=4$ over $\mathbb Q(A)$ in every model with $q\ge9$ ($q\ge11$ for $p\equiv2$ mod 4), how the chain ends for each $p$ mod 4, and the closed relation of degree $q-1$ (checked in 17 models, conjectured in general). *Examples*: 15 closed chains, 6 chains with $p\equiv2$ mod 4 that continue through reducible defects, and the ratios at which $X(\mu)X(\lambda)$ is reducible in 11 models. |
 
-Sections 1 and 2 are exact rational, Laurent-polynomial or cyclotomic arithmetic, with nothing searched. Sections 3–5 search
-modulo primes and certify every identity exactly, as on the model pages.
+The conjectured closure in general and the proposed non-diagonal extensions remain open. Even $q$ in the formal frieze computations do not represent coprime $M(2,q)$ models.
 
 ## Following the paper
 
 The code never writes an equation number. Each check cites LaTeX labels of the paper (`paper=` in `@claim`), and texts
 write `\eqref{label}` or `\ref{label}`. The pages show these as the paper's numbers, linked to `site/paper/index.html`,
 and each card also shows its first cited equation as printed in the paper. The paper → code page goes the other way:
-for every equation, table and figure of the sections in scope, the checks that test it, or why there is nothing to
-compute (`paper/coverage.json`).
+for each item in scope it lists the cards that cite it or gives a separate classification (`paper/coverage.json`).
 
 When the paper changes:
 
 ```
+python -m paper.codechecks --out .../codechecks.tex --tex .../p1-phys-flows-v3.tex
 latexmk -pdf -outdir=/tmp/paperbuild p1-phys-flows-v3.tex                    # in the Overleaf clone
 python paper/extract_labels.py --tex .../p1-phys-flows-v3.tex --aux /tmp/paperbuild/p1-phys-flows-v3.aux
 python -m paper.coverage                                                    # what is stale, new, or open
@@ -128,15 +138,17 @@ python -m pytest -q tests/test_paper.py                                     # ST
 python build_site.py
 ```
 
-`paper/labels.json` records the commit of the paper it was made from. `tests/test_paper.py` fails if a check cites a
+`paper/labels.json` records the hash of the main TeX file and Git information when available. A link indicates a citation. Read the evidence label to determine what was tested. `tests/test_paper.py` fails if a check cites a
 label that is gone, or if an equation, table or figure in scope is neither cited by a check nor classified in
 `paper/coverage.json` (statuses: definition, argument, literature, numerics, todo).
 
 ## How the checks work
 
 The matrices of the couplings have entries in $K=\mathbb Q(w)$, $w=\zeta^{1/2}=e^{i\pi/16}$, and are stored
-exactly. Every exact identity a statement rests on is proved independently, so a wrong lift can only
-cause a retry, never a false PASS.
+exactly. Run all checks with Python assertions enabled. The E8 construction verifies each returned
+exact sequence and the expected quotient dimensions before caching a defect. At each T-system node the
+claim checks the returned sequence and the isomorphism to the neighbour product, including vertex
+dimensions, arrow equations and full rank at each vertex.
 
 - **Search.** Morphisms (embeddings, quotients, isomorphisms) are found by linear algebra modulo
   primes $p\equiv1$ mod 32, at the 16 roots of $x^{16}+1$. They are lifted to $K$ by interpolation,
@@ -158,7 +170,18 @@ ancillary scripts, which map onto this package as follows:
 | `e8modular.py` | `morphisms.py` |
 | `ising_e8.py` [A]–[L] | `claims.py` |
 
-The E7 page uses the same method over $\mathbb Q(e^{i\pi/20})$, with primes $p\equiv1$ mod 40 and the
+The outlook scan of $X(t\lambda)X(\lambda)$ uses the two middle loops $L=h_{10}h_{01}$ and
+$M=h_{12}h_{21}$ of the $(2,2,1)$ product. Over $\mathbb C$ reducibility is equivalent to
+$\det h_{10}\det h_{01}\det(LM-ML)=0$. The code checks the degree-bounded polynomial identity over
+the cyclotomic field. Each arrow is affine in $t$, so the degree is at most 12. Agreement at
+$4q>12$ distinct points proves the factorisation for all complex ratios in each of the 11 models.
+
+Run `python -m pytest -q tests/test_certificates.py` for the separate software checks. These compare
+two modular reductions with the exact classification at every grid point and exercise the swap
+isomorphism at one ratio per model. An inconclusive answer or a disagreement fails the diagnostic.
+The public reducibility calculation uses only the exact polynomial.
+
+The E7 page uses the E8 certification method over $\mathbb Q(e^{i\pi/20})$, with primes $p\equiv1$ mod 40 and the
 16 roots of $\Phi_{40}$.
 
 ## Layout

@@ -9,7 +9,7 @@ import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LABELS_JSON = os.path.join(HERE, "labels.json")
-REF = re.compile(r"\\(eqref|ref)\{([^}]*)\}")
+REF = re.compile(r"\\(eqref|ref)\s*\{([^}]*)\}")            # the .aux writes "\ref {label}"
 _cache = {}
 
 def load(path=LABELS_JSON):
@@ -40,6 +40,17 @@ def _one(m, math, link):
     if math:
         return r"\text{" + shown + "}"
     return link(lab, shown) if link else shown
+
+TEXT_MACROS = [(r"\\CPTD\b\s*", "chiral defect"), (r"\\cite\s*\{[^}]*\}", ""), (r"\\(minastirith|sauroneye|boldmath|unboldmath)\b\s*", ""),
+               (r"\\\\(\[[^]]*\])?", " "), (r"\\ |~", " "), (r"(?<!-)--(?!-)", "–")]
+
+def prose(s):
+    """the text of a caption or a title of the paper, without the LaTeX commands KaTeX does not see ($...$ is kept)"""
+    parts = re.split(r"((?<!\\)\$(?:[^$\\]|\\.)*\$)", s or "")
+    for i in range(0, len(parts), 2):
+        for pat, new in TEXT_MACROS:
+            parts[i] = re.sub(pat, new, parts[i])
+    return re.sub(r" +([.,;])", r"\1", re.sub(r"\s+", " ", "".join(parts))).strip()
 
 def resolve(s, math=False, link=None):
     """replace \\eqref{l} by (n) and \\ref{l} by n. In a text, $...$ spans are maths; link(label, shown) -> html"""

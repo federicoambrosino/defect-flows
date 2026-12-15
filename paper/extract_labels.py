@@ -10,7 +10,7 @@ authority on which labels exist and on their numbers; the .tex supplies where th
 Commented-out text and the argument of \\blank{...} are ignored. labels.json is committed, so the build and the
 tests do not need the paper.
 """
-import argparse, datetime, json, os, re, subprocess, sys
+import argparse, datetime, hashlib, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MATH_ENVS = {"equation", "equation*", "align", "align*", "gather", "gather*", "multline", "multline*",
@@ -130,20 +130,30 @@ def clean_math(src):
     src = re.sub(r"\n\s*\n+", "\n", src)
     return src.strip()
 
+ROW_SEP = re.compile(r"\\\\\*?[ \t]*(?:\[[^\]\n]*\])?|\\(begin|end)\{[^}]*\}|\\.|[{}]", re.S)
+
 def row_of(body, offset):
-    """the row (between \\\\ separators at depth 0) of an align-like body that contains position offset"""
-    depth, starts, i = 0, [0], 0
-    while i < len(body):
-        c = body[i]
-        if c == "\\" and body[i:i + 2] == "\\\\" and depth == 0:
-            starts.append(i + 2); i += 2; continue
-        if c == "\\": i += 2; continue
-        if c == "{": depth += 1
-        elif c == "}": depth -= 1
-        i += 1
-    starts.append(len(body) + 2)
-    for a, b in zip(starts, starts[1:]):
-        if a <= offset < b: return body[a:b - 2]
+    """the equation of an align-like body that contains position offset: its rows up to the one that carries the number.
+    A row with \\nonumber or \\notag belongs to the next numbered row, or to the last one if none follows; the
+    separators inside {...} and inside an inner environment (cases, array) do not end a row"""
+    depth, rows, start = 0, [], 0
+    for m in ROW_SEP.finditer(body):
+        t = m.group(0)
+        if t.startswith("\\\\"):
+            if depth == 0:
+                rows.append((start, m.start())); start = m.end()
+        elif t == "{" or m.group(1) == "begin": depth += 1
+        elif t == "}" or m.group(1) == "end": depth -= 1
+    if body[start:].strip() or not rows: rows.append((start, len(body)))
+    groups, first = [], 0                        # (first row, last row) of each numbered equation
+    for k, (a, b) in enumerate(rows):
+        if not re.search(r"\\(nonumber|notag)\b", body[a:b]):
+            groups.append((first, k)); first = k + 1
+    if first < len(rows):
+        if groups: groups[-1] = (groups[-1][0], len(rows) - 1)
+        else: groups.append((first, len(rows) - 1))
+    for i, j in groups:
+        if offset <= rows[j][1]: return body[rows[i][0]:rows[j][1]]
     return body
 
 def scan(lines):
@@ -180,8 +190,8 @@ def scan(lines):
                         for f in found:
                             if f.get("open") is envs[k]:
                                 body = text[envs[k][1]:m.start()]
-                                if name == "subequations":
-                                    body = re.sub(r"\\(begin|end)\{[a-z]+\*?\}", "", body)
+                                if name == "subequations":                  # keep cases, pmatrix, ... inside
+                                    body = re.sub(r"\\(begin|end)\{(%s)\}" % "|".join(map(re.escape, MATH_ENVS)), "", body)
                                 f["src"] = clean_math(row_of(body, f["offset"] - envs[k][1])
                                                       if name in ROW_ENVS else body)
                                 f["open"] = None
@@ -263,7 +273,9 @@ def main():
         labels[name] = entry
 
     d = os.path.dirname(os.path.abspath(args.tex))
-    out = {"paper": {"file": os.path.basename(args.tex), **git_info(args.tex),
+    with open(args.tex, "rb") as source:
+        digest = hashlib.sha256(source.read()).hexdigest()
+    out = {"paper": {"file": os.path.basename(args.tex), "sha256": digest, **git_info(args.tex),
                      "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds")},
            "katex_macros": katex_macros([os.path.join(d, "preamble.tex"), args.tex]),
            "sections": [{"label": s["label"], "title": s["title"], "level": s["level"],

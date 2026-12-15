@@ -34,3 +34,35 @@ def test_section_links():
         assert lab in scope and page in pages
         assert f"\\@namedef{{cc@sec@{lab}}}" in text
     assert "tagform" not in text                      # no icons on equation numbers
+
+
+def test_paper_page_has_targets_for_section_and_context_links(tmp_path):
+    """Section headings and cross-references in explanatory notes need anchors too."""
+    from html.parser import HTMLParser
+    from types import SimpleNamespace
+    from paper import coverage
+    import html
+
+    class Links(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.ids = set()
+            self.hrefs = set()
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if "id" in attrs:
+                assert attrs["id"] not in self.ids
+                self.ids.add(attrs["id"])
+            if attrs.get("href", "").startswith("#"):
+                self.hrefs.add(html.unescape(attrs["href"][1:]))
+
+    build_site.build_paper(str(tmp_path), SimpleNamespace(katex_url=build_site.KATEX_URL))
+    page = (tmp_path / "paper" / "index.html").read_text()
+    links = Links()
+    links.feed(page)
+    assert links.hrefs <= links.ids
+    for sc in coverage.config()["scope"]:
+        assert sc["section"] in links.ids
+        assert "sec-" + sc["section"] in links.ids
+    assert r"\codechecksection" not in page

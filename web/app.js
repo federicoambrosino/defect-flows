@@ -222,7 +222,7 @@
       title: (p.where ? p.where.replace(/\$/g, "") + " · " : "") + "label " + p.label + " · the paper → code page lists every check of it" }, citeLabel(p)));
     const head = h("div", { class: "head" }, h("span", { class: "cid" }, c.id), inlineMath(h("span", { class: "title", html: c.title })),
       cites.length ? h("span", { class: "cites" }, cites) : h("span", { class: "paper beyond", title: "this check cites no equation of the paper" }, "beyond the paper"),
-      badge, runBtn);
+      h("span", {class: "paper beyond"}, c.evidence), badge, runBtn);
     const statement = h("div", { class: "statement" }, tex(c.statement, true));
     const primary = (c.paper || []).find((p) => p.tex || p.caption);
     let inPaper = null;
@@ -242,7 +242,13 @@
     function showResult(res, live) {
       outBody.innerHTML = "";
       outBody.append(renderItems(res.items));
-      if (!live && DATA.meta.recorded_date) meta.textContent = `recorded ${DATA.meta.recorded_date} · ${nChecks(res.items)} checks`;
+      if (!live) {
+        const stamp = res.provenance || {};
+        const digest = stamp.source_sha256;
+        meta.textContent = ["recorded " + (stamp.date || "date unavailable"),
+          nChecks(res.items) + " checks", digest ? "SHA-256 " + digest.slice(0, 12) : "source unverified"].join(" · ");
+        meta.title = digest || "";
+      }
       else if (live) meta.textContent = `run in your browser · ${nChecks(res.items)} checks · ${fmtTime(res.elapsed)}`;
       outBody.append(meta, consoleBox);
     }

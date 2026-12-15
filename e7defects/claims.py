@@ -17,6 +17,9 @@ from .e7 import (E7_EDGES, NBR, NBR_ORDER, CONTENT, TWIST, MASS_INDEX, MASS_CLOS
 from .pretty import felem_latex, mat_latex, coupling_latex
 from .report import Report
 
+if not __debug__:
+    raise RuntimeError("E7 certificates require assertions. Run without -O or -OO.")
+
 W = F40.w
 SECTIONS = OrderedDict()
 CLAIMS = OrderedDict()
@@ -54,7 +57,10 @@ class Context:
     def require(self, *nodes):
         for a in nodes:
             if a not in self.T:
-                CLAIMS[PROVIDER[a]].fn(self, Report(echo=False))
+                report = Report(echo=False)
+                CLAIMS[PROVIDER[a]].fn(self, report)
+                if not report.ok or a not in self.T:
+                    raise AssertionError(f"construction of node {a} failed")
 
 def content(dims): return CAT.content_latex(dims)
 def T(a, u):
@@ -114,39 +120,70 @@ def quiver(ctx, out):
     out.check(r"the loop of $T_7(u)$ is $w^u$, and $T_7(u+40)=T_7(u)$",
               all(X.shift(u).h[(4, 4)].entry(0, 0) == W(u) for u in range(41)))
     for (u, v, c) in [(0, 5, 3), (1, -1, 7), (0, 10, 4)]:
-        iso = G.find_iso(fuse(X.shift(u), X.shift(v)).shift(c), fuse(X.shift(u + c), X.shift(v + c)), "homogeneity")
+        iso, _ = G.certified_iso(fuse(X.shift(u), X.shift(v)).shift(c), fuse(X.shift(u + c), X.shift(v + c)), "homogeneity")
         out.check(rf"$(T_7({u})\,T_7({v}))^{{(w^{{{c}}})}}\cong T_7({u + c})\,T_7({v + c})$", iso is not None)
     out.rep(X, r"$\mathcal D_\sigma(\lambda)$ at $\lambda=1$")
+
+def primary_loop(R, d, b):
+    """Convert a two-arrow loop to the primary gauge up to one common scale.
+
+    Take the vacuum channel in ((x x) d) -> d with x=(1,2). The ratio of
+    the primary BPZ coefficient to the coded F-entry is t[x,d,b] t[x,b,d]
+    divided by t[x,x,0]. The common denominator drops out of all ratios.
+    """
+    r, s = [(1, 1), (1, 2), (1, 3), (1, 4), (2, 2), (2, 1)][d]
+    def weight(j):
+        return Fr((5*r - 4*j)**2 - 1, 80)
+    hx, hd, hb = (CAT.weights[i] for i in (1, d, b))
+    # Local exponents include the formal channel excluded at the Kac boundary.
+    A, B = (hb - 2*hx - 2*hd + weight(s + j) for j in (1, -1))
+    C = 1 - CAT.weights[2]
+    primary = math.gamma(C)*math.gamma(C-A-B)/(math.gamma(C-A)*math.gamma(C-B))
+    code = CAT.F_(1, 1, d, d, 0, b)
+    loop = R.h[d, b].entry(0, 0) * R.h[b, d].entry(0, 0)
+    return primary * (loop / code).to_complex()
+
 
 @claim("jsym", "tim", "The $\\mathbb Z_2$ charge $J=\\mathcal D_{\\epsilon''}$",
        r"J\,\mathcal D_\sigma(\lambda)=\mathcal D_\sigma(-\lambda),\qquad\text{i.e.}\qquad J\,T_7(u)=T_7(u+20)",
        paper=('TIM_reflection1', 'eq:E7-Tdef'),
        how=r"$J\otimes X$ is again one-dimensional on $\sigma$ ($\epsilon''\times\sigma=\sigma$); its loop is $-\lambda$ up to a change "
            r"of basis, which is a certified isomorphism $J\,T_7(0)\cong T_7(20)$. Also shown: $J$ maps $\mathcal D_{1+\epsilon}$ to a "
-           r"defect on $\epsilon'+\epsilon''$, as in the paper.")
+           r"defect on $\epsilon'+\epsilon''$, with its coupling checked numerically in the primary gauge.")
 def jsym(ctx, out):
     X = ctx.X
-    iso = G.find_iso(ctx.Jx(X), X.shift(20), "J X ~ X(20)")
+    iso, _ = G.certified_iso(ctx.Jx(X), X.shift(20), "J X ~ X(20)")
     out.check(r"$J\,T_7(0)\cong T_7(20)$", iso is not None)
     out.check(r"$J\,T_7(0)\not\cong T_7(0)$ (so $J$ acts non-trivially)", G.hom_dim(ctx.Jx(X), X) == 0)
     JD = ctx.Jx(D_1eps())
     out.check(r"$J\,\mathcal D_{1+\epsilon}$ is supported on $\epsilon'+\epsilon''$", list(JD.dims) == [0, 0, 1, 1, 0, 0])
+    factor = primary_loop(JD, 2, 3) / primary_loop(D_1eps(), 0, 1)
+    out.check(r"the factor $\frac37$ of \eqref{TIM_reflection1} in the primary gauge (numerical)", abs(factor - 3/7) < 1e-12, f"{factor.real:.12f} vs {3/7:.12f}")
     out.rep(ctx.Jx(X), r"$J\,\mathcal D_\sigma(1)$")
 
-@claim("comm", "tim", "Commutativity of fusion",
-       r"\mathcal D_\sigma(\lambda)\mathcal D_\sigma(\mu)\cong\mathcal D_\sigma(\mu)\mathcal D_\sigma(\lambda),\ \ "
-       r"\mathcal D_{1+\epsilon}(\lambda)\mathcal D_{1+\epsilon}(\mu)\cong\dots,\ \ \mathcal D_\sigma(\lambda)\mathcal D_{1+\epsilon}(\mu)\cong\mathcal D_{1+\epsilon}(\mu)\mathcal D_\sigma(\lambda)",
-       how=r"Isomorphisms constructed and certified at couplings $\mu/\lambda\in K$ that are not roots of unity (generic points). "
-           r"The braiding makes the two orders of fusion isomorphic; this is a consistency check of the $R$-symbols.",
+@claim("comm", "tim", "Generic commutativity of the fundamental products",
+       r"X(1)Y(t)\cong Y(t)X(1)\quad\text{for generic arrow scale }t,\quad X,Y\in\{T_7,T_1,J\}",
+       how=r"The Hom matrix is affine in $t$ with $N=\sum_v d_v^2$ columns. Exact maps at $N+1$ "
+           r"distinct points force all maximal minors to vanish identically. A modular upper bound of one "
+           r"on the kernel gives a nonzero minor of size $N-1$. A rational generator of the kernel is "
+           r"therefore invertible generically, since it is invertible at a regular sample. Common rescaling "
+           r"preserves fusion. Extension to exceptional ratios uses analyticity of the operators.",
        paper=('eq:E7-Tsystem',))
-
 def comm(ctx, out):
-    for mu, lab in [(W(0) * 2 + W(3), r"2+w^3"), (W(1) * 3 - W(7) + 5, r"5+3w-w^7")]:
-        for A, B, nm in [(D_sigma(), D_sigma(mu), r"\mathcal D_\sigma\mathcal D_\sigma"),
-                         (D_1eps(), D_1eps(mu), r"\mathcal D_{1+\epsilon}\mathcal D_{1+\epsilon}"),
-                         (D_sigma(), D_1eps(mu), r"\mathcal D_\sigma\mathcal D_{1+\epsilon}")]:
-            iso, meth = G.find_isomorphism(fuse(A, B), fuse(B, A), "comm")
-            out.check(rf"${nm}$ at $\lambda=1$, $\mu={lab}$: both orders isomorphic", iso is not None)
+    X, Y, J = ctx.X, D_1eps(), ctx.J
+    for left, right, name in [(X, X, "T_7T_7"), (X, Y, "T_7T_1"), (Y, Y, "T_1T_1"), (X, J, "T_7J"), (Y, J, "T_1J")]:
+        cols = sum(d*d for d in fuse(left, right).dims)
+        count = 1 if right is J else cols + 1
+        for t in range(2, 2 + count):
+            other = right.scaled_arrows({key: t for key in right.h})
+            A, B = fuse(left, other), fuse(other, left)
+            assert sum(d*d for d in A.dims) == cols and G.hom_dim(A, B) == 1
+            G.certified_iso(A, B, name)
+        out.check(f"${name}$: " + (f"one certified isomorphism, since $J$ has no coupling" if right is J else
+                                   f"$N={cols}$ columns, isomorphisms certified at {count} values of $t$"), count > cols or right is J)
+    G.certified_ses(J, fuse(X.shift(1), X.shift(-1)), "exceptional ratio")
+    out.check(r"At $w^{\pm 2}$ only one order admits $J$ as a subobject",
+              G.hom_dim(J, fuse(X.shift(-1), X.shift(1))) == 0)
 
 # ----------------------------------------------------------------------------------------------
 # 2. construction
@@ -160,15 +197,16 @@ section("construction", "Constructing the seven defects",
 
 def _new_defect(ctx, out, node, Q, ses_ids, rel_tex, s, a, r, b):
     """common checks for a constructed defect Q at node"""
-    ctx.T[node] = Q
     out.check(rf"exact sequence certified ({ses_ids} identities)", ses_ids > 0)
     out.check(rf"dimension vector ${tuple(Q.dims)}$, i.e. content ${content(Q.dims)}$, as predicted",
               tuple(Q.dims) == CONTENT[node])
     out.check(rf"$\mathrm{{End}}(T_{node})=\mathbb C$ (indecomposable)", G.hom_dim(Q, Q) == 1)
     m, _ = masses()
     z = triangle(m[a], s, m[b], r)
-    out.check(rf"mass triangle $m_{{{MASS_INDEX[a]}}}e^{{{s}\pi i/18}}+m_{{{MASS_INDEX[b]}}}e^{{-{r}\pi i/18}}=m_{{{MASS_INDEX[node]}}}$",
+    out.check(rf"mass triangle $m_{{{MASS_INDEX[a]}}}e^{{{s if s > 1 else ''}\pi i/18}}+m_{{{MASS_INDEX[b]}}}e^{{-{r if r > 1 else ''}\pi i/18}}=m_{{{MASS_INDEX[node]}}}$",
               abs(z - m[node]) < 1e-12, f"{z.real:.6f} vs {m[node]:.6f}")
+    if out.ok:
+        ctx.T[node] = Q
     out.rep(Q, rf"$T_{node}(0)=\mathcal D_{{{content(Q.dims)}}}$ at $\lambda=1$")
 
 @claim("c6", "construction", "Node 6 from node 7: $\\mathcal D_{1+\\epsilon+\\epsilon'}$",
@@ -178,7 +216,7 @@ def _new_defect(ctx, out, node, Q, ses_ids, rel_tex, s, a, r, b):
 def c6(ctx, out):
     X = ctx.X
     Z = fuse(X.shift(1), X.shift(-1))
-    ses = G.find_ses(ctx.J, Z, "c6")
+    ses = G.certified_ses(ctx.J, Z, "c6")
     out.check(r"$\dim\mathrm{Hom}(J,\,T_7(1)T_7(-1))=1$", G.hom_dim(ctx.J, Z) == 1)
     _new_defect(ctx, out, 6, ses.Q, ses.identities, None, 1, 7, 1, 7)
 
@@ -191,8 +229,8 @@ def c1(ctx, out):
     X = ctx.X
     Z = fuse(X.shift(5), X.shift(-5))
     T1 = restrict(Z, [0, 1], "T1")
-    onto = G.find_onto(Z, T1, "c1")
-    iso, _ = G.find_isomorphism(ctx.Jx(T1.shift(10)), onto.K, "c1 kernel")
+    onto = G.certified_onto(Z, T1, "c1")
+    iso, _ = G.certified_iso(ctx.Jx(T1.shift(10)), onto.K, "c1 kernel")
     out.check(r"kernel $\cong J\,T_1(10)$ (certified isomorphism)", iso is not None)
     _new_defect(ctx, out, 1, T1, onto.identities, None, 5, 7, 5, 7)
 
@@ -204,7 +242,7 @@ def c1(ctx, out):
 def c5(ctx, out):
     ctx.require(6)
     Z = fuse(ctx.X.shift(2), ctx.T[6].shift(-1))
-    ses = G.find_ses(ctx.Jx(ctx.X.shift(-2)), Z, "c5")
+    ses = G.certified_ses(ctx.Jx(ctx.X.shift(-2)), Z, "c5")
     _new_defect(ctx, out, 5, ses.Q, ses.identities, None, 2, 7, 1, 6)
 
 @claim("c4", "construction", "Node 4, the branch node: $\\mathcal D_{2+3\\epsilon+3\\epsilon'+\\epsilon''}$",
@@ -217,7 +255,7 @@ def c4(ctx, out):
     ctx.require(5, 6)
     Z = fuse(ctx.X.shift(3), ctx.T[5].shift(-1))
     out.check(rf"fused dimension vector ${tuple(Z.dims)}$", tuple(Z.dims) == (2, 4, 4, 2, 0, 0))
-    ses = G.find_ses(ctx.Jx(ctx.T[6].shift(-2)), Z, "c4")
+    ses = G.certified_ses(ctx.Jx(ctx.T[6].shift(-2)), Z, "c4")
     _new_defect(ctx, out, 4, ses.Q, ses.identities, None, 3, 7, 1, 5)
 
 @claim("c3", "construction", "Node 3 from node 1: $\\mathcal D_{1+2\\epsilon+\\epsilon'}$",
@@ -229,7 +267,7 @@ def c4(ctx, out):
 def c3(ctx, out):
     ctx.require(1)
     Z = fuse(ctx.T[1].shift(1), ctx.T[1].shift(-1))
-    ses = G.find_ses(ctx.U, Z, "c3")
+    ses = G.certified_ses(ctx.U, Z, "c3")
     _new_defect(ctx, out, 3, ses.Q, ses.identities, None, 1, 1, 1, 1)
 
 @claim("c2", "construction", "Node 2: $\\mathcal D_{\\sigma+\\sigma'}$",
@@ -242,7 +280,7 @@ def c3(ctx, out):
 def c2(ctx, out):
     ctx.require(1)
     Z = fuse(ctx.X.shift(4), ctx.T[1].shift(-3))
-    ses = G.find_ses(ctx.Jx(ctx.X.shift(-8)), Z, "c2")
+    ses = G.certified_ses(ctx.Jx(ctx.X.shift(-8)), Z, "c2")
     _new_defect(ctx, out, 2, ses.Q, ses.identities, None, 4, 7, 3, 1)
 
 # ----------------------------------------------------------------------------------------------
@@ -261,9 +299,9 @@ def _tnode(a):
         Z = fuse(Ta.shift(1), Ta.shift(-1))
         R, rname = (ctx.J, "J") if TWIST[a] else (ctx.U, "1")
         out.check(rf"$\dim\mathrm{{Hom}}({rname},\,T_{a}(1)T_{a}(-1))=1$", G.hom_dim(R, Z) == 1)
-        ses = G.find_ses(R, Z, f"node{a}")
+        ses = G.certified_ses(R, Z, f"node{a}")
         P = fuse_all([ctx.T[b] for b in NBR_ORDER[a]])
-        iso, meth = G.find_isomorphism(P, ses.Q, f"node{a}")
+        iso, meth = G.certified_iso(P, ses.Q, f"node{a}")
         nb = "".join(rf"T_{{{b}}}" for b in NBR_ORDER[a])
         out.check(rf"quotient $\cong {nb}(0)$ ({meth} certificate)", iso is not None)
         out.text(rf"fused dimension vector ${tuple(Z.dims[:4])}$ on $(1,\epsilon,\epsilon',\epsilon'')$, "
@@ -285,10 +323,10 @@ for a in [7, 6, 5, 4, 3, 2, 1]:
 def period(ctx, out):
     ctx.require(*range(1, 7))
     for a in [7, 5, 2]:
-        iso, _ = G.find_isomorphism(ctx.Jx(ctx.T[a]), ctx.T[a].shift(20), f"period {a}")
+        iso, _ = G.certified_iso(ctx.Jx(ctx.T[a]), ctx.T[a].shift(20), f"period {a}")
         out.check(rf"$J\,T_{a}(0)\cong T_{a}(20)$", iso is not None)
     for a in [1, 3, 4, 6]:
-        iso, _ = G.find_isomorphism(ctx.T[a], ctx.T[a].shift(20), f"period {a}")
+        iso, _ = G.certified_iso(ctx.T[a], ctx.T[a].shift(20), f"period {a}")
         out.check(rf"$T_{a}(20)\cong T_{a}(0)$", iso is not None)
 
 # ----------------------------------------------------------------------------------------------
@@ -307,8 +345,8 @@ section("paper", r"The tricritical Ising relations of §\ref{sec:TCIM} inside th
 def p644(ctx, out):
     ctx.require(6)
     Z = fuse(ctx.X, ctx.X.shift(-18))
-    onto = G.find_onto(Z, ctx.U, "6.44")
-    iso, _ = G.find_isomorphism(ctx.Jx(ctx.T[6].shift(1)), onto.K, "6.44 kernel")
+    onto = G.certified_onto(Z, ctx.U, "6.44")
+    iso, _ = G.certified_iso(ctx.Jx(ctx.T[6].shift(1)), onto.K, "6.44 kernel")
     out.check(r"$\mathcal D_\sigma(\lambda)\mathcal D_\sigma(e^{-9\pi i/10}\lambda)\twoheadrightarrow\mathcal D_1$ (certified)", onto.identities > 0)
     out.check(r"kernel $\cong J\,T_6(1)$", iso is not None)
 
@@ -319,8 +357,8 @@ def p644(ctx, out):
 def p647(ctx, out):
     ctx.require(1, 6)
     Z = fuse(ctx.T[1].shift(-4), ctx.T[1].shift(4))
-    onto = G.find_onto(Z, ctx.T[1].shift(10), "6.47")
-    iso, _ = G.find_isomorphism(ctx.T[6], onto.K, "6.47 kernel")
+    onto = G.certified_onto(Z, ctx.T[1].shift(10), "6.47")
+    iso, _ = G.certified_iso(ctx.T[6], onto.K, "6.47 kernel")
     out.check(r"$T_1(-4)T_1(4)\twoheadrightarrow T_1(10)$ (certified)", onto.identities > 0)
     out.check(r"kernel $\cong T_6(0)$", iso is not None)
     mu1 = lambda R: R.h[(0, 1)].entry(0, 0) * R.h[(1, 0)].entry(0, 0)
@@ -354,8 +392,8 @@ def _lsum(terms):
        r"\end{gathered}",
        paper=("eq:TIMq2", "eq:E7-TIMrel5", "eq:concl-A22"),
        how=r"$\lambda'=C\lambda^2$ is the coupling of $\mathcal D_{1+\epsilon}=T_1$; rotating it by $e^{i\pi k/5}$ rotates $\lambda$ by "
-           r"$2k$ units of $\pi/20$ (the paper does not spell out $d_k$; this is the reading for which the relation holds, and "
-           r"$d_5=\mathcal D_{1+\epsilon}(-\lambda')$). For $p=4$, $q=5$ the step of \eqref{eq:concl-A22} is $e^{2\pi i/5}$, i.e. "
+           r"$2k$ units of $\pi/20$ and "
+           r"$d_5=\mathcal D_{1+\epsilon}(-\lambda')$. For $p=4$, $q=5$ the step of \eqref{eq:concl-A22} is $e^{2\pi i/5}$, i.e. "
            r"$d_{\pm2}$: its first relation is \eqref{eq:E7-TIMrel5} with $T^{(2)}=T_6$, and the quartic \eqref{eq:TIMq2} is "
            r"the truncation $T^{(4)}(\lambda')=J\,T^{(3)}(-\lambda')$. Both are tested as identities of the twisted T-system: "
            r"$T_a(u)$ is the exact Laurent-polynomial solution in the 14 seed variables of (towers), in each sector $J=\pm1$, "
@@ -378,29 +416,35 @@ def quartic(ctx, out):
         if J == 1:
             out.check(r"with $d_k=T_1(u+k)$ or $T_1(u+4k)$ instead it fails for every $u$",
                       not any(q(u, c) for c in (1, 4) for u in range(20)))
-    out.text(r"The quartic holds in both sectors, not only for $J=1$ as stated in the paper. It fails for the other natural "
-             r"readings $d_k=T_1(u+k)$ or $T_1(u+4k)$; the paper should define $d_k$.")
+    out.text(r"The Laurent identity uses $d_k=T_1(u+2k)$ and holds in both $J$ sectors.")
 
-@claim("d2", "paper", "The constant $d_2$",
-       r"\frac{\mu_2}{\mu_1}\Big|_{\eqref{TIMrel3}}=\frac{\mu_2}{\mu_1}\Big|_{\eqref{TIMrel5}}\ \Longrightarrow\ d_2=BC", paper=('TIMrel_all', 'eq:E7-T16'),
-       how=r"Both relations produce the same $T_6$, so the ratio of its two invariants $\mu_2=h_{\epsilon'\epsilon}h_{\epsilon\epsilon'}$ "
-           r"and $\mu_1=h_{1\epsilon}h_{\epsilon1}$ is the same: $d_2/d_1=B/2$, i.e. $d_2=BC$, as printed below \eqref{TIMrel5}. "
-           r"(The ratio itself depends on the normalisation of the $\epsilon$-$\epsilon'$ fields, so it is not computed in "
-           r"the paper's gauge here; the printed constants are compared numerically.)")
+@claim("d2", "paper", "The primary-gauge constants",
+       r"d_1=2C,\qquad d_2=BC", paper=('TIMrel_all', 'eq:E7-T16'),
+       how=r"Compare the two kernels exactly. For the numerical normalisation, divide the vacuum-channel "
+           r"BPZ connection coefficient by the corresponding $F$ entry. This converts two-arrow loops "
+           r"to the primary gauge up to a common factor. Extract $B$ from the second kernel and "
+           r"$C,d_1,d_2$ from the first constructions.")
 def d2(ctx, out):
     ctx.require(1, 6)
     ratio = lambda R: (R.h[(1, 2)].entry(0, 0) * R.h[(2, 1)].entry(0, 0)) / (R.h[(0, 1)].entry(0, 0) * R.h[(1, 0)].entry(0, 0))
-    K44 = G.find_onto(fuse(ctx.X, ctx.X.shift(-18)), ctx.U, "6.44").K
-    K47 = G.find_onto(fuse(ctx.T[1].shift(-4), ctx.T[1].shift(4)), ctx.T[1].shift(10), "6.47").K
+    K44 = G.certified_onto(fuse(ctx.X, ctx.X.shift(-18)), ctx.U, "6.44").K
+    K47 = G.certified_onto(fuse(ctx.T[1].shift(-4), ctx.T[1].shift(4)), ctx.T[1].shift(10), "6.47").K
     JK44 = ctx.Jx(K44).shift(-1)               # J J T6(1) shifted back = T6(0)
-    out.check(r"\eqref{TIMrel3} and \eqref{TIMrel5} give isomorphic $T_6(0)$", G.find_isomorphism(JK44, K47)[0] is not None)
+    out.check(r"\eqref{TIMrel3} and \eqref{TIMrel5} give isomorphic $T_6(0)$", G.certified_iso(JK44, K47)[0] is not None)
     r1, r2 = ratio(ctx.T[6]), ratio(K47)
     out.check(r"$\mu_2/\mu_1$ is the same for both (invariant of the isomorphism class)", r1 == r2)
     C = 5 ** 0.5 * math.gamma(0.6) ** 2 / (2 ** 0.4 * math.pi ** 0.5 * math.gamma(0.7))
-    B = (20 - 8 * 5 ** 0.5) ** 0.5 / (3 * C)
-    d2p = (20 - 8 * 5 ** 0.5) ** 0.5 / 3                  # d_2 as printed below TIMrel5
-    out.text(rf"printed constants: $C={fmt(C)}$, $B={fmt(B)}$, $BC={fmt(B * C)}$, $d_2={fmt(d2p)}$")
-    out.check(r"the printed $d_1=2C$, $d_2$ and $B$ satisfy $d_2=BC$", abs(d2p - B * C) < 1e-12, f"d_2/(BC) = {fmt(d2p / (B * C))}")
+    expected = (20 - 8 * 5 ** 0.5) ** 0.5 / 3
+    x = primary_loop(ctx.X, 4, 4)
+    measured_C = primary_loop(ctx.T[1], 0, 1) / x
+    d1 = primary_loop(ctx.T[6], 0, 1) / x
+    d2 = primary_loop(ctx.T[6], 1, 2) / x
+    B = 2 * primary_loop(K47, 1, 2) / primary_loop(K47, 0, 1)
+    for name, actual, target in [("C", measured_C, C), ("d_1", d1, 2*C),
+                                 ("d_2", d2, expected), ("B", B, expected/C)]:
+        out.check(f"${name}$ in the primary gauge (numerical)", abs(actual - target) < 1e-12,
+                  f"{actual.real:.12g} vs {target:.12g}")
+    out.check(r"$d_2=BC$, from separate products (numerical)", abs(d2-B*measured_C) < 1e-12)
 
 # ----------------------------------------------------------------------------------------------
 # 5. masses, bound states, coupling data
