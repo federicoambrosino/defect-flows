@@ -15,11 +15,12 @@ In the paper (preamble: \input{codechecks}, after hyperref; it loads fontawesome
 
 For a single statement there is also, linked to one check's card (not used in the paper at present):
 
-    \codecheck{closed}               ->  [icon]
+    \codecheck{closed}               ->  [icon], a small superscript like a footnote mark
     \codecheck*{closed}              ->  check closed                     (in words)
     \codechecks*{m3_5,m4_7}          ->  checks m3_5 and m4_7             (in words)
 
-The icon is \codechecksymbol (default \faLaptopCode); define it before \input{codechecks} to change it. An unknown name
+The icon is \codechecksymbol (default \faLaptopCode); define it before \input{codechecks} to change it, and likewise
+its colour, \codecheckcolor. An unknown name
 prints as a bold ?? with a LaTeX warning. Names shared by the E8 and E7 pages (t1, c1, frieze, towers, ...) need the
 page: \codecheck{e8:t1}.
 
@@ -71,15 +72,20 @@ def generate():
         r"\@ifpackageloaded{fontawesome5}{}{\usepackage{fontawesome5}}",
         r"\providecommand\codechecksymbol{\faLaptopCode}",
         r"\newcommand\cc@url[2]{\checksite/#1/index.html\#claim-#2}",
-        r"\newcommand\cc@icon[3]{\href{\cc@url{#1}{#2}}{\codechecksymbol}}",
+        r"\providecommand\codecheckcolor{blue!55!black!60}",
+        r"\newcommand\cc@symbol{\textcolor{\codecheckcolor}{\codechecksymbol}}",
+        r"\newcommand\cc@icon[3]{\href{\cc@url{#1}{#2}}{\cc@symbol}}",
+        r"% a superscript, like a footnote mark; it replaces a space or ~ in front of it. (\textsuperscript, not $^{\mbox{..}}$:",
+        r"% an \mbox in a superscript goes back to the full text size.)",
+        r"\newcommand\cc@sup[1]{\ifhmode\unskip\nobreak\hspace{.12em}\fi\textsuperscript{#1}}",
         r"\newcommand\cc@words[3]{\href{\cc@url{#1}{#2}}{\texttt{#3}}}",
         r"\newcommand\cc@one[1]{\@ifundefined{cc@@#1}{\textbf{#1??}\PackageWarning{codechecks}{no check `#1' on the website}}%",
         r"  {\@nameuse{cc@@#1}}}",
         r"\newcommand\codecheck{\@ifstar{\cc@sw}{\cc@si}}",
-        r"\newcommand\cc@si[1]{\mbox{\let\cc@do\cc@icon\cc@one{#1}}}",
+        r"\newcommand\cc@si[1]{\cc@sup{\let\cc@do\cc@icon\cc@one{#1}}}",
         r"\newcommand\cc@sw[1]{{\let\cc@do\cc@words check~\cc@one{#1}}}",
         r"\newcommand\codechecks{\@ifstar{\cc@lw}{\cc@li}}",
-        r"\newcommand\cc@li[1]{\mbox{\let\cc@do\cc@icon\cc@ilist#1,\@nil}}",
+        r"\newcommand\cc@li[1]{\cc@sup{\let\cc@do\cc@icon\cc@ilist#1,\@nil}}",
         r"\def\cc@ilist#1,#2\@nil{\cc@one{#1}\ifx\relax#2\relax\else\,\cc@ilist#2\@nil\fi}",
         r"\newcommand\cc@lw[1]{{\let\cc@do\cc@words checks~\cc@list#1,\@nil}}",
         r"\def\cc@list#1,#2\@nil{\cc@one{#1}\ifx\relax#2\relax\else\cc@more#2\@nil\fi}",
@@ -92,7 +98,7 @@ def generate():
     ]
     for lab, (page, anchor) in SECTIONS.items():
         frag = f"\\#{anchor}" if anchor else ""
-        lines.append(f"\\@namedef{{cc@sec@{lab}}}{{\\href{{\\checksite/{page}/index.html{frag}}}{{\\normalsize\\codechecksymbol}}}}")
+        lines.append(f"\\@namedef{{cc@sec@{lab}}}{{\\href{{\\checksite/{page}/index.html{frag}}}{{\\normalsize\\cc@symbol}}}}")
     for model, page, cid, src in sorted(rows):
         link = f"\\cc@do{{{page}}}{{{cid}}}{{{tex_escape(cid)}}}"
         lines.append(f"\\@namedef{{cc@@{model}:{cid}}}{{{link}}}% {src}")
