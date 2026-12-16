@@ -1,12 +1,12 @@
 {
  "paper": {
   "file": "p1-phys-flows-v3.tex",
-  "sha256": "476e9c614279c359c0ef15b583e9d2ac07804d022bcaf48957291c386ed41c4f",
-  "commit": "cac7b2790fc8f881ee218d2e3cd9f628dcdfacad",
-  "date": "2026-12-15T15:11:13-05:00",
+  "sha256": "d5604dbaccc9c73c032a84e84a3a4eb66ff686a658074d56be38d3febe57921e",
+  "commit": "85fa0128d171a10cfb69a0f597f8af73dad861ab",
+  "date": "2026-12-15T20:16:56-05:00",
   "author": "Federico Ambrosino",
   "uncommitted_changes": false,
-  "generated": "2026-12-15T15:22:09-05:00"
+  "generated": "2026-12-15T20:17:02-05:00"
  },
  "katex_macros": {
   "\\wt": "\\widetilde",
@@ -241,6 +241,12 @@
    "number": "7.2.1"
   },
   {
+   "label": null,
+   "title": "Subleading solutions.",
+   "level": 4,
+   "number": null
+  },
+  {
    "label": "ssec:E7lishman",
    "title": "\\boldmath Relation to the $E_7$ solution in \\cite{Dorey:2005ak}",
    "level": 3,
@@ -362,7 +368,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 332,
+   "line": 333,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -442,7 +448,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 351,
+   "line": 352,
    "sections": [
     "sec:physicalintro"
    ],
@@ -459,7 +465,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 362,
+   "line": 363,
    "sections": [
     "sec:physicalintro"
    ],
@@ -476,7 +482,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 402,
+   "line": 403,
    "sections": [
     "sec:physicalintro"
    ],
@@ -493,7 +499,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 420,
+   "line": 421,
    "sections": [
     "sec:physicalintro"
    ],
@@ -510,7 +516,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 452,
+   "line": 453,
    "sections": [
     "sec:physicalintro"
    ],
@@ -527,7 +533,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 464,
+   "line": 465,
    "sections": [
     "sec:physicalintro"
    ],
@@ -544,7 +550,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 475,
+   "line": 476,
    "sections": [
     "sec:physicalintro"
    ],
@@ -561,7 +567,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 482,
+   "line": 483,
    "sections": [
     "sec:physicalintro"
    ],
@@ -578,7 +584,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 489,
+   "line": 490,
    "sections": [
     "sec:physicalintro"
    ],
@@ -595,7 +601,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 503,
+   "line": 504,
    "sections": [
     "sec:physicalintro"
    ],
@@ -612,7 +618,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 537,
+   "line": 538,
    "sections": [
     "sec:physicalintro"
    ],
@@ -629,7 +635,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 581,
+   "line": 582,
    "sections": [
     "sec:physicalintro"
    ],
@@ -646,7 +652,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 600,
+   "line": 601,
    "sections": [
     "sec:physicalintro"
    ],
@@ -663,7 +669,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 623,
+   "line": 624,
    "sections": [
     "sec:physicalintro"
    ],
@@ -680,7 +686,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 629,
+   "line": 630,
    "sections": [
     "sec:physicalintro"
    ],
@@ -696,7 +702,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 635,
+   "line": 636,
    "sections": [
     "sec:physicalintro",
     "subsec:space_of_pert"
@@ -714,7 +720,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 663,
+   "line": 664,
    "sections": [
     "sec:physicalintro",
     "subsec:space_of_pert"
@@ -800,7 +806,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 707,
+   "line": 708,
    "sections": [
     "sec:physicalintro"
    ],
@@ -816,7 +822,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 744,
+   "line": 745,
    "sections": [
     "sec:physicalintro",
     "sec:TCSA"
@@ -834,7 +840,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 778,
+   "line": 779,
    "sections": [
     "sec:physicalintro",
     "sec:TCSA"
@@ -852,7 +858,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 793,
+   "line": 794,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -864,7 +870,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 815,
+   "line": 816,
    "sections": [
     "sec:LY"
    ],
@@ -880,7 +886,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 820,
+   "line": 821,
    "sections": [
     "sec:LY"
    ],
@@ -896,7 +902,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 857,
+   "line": 858,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -914,7 +920,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 905,
+   "line": 906,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -932,7 +938,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 912,
+   "line": 913,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -950,7 +956,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 915,
+   "line": 916,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -968,7 +974,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 939,
+   "line": 940,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -986,7 +992,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 946,
+   "line": 947,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1004,7 +1010,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 953,
+   "line": 954,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1022,7 +1028,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 966,
+   "line": 967,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1040,7 +1046,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 986,
+   "line": 987,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1058,7 +1064,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 991,
+   "line": 992,
    "sections": [
     "sec:LY"
    ],
@@ -1074,7 +1080,7 @@
    "kind": "other",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 994,
+   "line": 995,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1091,7 +1097,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1002,
+   "line": 1003,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1109,7 +1115,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1023,
+   "line": 1024,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1127,7 +1133,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1051,
+   "line": 1052,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1145,7 +1151,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1059,
+   "line": 1060,
    "sections": [
     "sec:LY"
    ],
@@ -1161,7 +1167,7 @@
    "kind": "other",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1085,
+   "line": 1086,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
@@ -1178,7 +1184,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1112,
+   "line": 1113,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
@@ -1196,7 +1202,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1120,
+   "line": 1121,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
@@ -1214,7 +1220,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1209,
+   "line": 1210,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
@@ -1232,7 +1238,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1309,
+   "line": 1310,
    "sections": [
     "sec:LY"
    ],
@@ -1249,7 +1255,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1317,
+   "line": 1318,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -1261,7 +1267,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1328,
+   "line": 1329,
    "sections": [
     "sec:fusions"
    ],
@@ -1277,7 +1283,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1333,
+   "line": 1334,
    "sections": [
     "sec:fusions"
    ],
@@ -1293,7 +1299,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1344,
+   "line": 1345,
    "sections": [
     "sec:fusions"
    ],
@@ -1309,7 +1315,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1378,
+   "line": 1379,
    "sections": [
     "sec:fusions"
    ],
@@ -1325,7 +1331,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1395,
+   "line": 1396,
    "sections": [
     "sec:fusions"
    ],
@@ -1341,7 +1347,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1434,
+   "line": 1435,
    "sections": [
     "sec:fusions"
    ],
@@ -1357,7 +1363,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1449,
+   "line": 1450,
    "sections": [
     "sec:fusions"
    ],
@@ -1373,7 +1379,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1457,
+   "line": 1458,
    "sections": [
     "sec:fusions"
    ],
@@ -1389,7 +1395,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1463,
+   "line": 1464,
    "sections": [
     "sec:fusions"
    ],
@@ -1405,7 +1411,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1475,
+   "line": 1476,
    "sections": [
     "sec:fusions"
    ],
@@ -1421,7 +1427,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1493,
+   "line": 1494,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -1433,7 +1439,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1511,
+   "line": 1512,
    "sections": [
     "sec:gen_asympt"
    ],
@@ -1449,7 +1455,7 @@
    "kind": "other",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1532,
+   "line": 1533,
    "sections": [
     "sec:gen_asympt"
    ],
@@ -1464,7 +1470,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1546,
+   "line": 1547,
    "sections": [
     "sec:gen_asympt"
    ],
@@ -1480,7 +1486,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1585,
+   "line": 1586,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -1492,7 +1498,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1607,
+   "line": 1608,
    "sections": [
     "sec:Ising"
    ],
@@ -1508,7 +1514,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1638,
+   "line": 1639,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1526,7 +1532,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1641,
+   "line": 1642,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1544,7 +1550,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1661,
+   "line": 1662,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1562,7 +1568,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1666,
+   "line": 1667,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1580,7 +1586,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1681,
+   "line": 1682,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1598,7 +1604,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1685,
+   "line": 1686,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1616,7 +1622,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1738,
+   "line": 1739,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1634,7 +1640,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1741,
+   "line": 1742,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1652,7 +1658,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1758,
+   "line": 1759,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1670,7 +1676,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1762,
+   "line": 1763,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1688,7 +1694,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1774,
+   "line": 1775,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1706,7 +1712,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1798,
+   "line": 1799,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1724,7 +1730,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1816,
+   "line": 1817,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1742,7 +1748,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1831,
+   "line": 1832,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1760,7 +1766,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1840,
+   "line": 1841,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1778,7 +1784,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1849,
+   "line": 1850,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1796,7 +1802,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1853,
+   "line": 1854,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1814,7 +1820,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1894,
+   "line": 1895,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1832,7 +1838,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1903,
+   "line": 1904,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1850,7 +1856,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1912,
+   "line": 1913,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1868,7 +1874,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1916,
+   "line": 1917,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1886,7 +1892,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1928,
+   "line": 1929,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1904,7 +1910,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1937,
+   "line": 1938,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1922,7 +1928,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1946,
+   "line": 1947,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1940,7 +1946,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1951,
+   "line": 1952,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1958,7 +1964,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1956,
+   "line": 1957,
    "sections": [
     "sec:Ising"
    ],
@@ -1974,7 +1980,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1967,
+   "line": 1968,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -1993,7 +1999,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1994,
+   "line": 1995,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2012,7 +2018,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1997,
+   "line": 1998,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2031,7 +2037,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2003,
+   "line": 2004,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2050,7 +2056,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2013,
+   "line": 2014,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2069,7 +2075,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2017,
+   "line": 2018,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2088,7 +2094,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2020,
+   "line": 2021,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2107,7 +2113,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2023,
+   "line": 2024,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2126,7 +2132,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2033,
+   "line": 2034,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2145,7 +2151,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2047,
+   "line": 2048,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2164,7 +2170,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2056,
+   "line": 2057,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2183,7 +2189,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2059,
+   "line": 2060,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2202,7 +2208,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2061,
+   "line": 2062,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2221,7 +2227,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2063,
+   "line": 2064,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2240,7 +2246,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2065,
+   "line": 2066,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2259,7 +2265,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2067,
+   "line": 2068,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2278,7 +2284,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2069,
+   "line": 2070,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2297,7 +2303,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2071,
+   "line": 2072,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2316,7 +2322,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2083,
+   "line": 2084,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2335,7 +2341,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2085,
+   "line": 2086,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2354,7 +2360,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2088,
+   "line": 2089,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2373,7 +2379,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2105,
+   "line": 2106,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2392,7 +2398,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2109,
+   "line": 2110,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2411,7 +2417,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2161,
+   "line": 2162,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2430,7 +2436,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2166,
+   "line": 2167,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2449,7 +2455,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2168,
+   "line": 2169,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2468,7 +2474,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2184,
+   "line": 2185,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2487,7 +2493,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2192,
+   "line": 2193,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2506,7 +2512,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2196,
+   "line": 2197,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2525,7 +2531,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2200,
+   "line": 2201,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2544,7 +2550,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2208,
+   "line": 2209,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2562,7 +2568,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2215,
+   "line": 2216,
    "sections": [
     "sec:Ising",
     "sec:E8_1",
@@ -2582,7 +2588,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2222,
+   "line": 2223,
    "sections": [
     "sec:Ising",
     "sec:E8_1",
@@ -2602,7 +2608,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2264,
+   "line": 2265,
    "sections": [
     "sec:Ising",
     "sec:E8_1",
@@ -2622,7 +2628,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2331,
+   "line": 2332,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2640,7 +2646,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2376,
+   "line": 2377,
    "sections": [
     "sec:Ising"
    ],
@@ -2656,7 +2662,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2381,
+   "line": 2382,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2674,7 +2680,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2397,
+   "line": 2398,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2692,7 +2698,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2402,
+   "line": 2403,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2710,7 +2716,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2439,
+   "line": 2440,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2728,7 +2734,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2449,
+   "line": 2450,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2746,7 +2752,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2490,
+   "line": 2491,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2764,7 +2770,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2575,
+   "line": 2576,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2782,7 +2788,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2633,
+   "line": 2634,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2800,7 +2806,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2681,
+   "line": 2682,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2818,7 +2824,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2835,
+   "line": 2836,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -2830,7 +2836,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2838,
+   "line": 2839,
    "sections": [
     "sec:examples"
    ],
@@ -2846,7 +2852,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2888,
+   "line": 2889,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2859,12 +2865,12 @@
    "caption": "$\\lambda '=0$"
   },
   "fig:LYplot3b": {
-   "number": "\\caption@xref {??}{ on input line 2897}",
+   "number": "\\caption@xref {??}{ on input line 2898}",
    "page": "56",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2897,
+   "line": 2898,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2882,7 +2888,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2905,
+   "line": 2906,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2900,7 +2906,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2910,
+   "line": 2911,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2918,7 +2924,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2916,
+   "line": 2917,
    "sections": [
     "sec:examples"
    ],
@@ -2934,7 +2940,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2928,
+   "line": 2929,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -2952,7 +2958,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3003,
+   "line": 3004,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -2970,7 +2976,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3014,
+   "line": 3015,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -2988,7 +2994,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3018,
+   "line": 3019,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3006,7 +3012,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3023,
+   "line": 3024,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3024,7 +3030,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3029,
+   "line": 3030,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3042,7 +3048,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3081,
+   "line": 3082,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3060,7 +3066,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3089,
+   "line": 3090,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3078,7 +3084,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3093,
+   "line": 3094,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3096,7 +3102,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3111,
+   "line": 3112,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3114,7 +3120,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3126,
+   "line": 3127,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3132,7 +3138,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3144,
+   "line": 3145,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3150,7 +3156,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3167,
+   "line": 3168,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3168,7 +3174,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3172,
+   "line": 3173,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3186,7 +3192,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3179,
+   "line": 3180,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3204,7 +3210,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3200,
+   "line": 3201,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3222,7 +3228,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3224,
+   "line": 3225,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3242,7 +3248,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3240,
+   "line": 3241,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3262,7 +3268,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3245,
+   "line": 3246,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3282,7 +3288,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3250,
+   "line": 3251,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3302,7 +3308,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3253,
+   "line": 3254,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3322,7 +3328,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3255,
+   "line": 3256,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3342,7 +3348,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3257,
+   "line": 3258,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3362,7 +3368,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3259,
+   "line": 3260,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3382,7 +3388,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3261,
+   "line": 3262,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3402,7 +3408,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3263,
+   "line": 3264,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3422,7 +3428,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3269,
+   "line": 3270,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3442,7 +3448,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3273,
+   "line": 3274,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3462,7 +3468,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3279,
+   "line": 3280,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3482,7 +3488,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3285,
+   "line": 3286,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3502,7 +3508,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3289,
+   "line": 3290,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3522,7 +3528,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3295,
+   "line": 3296,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3542,7 +3548,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3299,
+   "line": 3300,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3562,7 +3568,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3304,
+   "line": 3305,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3582,7 +3588,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3329,
+   "line": 3330,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3598,11 +3604,11 @@
   },
   "ssec:E7lishman": {
    "number": "7.2.2",
-   "page": "64",
+   "page": "65",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3334,
+   "line": 3338,
    "sections": [
     "sec:examples",
     "sec:TCIM"
@@ -3620,7 +3626,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3346,
+   "line": 3350,
    "sections": [
     "sec:examples"
    ],
@@ -3636,7 +3642,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3377,
+   "line": 3381,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3650,11 +3656,11 @@
   },
   "eq:lead13amp": {
    "number": "7.38",
-   "page": "65",
+   "page": "66",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3383,
+   "line": 3387,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3668,11 +3674,11 @@
   },
   "sec:M49": {
    "number": "7.3.1",
-   "page": "66",
+   "page": "67",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3473,
+   "line": 3477,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3690,7 +3696,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3497,
+   "line": 3501,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3710,7 +3716,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3504,
+   "line": 3508,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3730,7 +3736,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3511,
+   "line": 3515,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3750,7 +3756,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3518,
+   "line": 3522,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3770,7 +3776,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3525,
+   "line": 3529,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3790,7 +3796,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3532,
+   "line": 3536,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3810,7 +3816,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3539,
+   "line": 3543,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3830,7 +3836,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3604,
+   "line": 3608,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3850,7 +3856,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3614,
+   "line": 3618,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3868,7 +3874,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3648,
+   "line": 3652,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3888,7 +3894,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3655,
+   "line": 3659,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3908,7 +3914,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3662,
+   "line": 3666,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3928,7 +3934,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3669,
+   "line": 3673,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3948,7 +3954,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3676,
+   "line": 3680,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3968,7 +3974,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3683,
+   "line": 3687,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3988,7 +3994,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3690,
+   "line": 3694,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -4008,7 +4014,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3762,
+   "line": 3766,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -4024,11 +4030,11 @@
   },
   "sec:tsystems": {
    "number": "7.3.2",
-   "page": "69",
+   "page": "70",
    "kind": "table",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3772,
+   "line": 3776,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -4048,7 +4054,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3811,
+   "line": 3815,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4060,7 +4066,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3839,
+   "line": 3849,
    "sections": [
     "sec:conclusions"
    ],
@@ -4074,11 +4080,11 @@
   },
   "eq:concl-A22": {
    "number": "8.2",
-   "page": "71",
+   "page": "72",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3852,
+   "line": 3862,
    "sections": [
     "sec:conclusions"
    ],
@@ -4096,7 +4102,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3880,
+   "line": 3890,
    "sections": [
     "sec:conclusions"
    ],
@@ -4110,11 +4116,11 @@
   },
   "eq:concl-coset": {
    "number": "8.4",
-   "page": "72",
+   "page": "73",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3881,
+   "line": 3891,
    "sections": [
     "sec:conclusions"
    ],
@@ -4128,11 +4134,11 @@
   },
   "eq:cfixed": {
    "number": "8.5",
-   "page": "72",
+   "page": "73",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3885,
+   "line": 3895,
    "sections": [
     "sec:conclusions"
    ],
@@ -4146,11 +4152,11 @@
   },
   "eq:concl-dimg": {
    "number": "8.6",
-   "page": "72",
+   "page": "73",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3886,
+   "line": 3896,
    "sections": [
     "sec:conclusions"
    ],
@@ -4164,11 +4170,11 @@
   },
   "eq:concl-Fib": {
    "number": "8.7",
-   "page": "74",
+   "page": "75",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3923,
+   "line": 3922,
    "sections": [
     "sec:conclusions"
    ],
@@ -4178,7 +4184,7 @@
     "Sub-leading terms."
    ],
    "appendix": false,
-   "tex": "M_s(n)=F_{\\min(2r,\\,2m+1)}\\,,\n \\qquad F_0=0,\\quad F_1=1 ."
+   "tex": "M_s(n)=F_{\\min(2r,\\,2m+1)}\\,,\\qquad r=\\min(s,q-s)\\,,\\quad m=\\min(n,q-1-n)\\,,"
   },
   "app:sol": {
    "number": "A",
@@ -4186,7 +4192,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3984,
+   "line": 3973,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4198,7 +4204,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3990,
+   "line": 3979,
    "sections": [
     "app:sol"
    ],
@@ -4214,7 +4220,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3994,
+   "line": 3983,
    "sections": [
     "app:sol"
    ],
@@ -4226,11 +4232,11 @@
   },
   "eq:nm2": {
    "number": "A.3",
-   "page": "76",
+   "page": "77",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4004,
+   "line": 3993,
    "sections": [
     "app:sol"
    ],
@@ -4246,7 +4252,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4033,
+   "line": 4022,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4258,7 +4264,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4037,
+   "line": 4026,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4270,11 +4276,11 @@
   },
   "1+2+1 defect app": {
    "number": "B.5",
-   "page": "77",
+   "page": "78",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4059,
+   "line": 4048,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4286,11 +4292,11 @@
   },
   "t1teps0": {
    "number": "B.6",
-   "page": "77",
+   "page": "78",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4062,
+   "line": 4051,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4306,7 +4312,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4079,
+   "line": 4068,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4322,7 +4328,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4088,
+   "line": 4077,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4334,11 +4340,11 @@
   },
   "conj2": {
    "number": "B.13",
-   "page": "78",
+   "page": "79",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4114,
+   "line": 4103,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4354,7 +4360,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4252,
+   "line": 4241,
    "sections": [],
    "section_titles": [
     "Conventions for fusion relations in the Ising model",
@@ -4369,7 +4375,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4329,
+   "line": 4318,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4381,7 +4387,7 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4371,
+   "line": 4360,
    "sections": [
     "app:f0"
    ],
@@ -4397,7 +4403,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4376,
+   "line": 4365,
    "sections": [
     "app:f0"
    ],
@@ -4413,7 +4419,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4378,
+   "line": 4367,
    "sections": [
     "app:f0"
    ],
@@ -4429,7 +4435,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4383,
+   "line": 4372,
    "sections": [
     "app:f0"
    ],
@@ -4445,7 +4451,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4403,
+   "line": 4392,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4453,11 +4459,11 @@
   },
   "fig:TIM_sigma_ReIm": {
    "number": "22",
-   "page": "84",
+   "page": "85",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4470,
+   "line": 4459,
    "sections": [
     "appendix:TIM"
    ],
@@ -4473,7 +4479,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4521,
+   "line": 4510,
    "sections": [
     "appendix:TIM"
    ],
@@ -4489,7 +4495,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4551,
+   "line": 4540,
    "sections": [
     "appendix:TIM"
    ],
@@ -4505,7 +4511,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4567,
+   "line": 4556,
    "sections": [
     "appendix:TIM"
    ],
@@ -4521,7 +4527,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4576,
+   "line": 4565,
    "sections": [
     "appendix:TIM"
    ],
@@ -4537,7 +4543,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4585,
+   "line": 4574,
    "sections": [
     "appendix:TIM"
    ],
@@ -4553,7 +4559,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4589,
+   "line": 4578,
    "sections": [
     "appendix:TIM"
    ],
