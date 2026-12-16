@@ -22,8 +22,8 @@ INTERMEDIATE = ("E7.5", "E_{7+\\frac12}", 24, 190)
 
 def h_adj(h): return Fr(2, h + 2)
 def c_coset(h, dim): return Fr(2 * dim, (h + 1) * (h + 2))
-def c_null(ha): return 2 * ha * (5 - 8 * ha) / (2 * ha + 1)            # (8.4)
-def dim_formula(h): return Fr(2 * (h + 1) * (5 * h - 6), h + 6)        # (8.5)
+def c_null(ha): return 2 * ha * (5 - 8 * ha) / (2 * ha + 1)            # eq:cfixed
+def dim_formula(h): return Fr(2 * (h + 1) * (5 * h - 6), h + 6)        # eq:concl-dimg
 
 def c_min(p, q): return 1 - Fr(6 * (p - q) ** 2, p * q)
 def h_kac(p, q, r, s): return Fr((q * r - p * s) ** 2 - (q - p) ** 2, 4 * p * q)
@@ -37,6 +37,16 @@ def identify(ha, c, pmax=40):
             if h_kac(p, q, 1, 2) == ha: out.append((p, q, "1,2"))
             if h_kac(p, q, 2, 1) == ha: out.append((p, q, "2,1"))
     return out
+
+def h_c1(r, s):
+    """h_(r,s) at c = 1: the Kac formula ((r - s t)^2 - (1 - t)^2)/(4t), c = 13 - 6t - 6/t, at t = 1"""
+    return Fr((r - s) ** 2, 4)
+
+def orbifold_fields(N):
+    """chiral weights (with multiplicity) of the Z_2 orbifold of the compact boson at r^2 = N/2 (self-dual circle:
+    r^2 = 1/2), N integer: 1, j, two of weight N/4, k^2/(4N) for 0 < k < N, and two twist fields each of weight 1/16, 9/16
+    (Dijkgraaf-Vafa-Verlinde-Verlinde); N + 7 in all.  N = 4, r = sqrt 2, is the four-state Potts model"""
+    return sorted([Fr(0), Fr(1), Fr(N, 4), Fr(N, 4)] + [Fr(k * k, 4 * N) for k in range(1, N)] + 2 * [Fr(1, 16), Fr(9, 16)])
 
 def level_count(comarks, k):
     """integrable highest weights of (G)_k: solutions of sum_i a_i lambda_i = k, lambda_i >= 0"""

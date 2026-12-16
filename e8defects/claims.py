@@ -885,7 +885,8 @@ def towers(ctx, out):
            r"2820839 in sector 15; about 2 minutes natively, too heavy for the browser). Periodicity "
            r"$y_k[31]=u_k$, $y_k[32]=v_k$ means $\mathcal B_k[31]=\mathcal B_k[32]=\{\omega^{28}f_k/f\}$: the march closes on the seed continued once "
            r"around $\lambda=0$. With the uniqueness of the deconvolution this gives the reflection used in (towers); it is "
-           r"also checked directly. For the three defects in the plot the tower properties of (towers) are checked as well.",
+           r"also checked directly. The tower properties of (towers) are checked for all eight defects: for the ray condition, "
+           r"exponents with the same exact value of $\mathrm{Im}(b\,\omega^r)$ are compared.",
        live=False, cost="native")
 def march(ctx, out):
     from . import towers as TW
@@ -905,21 +906,24 @@ def march(ctx, out):
     out.check(r"reflection $\mathcal B_k[31-n]=\omega^{28}\,\overline{\mathcal B_k[n]}$ \eqref{bconj2} for all $k$ and $n$",
               all(C[a][31 - n] == TW.reflect(C[a][n]) for a in range(1, 9) for n in range(32)))
     rows = []
-    for a, expect in [(8, 170), (1, 886), (7, 1896)]:
+    for a, expect in [(8, 170), (1, 886), (7, 1896), (2, 4590), (6, 11967), (3, 18794), (5, 51826), (4, 164524)]:
         T = TW.towers(C[a])
         num, bad = TW.switchings(C[a])
         pts, badeye = TW.eye(T, a)
         nmult = sum(1 for v in T.values() if any(k > 1 for _, k in v))
         njump = sum(1 for v in T.values() if len({k for _, k in v}) > 1)
+        nmax = max(k for v in T.values() for _, k in v)
         out.check(f"node $k={a}$: {expect} towers, contiguous windows, every change at a ray (switching on or off, or a jump "
                   "of the multiplicity) phase-aligned and subdominant, inside the eye",
                   len(T) == expect and TW.contiguous(T) and not bad and badeye == 0)
-        rows.append([str(a), f"${CONTENT_TEX[a]}$", str(len(T)), str(nmult), str(njump), str(num),
+        rows.append([str(a), f"${CONTENT_TEX[a]}$", str(len(T)), str(nmult), str(nmax), str(njump), str(num),
                      str(len(TW.least_suppressed(C[a], a)))])
-    out.table(["node $k$", "defect", "towers", "IR defect $N\\mathcal D_1$, $N>1$", "multiplicity jumps", "changes at rays",
+    out.table(["node $k$", "defect", "towers", "IR defect $N\\mathcal D_1$, $N>1$", "largest $N$", "multiplicity jumps", "changes at rays",
                "least suppressed"], rows)
 
-CONTENT_TEX = {8: r"\mathcal D_{1+\sigma}", 1: r"\mathcal D_{1+\sigma+\epsilon}", 7: r"\mathcal D_{1+2\sigma+\epsilon}"}
+CONTENT_TEX = {8: r"\mathcal D_{1+\sigma}", 1: r"\mathcal D_{1+\sigma+\epsilon}", 7: r"\mathcal D_{1+2\sigma+\epsilon}",
+               2: r"\mathcal D_{1+2\sigma+2\epsilon}", 6: r"\mathcal D_{2+3\sigma+3\epsilon}", 3: r"\mathcal D_{2+4\sigma+3\epsilon}",
+               5: r"\mathcal D_{4+6\sigma+5\epsilon}", 4: r"\mathcal D_{8+12\sigma+8\epsilon}"}
 
 # ----------------------------------------------------------------------------------------------
 # 8. reducible products (explorer)

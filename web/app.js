@@ -439,14 +439,45 @@
     return plotlyPromise;
   }
   const TW_PALETTE = ["#ff8a00", "#2fc52f", "#a04fd0", "#00a6a6", "#f07878"];
-  const TW_BLUE = "#1c2fd8", TW_RED = "#e3241b", TW_GREY = "rgba(70,70,70,0.8)";
-  function towerTraces(v, T, visible) {
-    // v.towers: [Re, Im of b f/f_k, first sector, last sector, note, colour, dash]; colour is -2 blue, -1 red, k coloured,
+  const TW_BLUE = "#1c2fd8", TW_RED = "#e3241b";
+  function* towerRows(v, nsect) {
+    // v.towers, or the compact form of build_site.pack_towers (rows; pairs: each also drawn as its mirror image)
+    if (v.towers) { yield* v.towers; return; }
+    const D = v.rows ? v : window.TOWER_DATA[v.key];
+    for (const [groups, twice] of [[D.rows, false], [D.pairs, true]])
+      for (const [n0, n1, kind, x] of groups) {
+        const [col, dash] = D.kinds[kind];
+        for (let i = 0; i < x.length; i += 3) {
+          const re = x[i] / 1e4, im = x[i + 1] / 1e4, note = D.notes[x[i + 2]];
+          yield [re, im, n0, n1, note, col, dash];
+          if (twice) {
+            const [a, b] = v.mirror;                            // (a + ib)(re - i im), sectors n -> nsect-1-n
+            yield [a * re + b * im, b * re - a * im, nsect - 1 - n1, nsect - 1 - n0, note, col, dash];
+          }
+        }
+      }
+  }
+  const towerLoads = {};
+  function loadTowers(v) {
+    // the larger plots live in their own files (v.src), loaded when selected
+    if (!v.src || (window.TOWER_DATA && window.TOWER_DATA[v.key])) return Promise.resolve();
+    if (!towerLoads[v.key]) towerLoads[v.key] = new Promise((resolve, reject) => {
+      const s = h("script", { src: v.src });
+      s.onload = () => (window.TOWER_DATA && window.TOWER_DATA[v.key] ? resolve() : reject(new Error("no data in " + v.src)));
+      s.onerror = () => { s.remove(); delete towerLoads[v.key]; reject(new Error("could not load " + v.src)); };
+      document.head.append(s);
+    });
+    return towerLoads[v.key];
+  }
+  function towerTraces(v, T) {
+    // rows: [Re, Im of b f/f_k, first sector, last sector, note, colour, dash]; colour is -2 blue, -1 red, k coloured,
     // null grey, or an explicit style [css colour, width, name]
-    const nsect = v.nsect || T.nsect, PER = 24, step = Math.PI * T.theta_max / nsect, alpha = v.alpha || T.alpha;   // per variant where the models differ
+    const nsect = v.nsect || T.nsect, step = Math.PI * T.theta_max / nsect, alpha = v.alpha || T.alpha;   // per variant where the models differ
+    const many = v.count || 0, PER = many > 20000 ? 3 : many > 2000 ? 6 : 24;             // points per sector of one arc
+    const TW_GREY = many > 20000 ? "rgb(190,190,190)" : many > 2000 ? "rgb(160,160,160)" : "rgba(70,70,70,0.8)", thin = many > 2000 ? 1 : 2;
     const fmt = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(4);
     const groups = {};
-    for (const [re, im, n0, n1, note, col, dash] of v.towers) {
+    for (const [re, im, n0, n1, note, col, dash] of towerRows(v, nsect)) {
       const explicit = Array.isArray(col);
       const ck = explicit ? "x:" + col.join(":") : col === -2 ? "blue" : col === -1 ? "red" : col === null ? "grey" : "c" + (col % TW_PALETTE.length);
       const key = ck + "|" + (dash || "solid");
@@ -462,7 +493,7 @@
     }
     // style: [colour, width, legend entry, legend rank]; explicit styles come from the data
     const style = { blue: [TW_BLUE, 7, "b = f<sub>k</sub>/f: leading", 1], red: [TW_RED, 7, "b = ω<sup>28</sup> f<sub>k</sub>/f", 2],
-                    grey: [TW_GREY, 2, "other sub-leading", 9] };
+                    grey: [TW_GREY, thin, "other sub-leading", 9] };
     TW_PALETTE.forEach((c, k) => { style["c" + k] = [c, 5, "least suppressed sub-leading", 5]; });
     for (const g of Object.values(groups)) if (g.explicit) style[g.ck] = g.explicit;
     const draw = (g) => (g.explicit ? g.explicit[1] : g.ck === "grey" ? 0 : g.ck === "blue" ? 8 : g.ck === "red" ? 9 : 1 + +g.ck.slice(1));
@@ -471,16 +502,14 @@
       const st = style[g.ck], grp = st[2];
       const first = !seen.has(grp); seen.add(grp);
       return {
-      type: "scatter3d", mode: "lines", name: st[2], legendgroup: grp, showlegend: first, legendrank: st[3] || 5, visible,
+      type: "scatter3d", mode: "lines", name: st[2], legendgroup: grp, showlegend: first, legendrank: st[3] || 5,
       x: g.x, y: g.y, z: g.z, text: g.text,
       line: { color: st[0], width: st[1], dash: g.dash },
       hovertemplate: "θ/π=%{x:.3f}<br>Im ℰ=%{y:.3f}<br>Re ℰ=%{z:.3f}<br>%{text}<extra></extra>" };
     });
   }
-  function drawTowers(div) {
+  function drawTowers(div, status) {
     const T = DATA.towers;
-    const traces = [], owner = [];
-    T.variants.forEach((v, i) => towerTraces(v, T, i === 0).forEach((t) => { traces.push(t); owner.push(i); }));
     const ax = { backgroundcolor: "white", gridcolor: "#DFE8F3", gridwidth: 2, linecolor: "#EBF0F8", showbackground: true, zerolinecolor: "#EBF0F8" };
     const cam = (type, eye, up) => ({ "scene.camera.projection.type": type, "scene.camera.eye": eye, "scene.camera.up": up });
     const layout = {
@@ -495,8 +524,7 @@
       },
       updatemenus: [
         { active: 0, direction: "down", showactive: true, x: 0, xanchor: "left", y: 1.13, yanchor: "top",
-          buttons: T.variants.map((v, i) => ({ method: "update", label: v.label,
-            args: [{ visible: owner.map((j) => j === i) }, { "title.text": v.title }] })) },
+          buttons: T.variants.map((v) => ({ method: "skip", label: v.label })) },
         { type: "buttons", direction: "right", showactive: true, x: T.buttons_x || 0.2, xanchor: "left", y: 1.13, yanchor: "top",
           buttons: [
             { method: "relayout", label: "3d", args: [cam("perspective", { x: 1.7, y: -2.2, z: 1.05 }, { x: 0, y: 0, z: 1 })] },
@@ -515,7 +543,27 @@
       annotations: [{ text: T.annotation, align: "left",
         x: 0, xanchor: "left", xref: "paper", y: 1.04, yref: "paper", showarrow: false, font: { color: "#555", size: 11 } }],
     };
-    return Plotly.newPlot(div, traces, layout, { displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 }, responsive: true });
+    const config = { displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 }, responsive: true };
+    let shown = 0, wanted = 0;
+    const select = (i) => {
+      const v = T.variants[i]; wanted = i;
+      status.textContent = v.src ? `loading the ${v.count.toLocaleString("en")} towers of ${v.label} …` : "";
+      return loadTowers(v).then(() => new Promise((r) => setTimeout(r, 30))).then(() => {     // let the message appear
+        if (wanted !== i) return undefined;                                                    // another one was chosen meanwhile
+        const now = div.layout;                                                                // keep the view
+        layout.scene.camera = now.scene.camera;
+        layout.updatemenus = [Object.assign({}, layout.updatemenus[0], { active: i }),
+                              Object.assign({}, layout.updatemenus[1], { active: now.updatemenus[1].active })];
+        layout.title = Object.assign({}, layout.title, { text: v.title });
+        return Plotly.react(div, towerTraces(v, T), Object.assign({}, layout), config).then(() => { shown = i; status.textContent = ""; });
+      }).catch((e) => {
+        status.textContent = `${v.label} could not be shown: ${e && e.message ? e.message : e}.`;
+        return Plotly.relayout(div, { "updatemenus[0].active": shown });
+      });
+    };
+    return Plotly.newPlot(div, towerTraces(T.variants[0], T), layout, config).then(() => {
+      div.on("plotly_buttonclicked", (e) => { if (e.menu._index === 0) select(e.active); });
+    });
   }
   function towersPlot() {
     const T = DATA.towers;
@@ -523,8 +571,9 @@
     box.append(h("h3", null, "3d plot"));
     for (const p of T.box_html) box.append(richText(p, "p"));
     if (T.summary) box.append(h("div", { class: "meta" }, T.summary));
+    const status = h("div", { class: "meta towers-status" });
     const plot = h("div", { class: "towers-plot" });
-    box.append(plot);
+    box.append(status, plot);
     let started = false;
     const waiting = (msg) => {
       plot.innerHTML = "";
@@ -536,7 +585,7 @@
       if (started) return; started = true;
       waiting("loading plotly.js …");
       loadPlotly()
-        .then(() => { plot.innerHTML = ""; return drawTowers(plot); })
+        .then(() => { plot.innerHTML = ""; return drawTowers(plot, status); })
         .catch((e) => { started = false; waiting("The 3d plot could not be drawn: " + (e && e.message ? e.message : e) + "."); });
     }
     waiting("The 3d plot is drawn with plotly.js, loaded from a CDN when this section comes into view.");

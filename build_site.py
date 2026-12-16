@@ -265,6 +265,69 @@ TOWER_BOX = [
     "and {hover}.",
 ]
 
+def pack_towers(v, nsect, mirror=False):
+    """the rows [Re, Im, n0, n1, note, colour, dash] of a tower plot, compactly: groups [n0, n1, kind, [Re, Im, note, ...]] with
+    Re, Im in units of 1e-4 and tables of kinds (colour, dash) and notes.  mirror: use the reflection n -> nsect-1-n,
+    b -> (red/blue) conj(b); a grey tower and its different mirror image are stored once, in `pairs`, and drawn twice."""
+    rows = v["towers"]
+    kinds, notes, seen = [], [], {}
+    def index(table, x):
+        k = (id(table), json.dumps(x))
+        if k not in seen: seen[k] = len(table); table.append(x)
+        return seen[k]
+    def add(groups, r):
+        kind = index(kinds, [r[5], r[6]]); note = index(notes, r[4])
+        groups.setdefault((r[2], r[3], kind), []).extend([round(r[0] * 1e4), round(r[1] * 1e4), note])
+    plain, pairs = {}, {}
+    if mirror:
+        W = next(complex(r[0], r[1]) for r in rows if r[5] == -1) / next(complex(r[0], r[1]) for r in rows if r[5] == -2)
+        W /= abs(W)
+        v = {**v, "mirror": [W.real, W.imag]}
+        key = lambda z, n0, n1, note: (round(z.real * 1e4), round(z.imag * 1e4), n0, n1, note)
+        where, used = {}, set()
+        grey = [(i, r) for i, r in enumerate(rows) if r[5] is None]
+        for i, r in grey: where.setdefault(key(complex(r[0], r[1]), *r[2:5]), []).append(i)
+        for i, r in grey:
+            if i in used: continue
+            z = complex(r[0], r[1]); m = key(W * z.conjugate(), nsect - 1 - r[3], nsect - 1 - r[2], r[4])
+            twin = next((k for k in where.get(m, []) if k != i and k not in used), None)     # none: its own image, or rounding
+            used.add(i)
+            if twin is None: add(plain, r)
+            else: used.add(twin); add(pairs, r)
+        rows = [r for r in rows if r[5] is not None]
+    for r in rows: add(plain, r)
+    flat = lambda g: [[*k, x] for k, x in sorted(g.items())]
+    return {**{k: x for k, x in v.items() if k != "towers"}, "kinds": kinds, "notes": notes, "rows": flat(plain), "pairs": flat(pairs)}
+
+def unpack_towers(v, nsect):
+    """the inverse of pack_towers, as web/app.js does it: [Re, Im, n0, n1, note, colour, dash]"""
+    out = []
+    for groups, twice in ((v["rows"], False), (v["pairs"], True)):
+        for n0, n1, kind, x in groups:
+            for i in range(0, len(x), 3):
+                z = complex(x[i], x[i + 1]) / 1e4
+                out.append([z.real, z.imag, n0, n1, v["notes"][x[i + 2]], *v["kinds"][kind]])
+                if twice:
+                    m = complex(*v["mirror"]) * z.conjugate()
+                    out.append([m.real, m.imag, nsect - 1 - n1, nsect - 1 - n0, v["notes"][x[i + 2]], *v["kinds"][kind]])
+    return out
+
+INLINE_TOWERS = 2000                                       # plots with more towers go to files, loaded when selected
+
+def tower_files(towers, page_dir):
+    """move the large plots to <page>/towers/<key>.js (scripts, so that they also load from a page opened from disk)"""
+    d = os.path.join(page_dir, "towers")
+    shutil.rmtree(d, ignore_errors=True)
+    for i, v in enumerate(towers["variants"]):
+        if v["count"] <= INLINE_TOWERS: continue
+        os.makedirs(d, exist_ok=True)
+        name = re.sub(r"[^0-9a-z]+", "_", v["key"].replace("-", "m")) + ".js"
+        big = {k: v[k] for k in ("kinds", "notes", "rows", "pairs")}
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            f.write(f"(window.TOWER_DATA = window.TOWER_DATA || {{}})[{json.dumps(v['key'])}] = "
+                    + json.dumps(big, separators=(",", ":"), ensure_ascii=False) + ";\n")
+        towers["variants"][i] = {**{k: x for k, x in v.items() if k not in big}, "src": f"towers/{name}"}
+
 # ----------------------------------------------------------------------------------------------
 # E8
 # ----------------------------------------------------------------------------------------------
@@ -333,15 +396,17 @@ def build_e8(args, out_dir):
     tow_path = os.path.join(rec_dir, "towers.json")
     if args.towers or not os.path.exists(tow_path):
         from e8defects import towers as TW
-        print("computing the E8 tower data (about 1.5 min) ...")
+        print("computing the E8 tower data (about 2 min) ...")
         t = time.time()
         towers = TW.plot_data(TW.march())
+        towers["variants"] = [pack_towers(v, towers["nsect"], mirror=True) for v in towers["variants"]]
         with open(tow_path, "w") as f: json.dump(towers, f, separators=(",", ":"))
-        print(f"  towers: {[(v['key'], len(v['towers'])) for v in towers['variants']]}   ({time.time() - t:.1f}s)")
+        print(f"  towers: {[(v['key'], v['count']) for v in towers['variants']]}   ({time.time() - t:.1f}s)")
     else:
         towers = load_json(tow_path, None)
-    ntw = [len({(r[0], r[1]) for r in v["towers"]}) for v in towers["variants"]]     # rows are pieces of towers
-    n8 = ntw[0]
+    from e8defects.towers import NAME as TOWER_NAME
+    tower_files(towers, os.path.join(out_dir, "e8"))
+    n8 = towers["variants"][0]["count"]
     towers.update({
         "box_html": [TOWER_BOX[0].format(
                          energy="$\\mathcal E_b(\\theta)=\\frac{f}{|f_k|}\\,b\\,e^{8i\\theta/15}$ the free energy density of the term "
@@ -352,18 +417,19 @@ def build_e8(args, out_dir):
                          redtext="$\\omega^{28}=e^{-16\\pi i/15}$, the same exponential continued once around $\\lambda=0$ "
                                  "\\eqref{bconj2}",
                          tcsa=" (in Figure \\ref{fig:complete_Sauron} the colours are the TCSA-identified towers instead)",
-                         extra=" Here $f_k/f=m_{i(k)}/m_1$ \\eqref{eq:fa-masses}: $f_1/f=m_2/m_1$, $f_7/f=m_3/m_1$. Every tower has "
+                         extra=" Here $f_k/f=m_{i(k)}/m_1$ \\eqref{eq:fa-masses}; the menu lists the nodes by mass. Every tower has "
                                "IR defect $N\\,\\mathcal D_1$, $N=N^1_{ink}$: the $E_8$ T-system has no twist, so the seed and every "
                                "step produce only multiples of the identity defect. For $\\mathcal D_{1+\\sigma}$, $N=1$ except for "
-                               "one tower with $N=2$; for the other two defects $N$ goes up to 8, and for "
-                               "$\\mathcal D_{1+2\\sigma+\\epsilon}$ it jumps at a ray on 17 towers (drawn in pieces). The colours "
+                               "one tower with $N=2$; the largest $N$ grows with the mass of the node, up to 3396 at node 4. Except at nodes 8 and 1 it "
+                               "jumps at a ray on some towers, which are drawn in pieces. The colours "
                                "therefore mark the role of a tower, not its IR defect; on the $E_7$ page they are the IR defects."),
                      TOWER_BOX[1].format(what="defect", value="$b$ (for $k\\neq8$: $b\\,f/f_k$, the value at $\\theta=0$ of "
                                          "$-\\mathcal E_b$)", hover="its IR defect")],
-        "summary": f"Towers: D(1+σ) {n8} (blue, red and {n8 - 2} sub-leading), D(1+σ+ε) {ntw[1]}, "
-                   f"D(1+2σ+ε) {ntw[2]}. Data: recorded/e8/towers.json, computed by "
-                   "e8defects/towers.py and checked by (towers) and (march) below.",
-        "legend_title": "every tower has IR defect N D<sub>1</sub>",
+        "summary": f"Towers: D(1+σ) {n8} (blue, red and {n8 - 2} sub-leading), " +
+                   ", ".join(f"D({TOWER_NAME[int(v['key'])]}) {v['count']:,}" for v in towers["variants"][1:]) +
+                   ". Data: recorded/e8/towers.json, computed by e8defects/towers.py and checked by (towers) and (march) "
+                   "below. All towers are drawn; the larger sets are loaded when selected and may take a few seconds.",
+        "legend_title": "every tower has IR defect N D<sub>1</sub>", "buttons_x": 0.29,
         "annotation": "Drag to rotate; the buttons on the right give the exact (orthographic) projections.<br>"
                       "Click a legend entry to hide or show those towers, double-click to show only them."})
 
@@ -470,7 +536,9 @@ def build_e7(args, out_dir):
     S = TW.solve()
     towers = TW.plot_data(S)
     cnt = {v["key"]: len(v["towers"]) for v in towers["variants"]}
-    nt = {a: len(TW.towers(S["C"][a])) for a in (7, 1, 2)}
+    nt = {int(v["key"].split(",")[0]): v["count"] for v in towers["variants"]}
+    towers["variants"] = [pack_towers(v, towers["nsect"]) for v in towers["variants"]]
+    tower_files(towers, os.path.join(out_dir, "e7"))
     towers.update({
         "box_html": [
             "Each curve is one exponent $b$ of a term $e^{f_7b\\lambda^{10/9}}(A\\,\\mathcal D_1+B\\,J)$ in its window, drawn as "
@@ -484,17 +552,17 @@ def build_e7(args, out_dir):
             "$A\\,\\mathcal D_1+B\\,J$ with $A,B>0$. Thicker lines: somewhere in their window the least suppressed tower other "
             "than the two leading ones, a prediction of which towers TCSA sees first. In the sector $J=+1$ a tower counts with "
             "weight $A+B$, in $J=-1$ with $A-B$: red towers enter with a minus sign, and towers with $A=B$ drop out. Here "
-            "$f_a/f_7=m_{i(a)}/m_1$ \\eqref{eq:E7-masses}: $f_1/f_7=m_2/m_1$, $f_2/f_7=m_3/m_1$.",
+            "$f_a/f_7=m_{i(a)}/m_1$ \\eqref{eq:E7-masses}; the menu lists the nodes by mass.",
             TOWER_BOX[1].format(what="defect and the sector $J=\\pm1$",
                                 value="$b$ (for $a\\neq7$: $b\\,f_7/f_a$, the value at $\\theta=0$ of $-\\mathcal E_b$)",
                                 hover="its IR defect and weight; a tower whose IR defect jumps at a ray changes colour there")],
         "summary": (f"Towers on θ ∈ (0, π): D(σ) {nt[7]} (blue, red and {nt[7] - 2} sub-leading; {cnt['7,-1']} survive for J = −1), "
-                    f"D(1+ε) {nt[1]}, D(σ+σ′) {nt[2]}. On (π, 2π) the picture repeats with IR defects times J^(n_a). "
+                    + ", ".join(f"D({TW.NAME[a]}) {nt[a]:,}" for a in TW.NODES[1:]) + ". On (π, 2π) the picture repeats with IR defects times J^(n_a). "
                     "Data computed by e7defects/towers.py and checked by (frieze) and (towers) below."),
         "legend_title": "IR defect of the tower",
         "annotation": "Drag to rotate; the buttons on the right give the exact (orthographic) projections.<br>"
                       "Click a legend entry to hide or show those towers, double-click to show only them.",
-        "buttons_x": 0.3})
+        "buttons_x": 0.38})
 
     claims, sections = claims_payload(CLAIMS, SECTIONS, rec.get("results", {}), "e7defects/claims.py")
     lib = library("e7defects", ["__init__.py", "cyclo.py", "gquiver.py", "tim.py", "gmorph.py", "e7.py", "pretty.py",

@@ -75,14 +75,18 @@ def deligne(ctx, out):
     name, tex, h, dim = DL.INTERMEDIATE
     out.check(r"$E_{7+\frac12}$ ($h^\vee=24$, $\dim=190$) satisfies it as well", DL.dim_formula(h) == dim)
     out.table([r"$\mathfrak g$", r"$h^\vee$", r"$\dim\mathfrak g$", r"$h_{\rm adj}=\frac{2}{h^\vee+2}$", "$c$",
-               r"period $h^\vee+2=2/h_{\rm adj}$", "(8.4), (8.5)"], rows)
+               r"period $h^\vee+2=2/h_{\rm adj}$", r"\eqref{eq:cfixed}, \eqref{eq:concl-dimg}"], rows)
 
 @claim("fields", "deligne", "The adjoint field is $\\phi_{1,2}$ or $\\phi_{2,1}$ of a minimal model",
        r"\phi_{\rm adj}=\phi_{2,1}\ \text{in}\ M(3,4),M(5,6),M(9,10)\ (A_1,A_2,G_2),\quad "
-       r"\phi_{1,2}\ \text{in}\ M(10,11),M(6,7),M(4,5),M(3,4)\ (F_4,E_6,E_7,E_8),\quad c=1\ (D_4)",
-       paper=("sec:conclusions",),
+       r"\phi_{1,2}\ \text{in}\ M(10,11),M(6,7),M(4,5),M(3,4)\ (F_4,E_6,E_7,E_8),\quad "
+       r"\phi_{1,2}=\phi_{2,1}\ \text{at}\ c=1\ (D_4)",
+       paper=("tab:Deligne", "sec:conclusions"),
        how=r"For each algebra, every minimal model $M(p,q)$ with $q<40$ and the central charge \eqref{eq:concl-coset} is "
-           r"searched for a field $\phi_{1,2}$ or $\phi_{2,1}$ of weight $h_{\rm adj}$. The page of $E_8$ ($\sigma$, $h=\frac1{16}$, "
+           r"searched for a field $\phi_{1,2}$ or $\phi_{2,1}$ of weight $h_{\rm adj}$. For $D_4$, $c=1$ is not a minimal "
+           r"model: there the Kac formula gives $h_{r,s}=\frac{(r-s)^2}4$, so $\phi_{1,2}$ and $\phi_{2,1}$ coincide, and the "
+           r"model is the four-state Potts model, the $\mathbb Z_2$ orbifold of the compact boson at $r=\sqrt2$ (self-dual "
+           r"radius $\frac1{\sqrt2}$), which is compared with the coset by its number of primaries. The page of $E_8$ ($\sigma$, $h=\frac1{16}$, "
            r"32 sectors) and of $E_7$ ($\epsilon$, $h=\frac1{10}$, 20 sectors) are the last two.")
 def fields(ctx, out):
     expect = {"A1": [(3, 4, "2,1")], "A2": [(5, 6, "2,1")], "G2": [(9, 10, "2,1")], "D4": [], "F4": [(10, 11, "1,2")],
@@ -92,9 +96,17 @@ def fields(ctx, out):
         ha, c = DL.h_adj(h), DL.c_coset(h, dim)
         got = DL.identify(ha, c)
         ok &= got == expect[name]
+        if name == "D4":                                   # c = 1: not a minimal model
+            ok_c1 = c == 1 and ha == Fr(1, 4) == DL.h_c1(1, 2) == DL.h_c1(2, 1)
+            orb = DL.orbifold_fields(4)
+            ncos = Fr(DL.level_count(comarks, 1) ** 2 * DL.level_count(comarks, 2), Z * Z)
         rows.append([f"${tex}$", f"${DL.frac_tex(c)}$", f"${DL.frac_tex(ha)}$",
-                     ", ".join(f"$\\phi_{{{f}}}$ in $M({p},{q})$" for p, q, f in got) or "none ($c=1$)"])
-    out.check("the adjoint field of every member of the series, as listed in the paper", ok)
+                     ", ".join(f"$\\phi_{{{f}}}$ in $M({p},{q})$" for p, q, f in got) or
+                     r"$\phi_{1,2}=\phi_{2,1}$ in the four-state Potts model ($\mathbb Z_2$ orbifold of the compact boson at $r=\sqrt2$)"])
+    out.check(r"the adjoint field of every member of the series with $c<1$, as listed in Table \ref{tab:Deligne}", ok)
+    out.check(r"$D_4$: $c=1$ and $h_{\rm adj}=\frac14=h_{1,2}=h_{2,1}$ ($h_{r,s}=\frac{(r-s)^2}4$ at $c=1$)", ok_c1)
+    out.check(r"$D_4$: the coset has $n_1^2n_2/|Z(G)|^2=11$ primaries, as many as the orbifold at $r=\sqrt2$, which has one "
+              r"of weight $\frac14$", ncos == 11 == len(orb) and orb.count(Fr(1, 4)) == 1)
     out.check(r"$E_8$: $\sigma$ of the Ising model, $h=\frac1{16}$, period $2/h=32$; $E_7$: $\epsilon$ of tricritical Ising, "
               r"$h=\frac1{10}$, period $20$",
               DL.h_kac(3, 4, 1, 2) == Fr(1, 16) and DL.h_kac(4, 5, 1, 2) == Fr(1, 10)
@@ -111,7 +123,7 @@ def fields(ctx, out):
 @claim("dseries", "deligne", "The $D$-series members of the series",
        r"h_J=\tfrac{(m-2)(m-1)}4=3,14,5,18,\qquad \frac{n_1^2\,n_2}{|Z(G)|^2}=6,16,9,20=\#\{\text{primaries of }M(m,m+1)_D\}"
        r"\quad (A_2,G_2,E_6,F_4)",
-       paper=("sec:conclusions",),
+       paper=("tab:Deligne", "sec:conclusions"),
        how=r"Two independent counts. Coset side: $n_k$ is the number of integrable highest weights of $(G)_k$, the solutions of "
            r"$\sum_i a_i^\vee\lambda_i=k$, $\lambda_i\ge0$, with the dual Kac labels $a_i^\vee$ (affine node included). Minimal "
            r"model side: the $D$-series invariant along the label $N\equiv2$ mod 4 is "
@@ -187,8 +199,11 @@ def intermediate(ctx, out):
         ha, c = DL.h_adj(h), DL.c_coset(h, dim)
         rows.append([f"${DL.frac_tex(b)}$", names[b], f"${DL.frac_tex(dim)}$", f"${DL.frac_tex(h)}$", f"${DL.frac_tex(ha)}$",
                      f"${DL.frac_tex(c)}$", f"${DL.frac_tex(DL.c_null(ha))}$", "yes" if c == DL.c_null(ha) else "no"])
-    out.table(["$b$", r"$\mathfrak g(\mathbb S,B)$", r"$\dim$", r"$h^\vee$", r"$h_{\rm adj}$", "$c$ (8.3)", "$c$ (8.4)",
-               "null vector"], rows, r"The sextonionic row; the names in the form $G.H_{2n}$ are Landsberg–Manivel's.")
+    out.table(["$b$", r"$\mathfrak g(\mathbb S,B)$", r"$\dim$", r"$h^\vee$", r"$h_{\rm adj}$", r"$c$ \eqref{eq:concl-coset}",
+               r"$c$ \eqref{eq:cfixed}",
+               "null vector"], rows, r"The sextonionic row. $G.H_{2n}$ is Landsberg–Manivel's notation: the dot is a semidirect "
+               r"product, of $G$ with the Heisenberg algebra $H_{2n}$ built on a $2n$-dimensional representation of $G$ with an "
+               r"invariant symplectic form and a one-dimensional centre. So $E_7.H_{56}$ has dimension $133+56+1=190$.")
     out.text(r"Which values $b<1$ the footnote's $UA_{1+\frac12}$, $AG_{1+\frac12}$, $AD_{3+\frac12}$ stand for is not taken "
              r"from Landsberg–Manivel (the names are not theirs); since the identity holds for every $b$, they fail as long "
              r"as they lie on the sextonionic row with $b\ne8$.")

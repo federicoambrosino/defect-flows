@@ -83,6 +83,7 @@ def is_positive_real(z):
 def _mat(k):
     """matrix of multiplication by omega^k on row vectors"""
     return np.array([wpow(i + k) for i in range(16)], dtype=np.int64)
+_CONJ = np.array([wpow(-i) for i in range(16)], dtype=np.int64)             # complex conjugation on row vectors
 
 # ----------------------------------------------------------------------------------------------
 # masses: closed forms in Z[omega], m_8 = m_1 = 1
@@ -198,16 +199,24 @@ def contiguous(T): return all([n for n, _ in v] == list(range(v[0][0], v[-1][0] 
 def switchings(C):
     """every change of a tower at a ray theta = r pi/16 -- switching on or off, or a jump of its multiplicity: is it
     phase-aligned with and subdominant to another tower present on both sides, E_c - E_d in R_{>0}, i.e.
-    (d - c) omega^r in R_{>0} (exact)?  -> (number of changes, failures)"""
+    (d - c) omega^r in R_{>0} (exact)?  -> (number of changes, failures)
+    With x = b omega^r this says x_d - conj x_d = x_c - conj x_c (compared exactly) and Re x_d > Re x_c, so it is enough to
+    know, for each value of x - conj x, the largest Re x among the towers present on both sides."""
     num, bad = 0, []
     for r in range(1, NSECT):
         L, R = C[r - 1], C[r]
-        both = [d for d in L if d in R]
-        for c in set(L) | set(R):
-            if L.get(c, 0) == R.get(c, 0): continue
-            num += 1
-            if not any(is_positive_real(zmul(zsub(d, c), wpow(r))) for d in both if d != c): bad.append((r, c))
+        changed = [c for c in set(L) | set(R) if L.get(c, 0) != R.get(c, 0)]
+        top = {}
+        for im, re in zip(*_im_re([d for d in L if d in R], r)): top[im] = max(top.get(im, -math.inf), re)
+        num += len(changed)
+        bad += [(r, c) for c, im, re in zip(changed, *_im_re(changed, r)) if not top.get(im, -math.inf) - re > 1e-9]
     return num, bad
+
+def _im_re(cs, r):
+    """for x = c omega^r: x - conj x (exact, as bytes) and Re x"""
+    if not cs: return [], []
+    x = np.array(cs, dtype=np.int64) @ _mat(r)
+    return [row.tobytes() for row in x - x @ _CONJ], (x @ _POW).real.tolist()
 
 def f_value(c, a, theta):
     """E_b(theta) = (f/|f_k|) b e^{8 i theta/15} = -(b f/f_k) e^{8 i theta/15}"""
@@ -246,10 +255,10 @@ def least_suppressed(C, a, samples=64):
 # ----------------------------------------------------------------------------------------------
 # data for the 3d plot
 # ----------------------------------------------------------------------------------------------
-NODE_NAME = {8: ("D(1+σ)", "1+σ"), 1: ("D(1+σ+ε)", "1+σ+ε"), 7: ("D(1+2σ+ε)", "1+2σ+ε")}
-MASS_INDEX = {8: 1, 1: 2, 7: 3}
+NODES = (8, 1, 7, 2, 6, 3, 5, 4)                                            # by mass
+NAME = {8: "1+σ", 1: "1+σ+ε", 7: "1+2σ+ε", 2: "1+2σ+2ε", 6: "2+3σ+3ε", 3: "2+4σ+3ε", 5: "4+6σ+5ε", 4: "8+12σ+8ε"}
 
-def plot_data(y, nodes=(8, 1, 7)):
+def plot_data(y, nodes=NODES):
     """the 3d plot (web/app.js): one variant per node k, each tower b as
     [Re, Im of b f/f_k, first sector, last sector, note, colour, dash],
     colour: -2 blue, -1 red, 0.. index among the least suppressed sub-leading towers, None grey"""
@@ -271,8 +280,8 @@ def plot_data(y, nodes=(8, 1, 7)):
             for n0, n1, k in seg:
                 rows.append([round(z.real, 6), round(z.imag, 6), n0, n1,
                              "IR defect " + ("" if k == 1 else f"N = {k}: {k}") + "D<sub>1</sub>", colour, "solid"])
-        name, sub = NODE_NAME[a]
-        variants.append({"key": str(a), "label": f"{name}, node k = {a}",
+        sub = NAME[a]
+        variants.append({"key": str(a), "label": f"D({sub}), node k = {a}", "count": len(T),
                          "title": f"Ising, D<sub>{sub}</sub> (node k = {a}): towers θ ↦ (θ, Im ℰ<sub>b</sub>, Re ℰ<sub>b</sub>),  "
                                   f"ℰ<sub>b</sub> = (f/|f<sub>{a}</sub>|) b e<sup>iαθ</sup>,  α = 8/15",
                          "value_label": "b" if a == 8 else f"b f/f<sub>{a}</sub>", "counts": [sum(C[n].values()) for n in range(NSECT)],

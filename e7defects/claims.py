@@ -737,7 +737,7 @@ def _ir(k):
            r"$\mathbb Z[x]/\Phi_{36}(x)$. In each sector a tower's weight $A+JB$ may change only at a ray $\theta=r\pi/20$ where it is "
            r"phase-aligned with and subdominant to a tower $b'$ present on both sides, $(b'-b)\,\omega^r\in\mathbb R_{>0}$: tested "
            r"exactly for every change, including the jumps of the IR defect of a tower that stays. The eye inequalities are "
-           r"sampled at 7 interior points of every sector.",
+           r"sampled at 7 interior points of every sector. The other six nodes are tested in the same way.",
        paper=("sec:E7", "sec:conclusions"))
 
 def towers(ctx, out):
@@ -776,7 +776,7 @@ def towers(ctx, out):
         npres = sum(1 for v in T.values() if any(TW.weight(k, J) for _, k in v))
         out.check(f"$J={J:+d}$: {npres} towers; each of the {num} changes at a ray is phase-aligned with and subdominant to a "
                   f"tower present on both sides; inside the eye at all {pts} sample points", not bad and badeye == 0)
-    for a in (7, 1, 2):
+    for a in TW.NODES:
         Ta = TW.towers(C[a])
         kinds = {}
         for v in Ta.values():
@@ -788,9 +788,10 @@ def towers(ctx, out):
         if a != 7:
             out.check(f"node {a}: {len(Ta)} towers, contiguous, Stokes rule and eye in both sectors", ok)
         rows.append([str(a), f"${content(CONTENT[a])}$", str(len(Ta)),
-                     ", ".join(f"{_ir(k)}: {kinds[k]}" for k in sorted(kinds)),
+                     " / ".join(str(sum(c for k, c in kinds.items() if t(*k))) for t in
+                                (lambda A, B: not B, lambda A, B: not A, lambda A, B: A and B)), _ir(max(kinds, key=sum)),
                      str(jumps), f"{st[0][0]} / {st[1][0]}", " / ".join(str(len(TW.least_suppressed(C[a], a, J))) for J in (1, -1))])
-    out.table(["node", "defect", "towers", "IR defects", "IR defect jumps", "changes at rays ($J=\\pm1$)", "least suppressed ($J=\\pm1$)"],
+    out.table(["node", "defect", "towers", r"IR defect $A\mathcal D_1$ / $BJ$ / both", "largest IR defect", "IR defect jumps", "changes at rays ($J=\\pm1$)", "least suppressed ($J=\\pm1$)"],
               rows)
     col = TW.least_suppressed(C[7], 7, +1)
     out.text(f"For $J=+1$, {len(col)} sub-leading towers of $\\mathcal D_\\sigma$ are, somewhere in their window, the least "

@@ -75,6 +75,7 @@ def zconj(a):
 def zval(a): return complex(np.dot(np.array(a, dtype=float), _POW))
 def is_positive_real(z): return z == zconj(z) and zval(z).real > 1e-9
 def _mat(k): return np.array([wpow(i + k) for i in range(DEG)], dtype=np.int64)
+_CONJ = np.array([wpow(-i) for i in range(DEG)], dtype=np.int64)   # complex conjugation on row vectors
 
 def _two_cos(k): return zadd(wpow(k), wpow(-k))                   # 2 cos(k pi/18)
 MASS = {7: ONE, 1: _two_cos(5), 2: _two_cos(2), 6: _two_cos(1), 3: zmul(_two_cos(1), _two_cos(5)),
@@ -182,17 +183,25 @@ def contiguous(T): return all([n for n, _ in v] == list(range(v[0][0], v[-1][0] 
 
 def stokes(Ca, J):
     """at every ray theta = r pi/20 every change of a tower's weight A + J B (switching on or off, or a jump) must happen
-    where it is phase-aligned with and subdominant to a tower d present on both sides, (d - c) omega^r in R_{>0}"""
+    where it is phase-aligned with and subdominant to a tower d present on both sides, (d - c) omega^r in R_{>0}.
+    With x = b omega^r: x_d - conj x_d = x_c - conj x_c (compared exactly) and Re x_d > Re x_c, so only the largest Re x
+    for each value of x - conj x is needed."""
     num, bad = 0, []
     for r in range(1, NSECT):
         L = {c: weight(k, J) for c, k in Ca[r - 1].items() if weight(k, J)}
         R = {c: weight(k, J) for c, k in Ca[r].items() if weight(k, J)}
-        both = [d for d in L if d in R]
-        for c in set(L) | set(R):
-            if L.get(c, 0) == R.get(c, 0): continue
-            num += 1
-            if not any(is_positive_real(zmul(zsub(d, c), wpow(r))) for d in both if d != c): bad.append((r, c))
+        changed = [c for c in set(L) | set(R) if L.get(c, 0) != R.get(c, 0)]
+        top = {}
+        for im, re in zip(*_im_re([d for d in L if d in R], r)): top[im] = max(top.get(im, -math.inf), re)
+        num += len(changed)
+        bad += [(r, c) for c, im, re in zip(changed, *_im_re(changed, r)) if not top.get(im, -math.inf) - re > 1e-9]
     return num, bad
+
+def _im_re(cs, r):
+    """for x = c omega^r: x - conj x (exact, as bytes) and Re x"""
+    if not cs: return [], []
+    x = np.array(cs, dtype=np.int64) @ _mat(r)
+    return [row.tobytes() for row in x - x @ _CONJ], (x @ _POW).real.tolist()
 
 def f_value(c, a, theta):
     return -zval(c) / zval(MASS[a]).real * cmath.exp(1j * ALPHA * theta)
@@ -267,8 +276,8 @@ def defect_text(k, html=True):
 # ----------------------------------------------------------------------------------------------
 # data for the 3d plot
 # ----------------------------------------------------------------------------------------------
-NODE_NAME = {7: ("D(σ)", "σ"), 1: ("D(1+ε)", "1+ε"), 2: ("D(σ+σ′)", "σ+σ′")}
-MASS_INDEX = {7: 1, 1: 2, 2: 3}
+NODES = (7, 1, 2, 6, 3, 5, 4)                                       # by mass
+NAME = {7: "σ", 1: "1+ε", 2: "σ+σ′", 6: "1+ε+ε′", 3: "1+2ε+ε′", 5: "2σ+2σ′", 4: "2+3ε+3ε′+ε″"}
 
 # colours by IR defect: blue family D_1, red family J, purple both; borders thick, least suppressed sub-leading thicker
 STYLE = {"blue": ["#1c2fd8", 7, "D<sub>1</sub>: leading tower, b = f<sub>a</sub>/f<sub>7</sub>", 1],
@@ -278,7 +287,7 @@ STYLE = {"blue": ["#1c2fd8", 7, "D<sub>1</sub>: leading tower, b = f<sub>a</sub>
          "D1*": ["#2f5fe0", 5, "D<sub>1</sub>, least suppressed", 6], "J*": ["#d9423a", 5, "J, least suppressed", 7],
          "both*": ["#7a2a9e", 5, "D<sub>1</sub> + J, least suppressed", 8]}
 
-def plot_data(S=None, nodes=(7, 1, 2)):
+def plot_data(S=None, nodes=NODES):
     S = S or solve()
     C = S["C"]
     variants = []
@@ -302,8 +311,8 @@ def plot_data(S=None, nodes=(7, 1, 2)):
                     else: st = ("D1" if k[1] == 0 else "J" if k[0] == 0 else "both") + ("*" if c in least else "")
                     rows.append([round(z.real, 6), round(z.imag, 6), n0, n1,
                                  f"IR defect {defect_text(k)}, weight {weight(k, J):+d}", STYLE[st], "solid"])
-            name, sub = NODE_NAME[a]
-            variants.append({"key": f"{a},{J}", "label": f"{name}, node {a}, J = {'+1' if J > 0 else '−1'}",
+            sub = NAME[a]
+            variants.append({"key": f"{a},{J}", "count": len(T), "label": f"D({sub}), node {a}, J = {'+1' if J > 0 else '−1'}",
                              "title": f"Tricritical Ising, D<sub>{sub}</sub> (node {a}), sector J = {'+1' if J > 0 else '−1'}: "
                                       f"towers θ ↦ (θ, Im ℰ<sub>b</sub>, Re ℰ<sub>b</sub>),  ℰ<sub>b</sub> = −(f<sub>7</sub>/f<sub>{a}</sub>) b e<sup>iαθ</sup>,  α = 10/9",
                              "value_label": "b" if a == 7 else f"b f<sub>7</sub>/f<sub>{a}</sub>", "towers": rows})
