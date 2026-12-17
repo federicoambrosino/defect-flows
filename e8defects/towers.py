@@ -1,7 +1,7 @@
 """
-towers.py -- the asymptotic towers of the eight defects in the 32 sectors of the lambda-plane (§6.3), exactly.
+towers.py -- the asymptotic towers of the eight defects in the 32 sectors of the lambda-plane (sec:E8_2), exactly.
 
-Notation of §6.3.  In sector n, n pi/16 < theta < (n+1) pi/16 with theta = arg lambda in (0, 2 pi), the defect of node k
+Notation of sec:E8_2.  In sector n, n pi/16 < theta < (n+1) pi/16 with theta = arg lambda in (0, 2 pi), the defect of node k
 behaves as (eq. Ising_sub_exp2)
 
     D_{X_k}(lambda) ~ sum_i N^1_{ink} D_1 exp(-f b_1(i,n,k) lambda^{8/15}),   lambda^{8/15} = |lambda|^{8/15} e^{8 i theta/15},
@@ -62,7 +62,6 @@ def zmul(a, b):
     return zred(p)
 
 def zadd(a, b): return tuple(x + y for x, y in zip(a, b))
-def zsub(a, b): return tuple(x - y for x, y in zip(a, b))
 def wpow(k): k %= 60; return zred([0] * k + [1])                            # omega^k
 ZERO, ONE = (0,) * 16, wpow(0)
 W = wpow(-32)                                                               # w = e^{-16 pi i/15}

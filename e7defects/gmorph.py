@@ -4,10 +4,10 @@ gmorph.py -- morphisms of representations of a general quiver (gquiver.Rep) over
 rigorous multimodular verification.  Same algorithms as morphisms.py, for any vertex set, arrow set
 and cyclotomic field; the coefficient bound uses the field constant C (16 for Phi_32).
 """
-import math, random, time
+import math
 import numpy as np
 import flint
-from .cyclo import FMat, D as NW, reconstruct
+from .cyclo import FMat, reconstruct
 from .gquiver import Rep
 
 STATS = {"identities": 0, "prime_checks": 0}

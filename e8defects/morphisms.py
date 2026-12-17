@@ -11,11 +11,11 @@ Certify:  every exact identity a statement rests on is proved by verify_identity
 Bounds:   a modular Hom dimension is a rigorous *upper* bound on the exact one (rank can only
           drop under reduction); an exact certified morphism is a lower bound.
 """
-import math, random, time
+import math
 import numpy as np
 import flint
-from .arith import (QW, QMat, NW, MODULUS_BITS, primes_1mod32, roots_x16p1, interpolate_coeffs,
-                    reconstruct_qmat, nm_kron, nm_eye, nm_zeros, nm_to_np, np_to_nm)
+from .arith import (QMat, NW, MODULUS_BITS, primes_1mod32, roots_x16p1, interpolate_coeffs,
+                    reconstruct_qmat, nm_kron, nm_eye, nm_to_np, np_to_nm)
 from .quiver import Rep, ARROWS
 
 if MODULUS_BITS >= 62:
@@ -558,7 +558,6 @@ def irreducible(Z, p=None, j=0):
     if ns > IRRED_MAX_SIGMA:
         info["skipped"] = True
         return (None, info)
-    ok = True
     if ns == 0:
         return (sum(Z.dims) == 1, info)
     rk = lambda M: M.rank() if M.nrows() * M.ncols() else 0
@@ -571,7 +570,6 @@ def irreducible(Z, p=None, j=0):
 
 def charpoly_sigma(Zm, n_sigma, p):
     """characteristic polynomials of t_1 and t_e on V_sigma, modulo p (flint nmod_poly)."""
-    x = flint.nmod_poly([0, 1], p)
     if n_sigma == 0:
         one = flint.nmod_poly([1], p)
         return one, one

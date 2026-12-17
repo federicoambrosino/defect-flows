@@ -13,7 +13,6 @@ NBR = {a: sorted([b for (x, y) in E8_EDGES for b in ((y,) if x == a else (x,) if
 NBR_ORDER = {1: [3], 2: [4], 3: [1, 4], 4: [2, 3, 5], 5: [4, 6], 6: [5, 7], 7: [6, 8], 8: [7]}
 CONTENT = {8: (1, 1, 0), 7: (1, 2, 1), 6: (2, 3, 3), 5: (4, 6, 5), 4: (8, 12, 8), 1: (1, 1, 1), 3: (2, 4, 3), 2: (1, 2, 2)}
 MASS_INDEX = {8: 1, 1: 2, 7: 3, 2: 4, 6: 5, 3: 6, 5: 7, 4: 8}         # node a carries m_{MASS_INDEX[a]}
-CONSTRUCTION_ORDER = [8, 7, 6, 5, 4, 1, 3, 2]
 PARITY = {8: 0, 6: 0, 4: 0, 1: 0, 7: 1, 5: 1, 3: 1, 2: 1}            # bipartite colouring of the T-system
 
 # closed forms of m_a / m_1 (Zamolodchikov)
@@ -36,11 +35,6 @@ def masses():
     w, v = np.linalg.eigh(I)
     m = np.abs(v[:, -1]); m = m / m[7]
     return {a: float(m[a - 1]) for a in range(1, 9)}, w
-
-def mass_of(node):
-    """mass of a node (0 = vacuum)"""
-    if node == 0: return 0.0
-    return masses()[0][node]
 
 def fusing_angle_ok(ma, mb, mc, U, tol=1e-9):
     """bound-state condition m_c^2 = m_a^2 + m_b^2 + 2 m_a m_b cos(U pi/30)."""

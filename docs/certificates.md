@@ -23,7 +23,7 @@ hold for specialisations of the Laurent family. The numerical examples on the ge
 illustrate the result.
 
 The Coxeter calculations use integer root coordinates and projections modulo $\Phi_{60}$ for $E_8$ and $\Phi_{36}$ for $E_7$.
-It checks 240 distinct roots, closure under every simple reflection and nine identities in two
+The $E_8$ check covers 240 distinct roots, closure under every simple reflection and nine identities in two
 channels at 30 shifts of the permitted parity. The Appendix B check computes the two products
 in opposite orders and verifies the conjugations after eliminating the radical. A numerical
 sign check identifies the desired branch.

@@ -3,7 +3,6 @@ row.py -- the (1,s) row of M(p,q) as a braided fusion category for gquiver: labe
 (U_q(sl2) at level q-2), Kauffman-Lins F-symbols and braiding with A = e^{i pi p/(2q)} in Q(zeta_{4q}).
 The perturbing label is P = 1, i.e. phi_(1,2).
 """
-import sys, os
 from .kl import KL
 from .cyclo import field
 from fractions import Fraction

@@ -6,7 +6,7 @@ complex elements as r * zeta^{k/2} with r real whenever such a form exists, othe
 shorter of  x + i y  and  sum_k a_k zeta^{k/2}.
 """
 from fractions import Fraction as Fr
-from .arith import QW, QMat, NW
+from .arith import QW, NW
 
 _COS = {1: r"\cos\tfrac{\pi}{16}", 2: r"\cos\tfrac{\pi}{8}", 3: r"\cos\tfrac{3\pi}{16}",
         5: r"\cos\tfrac{5\pi}{16}", 6: r"\cos\tfrac{3\pi}{8}", 7: r"\cos\tfrac{7\pi}{16}"}

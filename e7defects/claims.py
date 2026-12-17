@@ -12,9 +12,9 @@ import math, cmath
 from .tim import CAT, F40, D_sigma, D_1eps, J as J_defect, check_category
 from .gquiver import Rep, fuse, fuse_all, topological
 from . import gmorph as G
-from .e7 import (E7_EDGES, NBR, NBR_ORDER, CONTENT, TWIST, PARITY, MASS_INDEX, MASS_CLOSED, QDIM_CLOSED, NODES,
-                 masses, qdims, incidence, triangle, H)
-from .pretty import felem_latex, mat_latex, coupling_latex
+from .e7 import (NBR, NBR_ORDER, CONTENT, TWIST, PARITY, MASS_INDEX, MASS_CLOSED, QDIM_CLOSED, NODES,
+                 masses, qdims, triangle, H)
+from .pretty import felem_latex
 from .report import Report
 
 if not __debug__:
@@ -179,7 +179,7 @@ def comm(ctx, out):
             A, B = fuse(left, other), fuse(other, left)
             assert sum(d*d for d in A.dims) == cols and G.hom_dim(A, B) == 1
             G.certified_iso(A, B, name)
-        out.check(f"${name}$: " + (f"one certified isomorphism, since $J$ has no coupling" if right is J else
+        out.check(f"${name}$: " + ("one certified isomorphism, since $J$ has no coupling" if right is J else
                                    f"$N={cols}$ columns, isomorphisms certified at {count} values of $t$"), count > cols or right is J)
     G.certified_ses(J, fuse(X.shift(1), X.shift(-1)), "exceptional ratio")
     out.check(r"At $w^{\pm 2}$ only one order admits $J$ as a subobject",
@@ -195,7 +195,7 @@ section("construction", "Constructing the seven defects",
     r"its UV content agrees with the TIM fusion ring, and the relative rotation is a fusing angle of the $E_7$ scattering theory: "
     r"$m_ae^{i\pi s/18}+m_be^{-i\pi r/18}=m_c$ for $T_a(u+s)T_b(u-r)=T_c(u)+\dots$")
 
-def _new_defect(ctx, out, node, Q, ses_ids, rel_tex, s, a, r, b):
+def _new_defect(ctx, out, node, Q, ses_ids, s, a, r, b):
     """common checks for a constructed defect Q at node"""
     out.check(rf"exact sequence certified ({ses_ids} identities)", ses_ids > 0)
     out.check(rf"dimension vector ${tuple(Q.dims)}$, i.e. content ${content(Q.dims)}$, as predicted",
@@ -218,7 +218,7 @@ def c6(ctx, out):
     Z = fuse(X.shift(1), X.shift(-1))
     ses = G.certified_ses(ctx.J, Z, "c6")
     out.check(r"$\dim\mathrm{Hom}(J,\,T_7(1)T_7(-1))=1$", G.hom_dim(ctx.J, Z) == 1)
-    _new_defect(ctx, out, 6, ses.Q, ses.identities, None, 1, 7, 1, 7)
+    _new_defect(ctx, out, 6, ses.Q, ses.identities, 1, 7, 1, 7)
 
 @claim("c1", "construction", "Node 1 from node 7: $\\mathcal D_{1+\\epsilon}$",
        r"T_7(u+5)\,T_7(u-5)=T_1(u)+J\,T_1(u+10)", paper=('eq:E7c1', 'TIMrel1'),
@@ -232,7 +232,7 @@ def c1(ctx, out):
     onto = G.certified_onto(Z, T1, "c1")
     iso, _ = G.certified_iso(ctx.Jx(T1.shift(10)), onto.K, "c1 kernel")
     out.check(r"kernel $\cong J\,T_1(10)$ (certified isomorphism)", iso is not None)
-    _new_defect(ctx, out, 1, T1, onto.identities, None, 5, 7, 5, 7)
+    _new_defect(ctx, out, 1, T1, onto.identities, 5, 7, 5, 7)
 
 @claim("c5", "construction", "Node 5: $\\mathcal D_{2\\sigma+2\\sigma'}$",
        r"T_7(u+2)\,T_6(u-1)=J\,T_7(u-2)+T_5(u)",
@@ -243,7 +243,7 @@ def c5(ctx, out):
     ctx.require(6)
     Z = fuse(ctx.X.shift(2), ctx.T[6].shift(-1))
     ses = G.certified_ses(ctx.Jx(ctx.X.shift(-2)), Z, "c5")
-    _new_defect(ctx, out, 5, ses.Q, ses.identities, None, 2, 7, 1, 6)
+    _new_defect(ctx, out, 5, ses.Q, ses.identities, 2, 7, 1, 6)
 
 @claim("c4", "construction", "Node 4, the branch node: $\\mathcal D_{2+3\\epsilon+3\\epsilon'+\\epsilon''}$",
        r"T_7(u+3)\,T_5(u-1)=J\,T_6(u-2)+T_4(u)",
@@ -256,7 +256,7 @@ def c4(ctx, out):
     Z = fuse(ctx.X.shift(3), ctx.T[5].shift(-1))
     out.check(rf"fused dimension vector ${tuple(Z.dims)}$", tuple(Z.dims) == (2, 4, 4, 2, 0, 0))
     ses = G.certified_ses(ctx.Jx(ctx.T[6].shift(-2)), Z, "c4")
-    _new_defect(ctx, out, 4, ses.Q, ses.identities, None, 3, 7, 1, 5)
+    _new_defect(ctx, out, 4, ses.Q, ses.identities, 3, 7, 1, 5)
 
 @claim("c3", "construction", "Node 3 from node 1: $\\mathcal D_{1+2\\epsilon+\\epsilon'}$",
        r"T_1(u+1)\,T_1(u-1)=1+T_3(u)",
@@ -268,7 +268,7 @@ def c3(ctx, out):
     ctx.require(1)
     Z = fuse(ctx.T[1].shift(1), ctx.T[1].shift(-1))
     ses = G.certified_ses(ctx.U, Z, "c3")
-    _new_defect(ctx, out, 3, ses.Q, ses.identities, None, 1, 1, 1, 1)
+    _new_defect(ctx, out, 3, ses.Q, ses.identities, 1, 1, 1, 1)
 
 @claim("c2", "construction", "Node 2: $\\mathcal D_{\\sigma+\\sigma'}$",
        r"T_7(u+4)\,T_1(u-3)=J\,T_7(u-8)+T_2(u)",
@@ -281,7 +281,7 @@ def c2(ctx, out):
     ctx.require(1)
     Z = fuse(ctx.X.shift(4), ctx.T[1].shift(-3))
     ses = G.certified_ses(ctx.Jx(ctx.X.shift(-8)), Z, "c2")
-    _new_defect(ctx, out, 2, ses.Q, ses.identities, None, 4, 7, 3, 1)
+    _new_defect(ctx, out, 2, ses.Q, ses.identities, 4, 7, 3, 1)
 
 # ----------------------------------------------------------------------------------------------
 # 3. the T-system

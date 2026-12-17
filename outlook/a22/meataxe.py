@@ -1,5 +1,5 @@
 """
-meataxe.py -- composition factors of quiver representations over F_p (Norton's irreducibility test).
+meataxe.py -- irreducibility of quiver representations over F_p (Norton's test).
 
 A representation mod p is (dims, arrows) with arrows[(t, s)] an nmod_mat of shape dims[t] x dims[s].
 """
@@ -50,7 +50,7 @@ def spin(dims, arrows, seeds, p):
             if add(t, yv): queue.append((t, basis[t][-1][1]))
     return {v: [b for _, b in basis[v]] for v in basis}
 
-def _rand_theta(dims, arrows, p, rng, maxlen=4):
+def _rand_theta(dims, arrows, p, rng):
     """random element of the path algebra acting on V = (+) V_v: a combination of paths up to maxlen,
     returned as block-diagonal endomorphisms {v: nmod_mat} built from closed paths at each vertex"""
     nv = len(dims)
@@ -72,7 +72,6 @@ def _rand_theta(dims, arrows, p, rng, maxlen=4):
                 cur = t
             if M is not None and cur == v:
                 theta[v] += M * rng.randrange(1, p)
-        theta[v] += flint.nmod_mat(dims[v], dims[v], [rng.randrange(p) if i == j else 0 for i in range(dims[v]) for j in range(dims[v])], p) * 0
     return theta
 
 def is_irreducible(dims, arrows, p, tries=20, seed=1):
@@ -125,40 +124,3 @@ def _evalpoly(f, T, p):
     for c in reversed([int(x) for x in f.coeffs()]):
         R = R * T + I * c
     return R
-
-def restrict(dims, arrows, sub, p):
-    """sub-representation and quotient representation (dims, arrows) given per-vertex bases of sub"""
-    nv = len(dims)
-    Bs, Cs = {}, {}
-    for v in range(nv):
-        B = sub[v]
-        k = len(B)
-        if dims[v] == 0: Bs[v] = None; continue
-        # complete B to a basis of F_p^{dims}: add unit vectors
-        rows = [list(b) for b in B]
-        piv = set()
-        for b in rows:
-            piv.add(next(i for i, c in enumerate(b) if c))
-        comp = [[1 if i == j else 0 for i in range(dims[v])] for j in range(dims[v]) if j not in piv]
-        P = flint.nmod_mat(dims[v], dims[v], [rows[j][i] if j < k else comp[j - k][i] for i in range(dims[v]) for j in range(dims[v])], p)
-        Bs[v] = (P, P.inv(), k)
-    sd = [Bs[v][2] if Bs[v] else 0 for v in range(nv)]
-    qd = [dims[v] - sd[v] for v in range(nv)]
-    sa, qa = {}, {}
-    for (t, s), M in arrows.items():
-        if dims[t] == 0 or dims[s] == 0:
-            sa[(t, s)] = _zero(sd[t], sd[s], p); qa[(t, s)] = _zero(qd[t], qd[s], p); continue
-        Pt, Pti, kt = Bs[t]; Ps, _, ks = Bs[s]
-        N = Pti * M * Ps
-        sa[(t, s)] = flint.nmod_mat(kt, ks, [int(N[i, j]) for i in range(kt) for j in range(ks)], p)
-        qa[(t, s)] = flint.nmod_mat(dims[t] - kt, dims[s] - ks, [int(N[i, j]) for i in range(kt, dims[t]) for j in range(ks, dims[s])], p)
-    return (sd, sa), (qd, qa)
-
-def composition_factors(dims, arrows, p, depth=0):
-    """list of (dims, arrows) of composition factors (mod p)"""
-    if sum(dims) == 0: return []
-    irr, sub = is_irreducible(list(dims), arrows, p)
-    if irr is None: raise RuntimeError("meataxe undecided")
-    if irr: return [(tuple(dims), arrows)]
-    (sd, sa), (qd, qa) = restrict(list(dims), arrows, sub, p)
-    return composition_factors(sd, sa, p) + composition_factors(qd, qa, p)

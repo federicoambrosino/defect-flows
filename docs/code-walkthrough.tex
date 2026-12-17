@@ -23,27 +23,26 @@
 \newcommand{\ir}{\mathrm{IR}}
 \newtheorem*{lemma}{Lemma}
 
-\title{Ancillary code for the $E_8$ T-system of the perturbed Ising model:\\ a walkthrough}
-\author{companion to \S6.2 and appendix ``Details of the $E_8$ construction'' of\\ Ambrosino--Konechny--Runkel--Watts}
-\date{18 November 2026}
+\title{The $E_8$ code: exact search and certification}
+\author{companion to the sections on the $E_8$ T-system of\\ F.~Ambrosino, A.~Konechny, I.~Runkel, G.~M.~T.~Watts,\\ \emph{Infrared fixed points of defect flows from fusion relations}}
+\date{}
 
 \begin{document}
 \maketitle
 
 \noindent
-The package consists of four Python modules (about 1440 lines). They depend on \code{numpy} and on \code{python-flint}, which provides fast exact and modular linear algebra and Gr\"obner bases.
+This note describes the algorithms of the package \code{e8defects}: how morphisms of quiver representations are found, and why the results are proofs. The package depends on \code{numpy} and on \code{python-flint}, which provides fast exact and modular linear algebra and Gr\"obner bases. The modules covered here are
 \begin{center}
 \begin{tabular}{@{}lp{11cm}@{}}
 \toprule
 module & content \\ \midrule
-\code{e8core.py} & the field $\K=\Q(w)$, exact matrices over $\K$, primes $p\equiv1$ mod 32, reduction, interpolation, Chinese remaindering, rational reconstruction \\
-\code{e8quiver.py} & Ising $F$- and $R$-symbols, quiver representations, shifts $\lambda\to w^u\lambda$, fusion, gauges \\
-\code{e8modular.py} & Hom spaces modulo $p$, exact short exact sequences and isomorphisms, the cyclic-vector method, rigorous verification of identities \\
-\code{ising\_e8.py} & the checks [A]--[L], the export of the coupling matrices, the command line \\
+\code{arith.py} & the field $\K=\Q(w)$, exact matrices over $\K$, primes $p\equiv1$ mod 32, reduction, interpolation, Chinese remaindering, rational reconstruction \\
+\code{quiver.py} & Ising $F$- and $R$-symbols, quiver representations, shifts $\lambda\to w^u\lambda$, fusion, gauges \\
+\code{morphisms.py} & Hom spaces modulo $p$, exact short exact sequences and isomorphisms, the cyclic-vector method, rigorous verification of identities, irreducibility \\
 \bottomrule
 \end{tabular}
 \end{center}
-Each module imports only those above it.
+Each module imports only those above it. The statements of the paper are in \code{claims.py}; the card of each statement on the website explains what is computed and why it proves the statement. Names in parentheses, such as (c7) or (commute), are the names of these checks. The $E_7$ package uses the same algorithms over $\Q(e^{i\pi/20})$, with primes $p\equiv1$ mod 40 and the 16 roots of $\Phi_{40}$.
 
 The design principle is a strict separation between \emph{search} and \emph{certification}.
 \begin{itemize}
@@ -52,32 +51,8 @@ The design principle is a strict separation between \emph{search} and \emph{cert
 \end{itemize}
 A wrong or premature lift can therefore only cause a retry, never a false PASS.
 
-Table~\ref{tab:status} lists what kind of proof each block provides.
-\begin{table}[h]
-\centering\small
-\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{6.7cm}l@{}}
-\toprule
-block & statement & status \\ \midrule
-{[A]} & fusion of two fundamental defects, $t_1^{(0)}$, $t_\epsilon^{(0)}$ & exact (polynomial identity) \\
-{[B]} & commutativity of $\D_{1+\sigma}(\lambda)$, $\D_{1+\sigma}(\mu)$ & exact (polynomial identity) \\
-{[C]} & the seven constructing relations (c7)--(c2), $\End=\C$ & exact (certified SES) \\
-{[D]} & coupling data, closed form at node 2 & exact; spectra in floating point \\
-{[E]} & mixed relations, the four reducible ratios & exact (SES + isomorphism) \\
-{[F]} & T-system at all eight nodes by direct fusion & exact (SES + isomorphism) \\
-{[G]} & cubic relation $\Rightarrow$ T-system (Gr\"obner) & exact; exceptional points in floating point \\
-{[H]} & identities of generic T-system solutions & floating point \\
-{[I]} & UV contents, constant solutions & exact (integers); quantum dims in floating point \\
-{[J]} & masses, the wedge $|\arg\lambda|<15\pi/16$ & floating point (algebraic numbers) \\
-{[K]} & fusing angles, poles of $S_{11}$, $S_{12}$ & floating point (algebraic numbers) \\
-{[L]} & frieze multiplicities, mesh rule & exact (integers) \\
-\bottomrule
-\end{tabular}
-\caption{Nature of the checks. ``Exact'' means a proof over $\Q(w)$ or $\Z$; the floating-point checks compare algebraic numbers with tolerance $10^{-9}$ or better.}
-\label{tab:status}
-\end{table}
-
 %=====================================================================
-\section{Arithmetic: \code{e8core.py}}
+\section{Arithmetic: \code{arith.py}}
 %=====================================================================
 
 \subsection{The field}
@@ -131,14 +106,15 @@ There are three deterministic lists of primes $p\equiv1\bmod32$:
 \item \code{VERIFY\_PRIMES}: 40 further primes below $2^{62}$, disjoint from the search primes;
 \item \code{SMALL\_PRIMES}: the 12 largest below $2^{21}$, used for floating-point BLAS (\S\ref{sec:cyclic}).
 \end{itemize}
+In WebAssembly python-flint accepts only moduli below $2^{32}$, so in the browser the first two lists consist of 12 and 80 primes below $2^{31}$.
 
 \subsection{Lifting to $\Q$}
 Given residues of $c=n/d\in\Q$ modulo $p_1,\dots,p_s$, \code{crt\_pair} produces $\bar c\equiv c \bmod P$, $P=\prod_ip_i$. Rational reconstruction (\code{ratrecon}, Wang's algorithm) runs the extended Euclidean algorithm on $(P,\bar c)$ and stops at the first remainder $r\le\sqrt{P/2}$. If $s$ is the corresponding B\'ezout coefficient, it returns $r/s$, provided $|s|\le\sqrt{P/2}$ and $\gcd(r,s)=1$. If $|n|,d\le\sqrt{P/2}$, the output is $n/d$, and it is unique. \code{reconstruct\_qmat} applies this to every entry of every plane and puts the result over a common denominator.
 
-No a priori bound on $n,d$ is assumed. The callers add primes one at a time until reconstruction succeeds \emph{and} the result passes the exact certification. The coefficients turn out to be very small: the seven quotient representations of [C] have $\|N\|\le4$ and $D\le2$, and one 62-bit prime suffices for each of them.
+No a priori bound on $n,d$ is assumed. The callers add primes one at a time until reconstruction succeeds \emph{and} the result passes the exact certification. The coefficients turn out to be very small: the seven quotient representations of the constructing relations (c7)--(c2) have $\|N\|\le4$ and $D\le2$, and one 62-bit prime suffices for each of them.
 
 %=====================================================================
-\section{Representations and fusion: \code{e8quiver.py}}
+\section{Representations and fusion: \code{quiver.py}}
 %=====================================================================
 
 \subsection{Representations and defect operators}
@@ -161,7 +137,7 @@ t_1=h_{\sigma1}h_{1\sigma}\,,\qquad t_\epsilon=h_{\sigma\epsilon}h_{\epsilon\sig
 \D_Z=\D_S+\D_Q\,.
 \end{equation}
 \end{enumerate}
-Every fusing relation in \S6.2 is established in the form ``there is a short exact sequence'', and \eqref{additivity} turns it into an identity of defect operators.
+Every fusion relation of the paper is established in the form ``there is a short exact sequence'', and \eqref{additivity} turns it into an identity of defect operators.
 
 \subsection{The coupling and the shifts}\label{sec:shift}
 The code works at a reference value of the coupling. For instance \code{fundamental()} is $\D_{1+\sigma}(\lambda)$ at $\lambda=1$: $V=(\C,\C,0)$, $h_{1\sigma}=1$, $h_{\sigma1}=\lambda$. For $c\in\K^\times$ let $X^{(c)}$ be $X$ with the arrows \emph{into} $\sigma$ multiplied by $c$ (\code{Rep.shift(u)}, $c=w^u$). A closed path of length $2\ell$ contains $\ell$ arrows into $\sigma$, so its trace acquires $c^\ell$, and $X^{(c)}$ realises $\lambda\to c\lambda$. Hence
@@ -177,7 +153,7 @@ $(A\otimes B)^{(c)}\cong A^{(c)}\otimes B^{(c)}$, and $\Hom(X^{(c)},Y^{(c)})=\Ho
 The gauge transformation $g_\sigma=c^{1/2}$, $g_1=g_\epsilon=1$ maps $c^{1/2}X$ (all arrows rescaled) to $X^{(c)}$. Every block of the fused arrows \eqref{fusion} is linear in the arrows of exactly one factor, so $(c^{1/2}A)\otimes(c^{1/2}B)=c^{1/2}(A\otimes B)$. Finally, \eqref{mor} is homogeneous in the arrows.
 \end{proof}
 \noindent
-Consequently, every short exact sequence or isomorphism established at the reference coupling, with the relative shifts of the relation, holds for all $\lambda$. This is why no statement in [C]--[F] needs a symbolic $\lambda$. Only [A] and [B], where the ratio $\mu/\lambda$ matters, use two independent couplings.
+Consequently, every short exact sequence or isomorphism established at the reference coupling, with the relative shifts of the relation, holds for all $\lambda$. This is why the constructing relations and the T-system need no symbolic $\lambda$. Only (fusion11) and (commute), where the ratio $\mu/\lambda$ matters, use two independent couplings.
 
 \subsection{Fusion}
 \code{F(a,b,c,d,e,f)} $=F^{abc}_d[e,f]$ (intermediate channel $e$ in $ab$ and $f$ in $bc$) and \code{R(a,b,c)} $=R^{ab}_c$ are the Ising symbols in the unitary gauge:
@@ -195,7 +171,7 @@ The fused arrow $f_{uv}$ has blocks $(c',d')\leftarrow(c,d)$
 \begin{equation}\label{fusion}
 \big(f_{uv}\big)_{(c',d'),(c,d)}=\delta_{dd'}\,F^{\sigma cd}_u[c',v]\;h^A_{c'c}\otimes\mathbf 1\;+\;\delta_{cc'}\,\frac{R^{d'c}_u}{R^{dc}_v}\,F^{\sigma dc}_u[d',v]\;\mathbf 1\otimes h^B_{d'd}\,,
 \end{equation}
-which is eq.\ (4.10) of the paper in this gauge (\code{fuse}).
+which is the fusion formula of the paper (label \code{fusion\_couplings}) in this gauge (\code{fuse}).
 \begin{itemize}
 \item In the first term the perturbing field acts on the first factor.
 \item In the second term it acts on the second factor, after braiding past the label $c$ of the first, whence the ratio of $R$-symbols.
@@ -203,10 +179,10 @@ which is eq.\ (4.10) of the paper in this gauge (\code{fuse}).
 The blocks are assembled exactly with \code{qkron}/\code{qblock}. \code{fuse(A,B)} represents $\D_A\D_B$.
 
 \subsection{Gauges}
-The paper's conventions (eqs.\ (6.10)--(6.14) and the coupling matrices of the Ising appendix) differ from the unitary gauge by $h_{\sigma\epsilon}\to h_{\sigma\epsilon}/2$ on every object (\code{to\_paper\_gauge}). This rescaling is applied to all objects at once, and \eqref{mor} is homogeneous in each arrow, so it maps morphisms to morphisms and exact sequences to exact sequences. All computations are done in the unitary gauge. The paper gauge is used only in the comparisons [A], [D] and in the export.
+The paper's conventions for the coupling matrices differ from the unitary gauge by $h_{\sigma\epsilon}\to h_{\sigma\epsilon}/2$ on every object (\code{to\_paper\_gauge}). This rescaling is applied to all objects at once, and \eqref{mor} is homogeneous in each arrow, so it maps morphisms to morphisms and exact sequences to exact sequences. All computations are done in the unitary gauge. The paper gauge is used only in the comparisons with the paper, (t0) and (couplings), and in the exported matrices.
 
 %=====================================================================
-\section{Morphisms: \code{e8modular.py}}
+\section{Morphisms: \code{morphisms.py}}
 %=====================================================================
 
 \subsection{Hom spaces as linear systems}
@@ -292,7 +268,7 @@ This is a linear map $R:\F_p^m\to\F_p^{\sum n_sn_t}$ with $\Hom_{\F_p}(\bar C,\b
 \item \emph{Sketching.} Instead of $R$, compute $SR$ with a random $S\in\F_p^{K\times\sum n_sn_t}$, $K=m+24$, accumulated arrow by arrow. Since $\ker R\subseteq\ker SR$, nullity$(SR)=1$ implies $\dim\Hom_{\F_p}\le1$ rigorously, and by \S\ref{sec:semi} $\dim_\K\Hom(C,B)\le1$. Equality $\ker SR=\ker R$ holds except with probability $O(p^{-24})$. A failure would only produce a spurious candidate, which the next step rejects.
 \item \emph{Check and normalisation.} With $b$ spanning $\ker SR$, set $\phi_v=Y_v(b)W_v^{-1}$ and check the full, unsketched equations $\bar B\phi=\phi\bar C$ modulo $p$. Then normalise a fixed entry to 1.
 \end{enumerate}
-Lifting and certification are then exactly as in \S\ref{sec:ses}. Two primes of 21 bits suffice at node 4: the exact isomorphism has $\|N\|=733\,860<\sqrt{P/2}\approx1.48\times10^6$ and denominators 4.
+Lifting and certification are then exactly as in \S\ref{sec:ses}. The primes are taken from \code{SMALL\_PRIMES}; at most eight are used.
 
 \paragraph{Floating-point exactness.} Residues modulo $p<2^{21}$ are stored as \code{float64}. A product is $<2^{42}$, and a dot product of at most 2048 terms is $<2^{53}$, hence exactly representable. \code{\_mm} splits the inner dimension into chunks of 2048 and reduces each chunk with \code{fmod}. BLAS matrix products are therefore exact modulo $p$.
 
@@ -313,189 +289,19 @@ The code evaluates $LE$ modulo $p$ at all 16 roots, as $\sum_is_iL\prod_j\ev_j(M
 \item If an identity fails modulo a prime, or the 40 primes are not enough, the function raises an exception, and the caller either retries with more search primes or reports FAIL.
 \end{itemize}
 
-%=====================================================================
-\section{The checks: \code{ising\_e8.py}}
-%=====================================================================
-
-\paragraph{[A] Conventions.} The first check is that \code{fuse} applied to two fundamental defects reproduces the matrices of the fused defect in the appendix (unitary gauge):
-\begin{equation}
-f_{1\sigma}=\begin{pmatrix}1&1\\\lambda&\zeta^{-1}\mu\end{pmatrix},\quad
-f_{\sigma1}=\begin{pmatrix}\mu&\frac1{\sqrt2}\\\lambda&\frac{\zeta}{\sqrt2}\end{pmatrix},\quad
-f_{\sigma\epsilon}=\frac1{\sqrt2}\begin{pmatrix}1\\\zeta^{-3}\end{pmatrix},\quad
-f_{\epsilon\sigma}=\begin{pmatrix}\lambda&\zeta^3\mu\end{pmatrix}.
-\end{equation}
-\begin{itemize}
-\item By \eqref{fusion}, every entry of the fused arrows is affine in $(\lambda,\mu)$, so equality at three non-collinear points proves the identity for all $\lambda,\mu$. The code uses $(\frac37,-\frac52)$, $(2,\frac13)$ and $(-1,4)$.
-\item The second check is that at $\mu=\zeta\lambda$ the paper-gauge couplings give $f_{\sigma1}f_{1\sigma}=\Lambda t_1^{(0)}$ and $f_{\sigma\epsilon}f_{\epsilon\sigma}=\Lambda t_\epsilon^{(0)}$, with $\Lambda=\zeta^{1/2}\lambda$. Both sides are polynomials of degree at most 2 in $\lambda$, so three values of $\lambda$ prove it.
-\end{itemize}
-
-\paragraph{[B] Commutativity.} Let $Z=\D_{1+\sigma}(\lambda)\otimes\D_{1+\sigma}(\mu)$ and $Z'$ the fusion in the opposite order. Let $A=f_{1\sigma}$, $A'=f'_{1\sigma}$, $a=\det A=\zeta^{-1}\mu-\lambda$, and set
-\begin{equation}
-\Delta=\zeta^6\lambda-\mu\,,\qquad P=\begin{pmatrix}(\zeta^6-1)\lambda&\zeta^3(\lambda-\mu)\\\zeta^3(\lambda-\mu)&(\zeta^6-1)\mu\end{pmatrix}.
-\end{equation}
-\begin{itemize}
-\item The code checks that $S_1=A'P\,\mathrm{adj}A$, $S_\sigma=aP$, $S_\epsilon=a\Delta$ satisfies $Z'_{ts}S_s=S_tZ_{ts}$ for the four arrows. These residuals are polynomials of degree at most 4 in each of $\lambda$ and $\mu$. A polynomial of degree at most $d$ in each variable that vanishes on a $(d+1)\times(d+1)$ grid vanishes identically (apply the one-variable statement twice), so the $5\times5$ grid $\{\frac13,\frac23,\frac43,\frac53,\frac73\}^2$ proves the identity.
-\item It also checks $\det P=\Delta\Delta'$, with $\Delta'=\zeta^6\mu-\lambda$. Then $\det S_\epsilon=a\Delta$, $\det S_\sigma=a^2\Delta\Delta'$ and $\det S_1=a'a\Delta\Delta'$, where $a'=\zeta^{-1}\lambda-\mu$. So $S$ is an isomorphism unless $\mu/\lambda\in\{\zeta^{\pm1},\zeta^{\pm6}\}$.
-\item Hence $\D(\lambda)\D(\mu)=\D(\mu)\D(\lambda)$ on an open set, and everywhere by analyticity.
-\end{itemize}
-
-\paragraph{[C] Construction of the eight defects.} Starting from $X=X_8=\D_{1+\sigma}$, \code{part\_C} runs \code{find\_ses} seven times. The exact quotient of each step is the representation used as input at the next, so the $T_a$ are \emph{defined} by this chain.
-\begin{center}
-\begin{tabular}{@{}llll@{}}
-\toprule
-relation & $Z$ (fused) & $S$ (sub) & $Q$ (quotient) \\ \midrule
-(c7) & $X(+1)\otimes X(-1)$\quad$(2,2,1)$ & $\mathbf 1$\quad$(1,0,0)$ & $T_7$\quad$(1,2,1)$ \\
-(c6) & $X(+2)\otimes T_7(-1)$\quad$(3,4,3)$ & $X(-2)$\quad$(1,1,0)$ & $T_6$\quad$(2,3,3)$ \\
-(c5) & $X(+3)\otimes T_6(-1)$\quad$(5,8,6)$ & $T_7(-2)$\quad$(1,2,1)$ & $T_5$\quad$(4,6,5)$ \\
-(c4) & $X(+4)\otimes T_5(-1)$\quad$(10,15,11)$ & $T_6(-2)$\quad$(2,3,3)$ & $T_4$\quad$(8,12,8)$ \\
-(c1) & $X(+6)\otimes X(-6)$\quad$(2,2,1)$ & $X(+16)$\quad$(1,1,0)$ & $T_1$\quad$(1,1,1)$ \\
-(c3) & $T_1(+1)\otimes T_1(-1)$\quad$(3,4,3)$ & $\mathbf 1$\quad$(1,0,0)$ & $T_3$\quad$(2,4,3)$ \\
-(c2) & $X(+5)\otimes T_1(-3)$\quad$(2,3,2)$ & $X(-9)$\quad$(1,1,0)$ & $T_2$\quad$(1,2,2)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-Here $Y(u)$ denotes \code{Y.shift(u)}, i.e.\ $\D_Y(\zeta^{u/2}\lambda)$. For each step the code
-\begin{itemize}
-\item proves $\dim\Hom(S,Z)=1$ (\S\ref{sec:semi});
-\item certifies the short exact sequence (\S\ref{sec:ses});
-\item compares $\dim Q$ with the UV content of the table in \S6.2.
-\end{itemize}
-Finally it proves $\End(T_a)=\C$ for all eight nodes. By the homogeneity lemma, each row is the fusing relation for all $\lambda$.
-
-\paragraph{[D] Coupling data.} Comparisons with the paper are made through invariants, since a representation is only defined up to isomorphism.
-\begin{itemize}
-\item $\D_{1+2\sigma+\epsilon}$. Here $V_1$ and $V_\epsilon$ are one-dimensional, so $t_1,t_\epsilon$ have rank at most 1 and $\det t_1=\det t_\epsilon=0$. The traces of all words in a pair of $2\times2$ matrices are polynomials in $\tr t_1,\tr t_\epsilon,\tr t_1^2,\tr t_\epsilon^2,\tr t_1t_\epsilon$. With vanishing determinants, $\tr t^2=(\tr t)^2$, so $(\tr t_1,\tr t_\epsilon,\tr t_1t_\epsilon)$ determines $\D$. These three numbers are compared exactly in $\K$ with those of the paper's matrices.
-\item $\D_{1+\sigma+\epsilon}$. Here $t_1=1+a$ and $t_\epsilon=1/(2^{3/2}a)$, with $a=\sqrt{1+1/\sqrt2}=\sqrt2\cos\frac\pi8$.
-\item $\D_{1+2\sigma+2\epsilon}$ (new). The invariants $\mu_2=\tr t_1$, $c_{11}=\tr(t_1t_\epsilon)/\mu_2$, $c_{22}=\tr t_\epsilon-c_{11}$, $\kappa^2=c_{11}c_{22}-\det t_\epsilon$ are those of the normal form $t_1=\mu_2\,\mathrm{diag}(1,0)$, $t_\epsilon=\begin{pmatrix}c_{11}&-\kappa\\-\kappa&c_{22}\end{pmatrix}$. They are shown to equal the closed forms of the appendix, written via \eqref{constants}, by exact comparison in $\K$. In particular $\det t_\epsilon=\frac14$ and $\tr t_\epsilon=\cos\frac\pi{16}+\cos\frac{5\pi}{16}$.
-\item The spectra of $t_1,t_\epsilon$ for all eight defects are computed with \code{numpy} in double precision and checked to be real and non-negative to $10^{-9}$. This step is numerical.
-\item \code{--export DIR} writes the coupling matrices of the eight defects at $\lambda=1$ in the paper gauge, as JSON (entry $=(\sum_k\text{planes}[k]\,w^k)/\text{den}$, row-major) and as a Wolfram Language association. $\D_a(\lambda)$ is obtained by multiplying the arrows into $\sigma$ by $\lambda$.
-\end{itemize}
-
-\paragraph{[E] Mixed relations.} For each of the four reducible ratios, the code forms $Z=A\otimes B$ and determines which of the two predicted constituents embeds (\code{hom\_dim}). It certifies the short exact sequence and certifies an isomorphism between the predicted other constituent and the quotient.
-\begin{center}
-\begin{tabular}{@{}lllll@{}}
-\toprule
-ratio & relation & sub & $Z$ & quotient \\ \midrule
-$\zeta^{-7}$ & (Ising\_rel5) & $T_1(+12)$ & $(2,3,2)$ & $\cong T_7(-9)$ \\
-$\zeta^{+7}$ & (Ising\_rel6) & $T_7(+9)$ & $(2,3,2)$ & $\cong T_1(-12)$ \\
-$\zeta^{-4}$ & (c2) & $X(-9)$ & $(2,3,2)$ & $\cong T_2$ \\
-$\zeta^{+4}$ & mirror of (c2) & $T_2$ & $(2,3,2)$ & $\cong X(+9)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-Inverting the ratio exchanges sub and quotient: the extensions are non-split, in opposite directions. For the defect operators this is immaterial, by \eqref{additivity}.
-
-\paragraph{[F] The T-system by direct fusion.} For each node $a$ the code proceeds in four steps.
+\subsection{Irreducibility}
+\code{irreducible(Z)} certifies that $Z$ has no proper non-zero subrepresentation, if
 \begin{enumerate}
-\item Form $B=T_a(+1)\otimes T_a(-1)$.
-\item Find and certify $0\to\mathbf 1\to B\to Q\to0$.
-\item Form the product of the neighbours, $C=\bigotimes_{b\sim a}T_b$, in the order of \code{NBR\_ORDER}; for node 4 this is $(T_2\otimes T_3)\otimes T_5$.
-\item Find and certify an isomorphism $C\to Q$: with \code{find\_iso} if $\sum_vn_v\le30$, otherwise with \code{find\_iso\_cyclic}.
+\item[(i)] the loops $t_1,t_\epsilon$ of \eqref{loops} generate all of $\End(V_\sigma)$, and
+\item[(ii)] $h_{1\sigma},h_{\epsilon\sigma}$ are surjective and $h_{\sigma1},h_{\sigma\epsilon}$ are injective.
 \end{enumerate}
-By \eqref{additivity} and homogeneity this proves $T_a(u+1)T_a(u-1)=1+\prod_{b\sim a}T_b(u)$ for all $u$ and $\lambda$.
-\begin{center}
-\begin{tabular}{@{}cllll@{}}
-\toprule
-node & $B$ & $Q\cong C$ & method & time \\ \midrule
-8 & $(2,2,1)$ & $(1,2,1)$ & dense & $<0.1$\,s \\
-7 & $(6,8,6)$ & $(5,8,6)$ & dense & 0.2\,s \\
-1 & $(3,4,3)$ & $(2,4,3)$ & dense & $<0.1$\,s \\
-2 & $(9,12,8)$ & $(8,12,8)$ & dense & 0.7\,s \\
-6 & $(22,30,21)$ & $(21,30,21)$ & cyclic & 0.5\,s \\
-3 & $(29,40,28)$ & $(28,40,28)$ & cyclic & 0.8\,s \\
-5 & $(77,108,76)$ & $(76,108,76)$ & cyclic & 11\,s \\
-4 & $(272,384,272)$ & $(271,384,272)$ & cyclic & 490\,s \\
-\bottomrule
-\end{tabular}
-\end{center}
-At node 4 roughly 40\,s go into the short exact sequence of the 928-dimensional fused representation, and the rest into the cyclic isomorphism and its exact certification.
+Indeed, let $S\subseteq Z$ be a subrepresentation. By (i), $S_\sigma$ is $0$ or $V_\sigma$. If $S_\sigma=V_\sigma$, surjectivity in (ii) gives $S=Z$; if $S_\sigma=0$, injectivity gives $S_1=S_\epsilon=0$. The dimension of the algebra and the ranks are computed modulo one prime. They can only drop under reduction, so reaching the maximal values modulo $p$ proves them over $\K$.
 
-\paragraph{[G] The algebraic route.} \code{part\_G} works in $\Q[y_0,\dots,y_{15}]$ with $y_k=x(2k)$ and $x(u+32)=x(u)$, where $x(u)$ stands for $T_8(u)$.
+\section{Reproducibility and limitations}
 \begin{itemize}
-\item \emph{Definitions.} The polynomials $T_a(u)$ are defined by the constructing relations:
-\begin{equation}
-\begin{gathered}
-T_7(u)=x(u+1)x(u-1)-1\,,\qquad T_6(u)=x(u+2)T_7(u-1)-x(u-2)\,,\\
-T_5(u)=x(u+3)T_6(u-1)-T_7(u-2)\,,\qquad T_4(u)=x(u+4)T_5(u-1)-T_6(u-2)\,,\\
-T_1(u)=x(u+6)x(u-6)-x(u+16)\,,\qquad T_3(u)=T_1(u+1)T_1(u-1)-1\,,\\
-T_2(u)=x(u+5)T_1(u-3)-x(u-9)\,.
-\end{gathered}
-\end{equation}
-Nodes $8,6,4,1$ live at even $u$ and nodes $7,5,3,2$ at odd $u$, so only even arguments of $x$ occur.
-\item \emph{Gr\"obner basis.} The ideal $I$ is generated by the 16 shifts $c(2k)$ of the cubic,
-\begin{equation}
-\begin{aligned}
-c(u)={}&x(u-12)x(u)x(u+12)+x(u+16)+1\\
-&-x(u-12)x(u-10)-x(u+10)x(u+12)-x(u-6)x(u+6)\,.
-\end{aligned}
-\end{equation}
-Its Gr\"obner basis for degrevlex over $\Q$ is computed with FLINT's Buchberger algorithm, autoreduced and checked with \code{is\_groebner}: 74 elements in 0.24\,s.
-\item \emph{T-system relations.} With $n_a=T_a(u+1)T_a(u-1)-1-\prod_{b\sim a}T_b(u)$:
-\begin{itemize}
-\item $n_8,n_7,n_6,n_5,n_1$ vanish identically as polynomials. For $n_8$ and $n_1$ this is the definition of $T_7$ and $T_3$; for $n_7,n_6,n_5$ it is the Desnanot--Jacobi identity for the continuants.
-\item $n_2,n_3\in I$, shown by a vanishing normal form.
-\item $n_4\notin I$, but $g\,n_4\in I$ with $g=x(-2)^2+x(-2)+1$.
-\end{itemize}
-\item \emph{Invertibility of $g$.} At $\lambda=0$, $g=4+3\sigma+\epsilon$ in the Ising fusion ring, with inverse $(11-9\sigma+4\epsilon)/21$. So $g$ is invertible near $\lambda=0$, $n_4=0$ there, and everywhere by analyticity.
-\item \emph{Exceptional points.} The points $y_{\rm even}=-1-\omega$, $y_{\rm odd}=\omega$ with $\omega^2+\omega+1=0$ solve the cubic while $n_4=-\frac32-\frac{\sqrt3}2i\neq0$. This shows that $n_4\notin I$ is not an artefact; note that $g=0$ there. This step uses floating-point evaluation.
-\item \emph{(T-rel5) is the cubic.} The last check is the polynomial identity $c(0)=x(-12)T_1(6)-T_1(0)-T_7(11)$, i.e.\ (T-rel5) at $u-12$ is the cubic. It uses $x(22)=x(-10)$.
-\end{itemize}
-
-\paragraph{[H] Generic T-system solutions (numerical).} Random complex initial data are drawn on the two parity classes (seed 7), and $T_a(u+1)=(1+\prod_bT_b(u))/T_a(u-1)$ is iterated to $u=160$. The following are checked at $u\in[80,112)$ to relative accuracy $10^{-10}$:
-\begin{itemize}
-\item period 32;
-\item (Ising\_rel4), (Ising\_rel4b), (Ising\_rel5), (Ising\_rel6);
-\item (c6), (c5), (c4), (c2);
-\item the cubic.
-\end{itemize}
-The constant solution $(T_1,\dots,T_8)=(0,1,-1,0,1,0,-1,0)$ solves the T-system but violates (T-rel5) and the cubic (exact integer check). The converse implication therefore needs genericity.
-
-\paragraph{[I] UV data.} At $\lambda=0$ the defect operators become elements of the Ising fusion ring. Elements $a+s\sigma+e\epsilon$ are multiplied with $\sigma^2=1+\epsilon$, $\sigma\epsilon=\sigma$, $\epsilon^2=1$.
-\begin{itemize}
-\item The polynomials above reproduce the UV contents $X_a$, and $X_a^2=1+\prod_{b\sim a}X_b$ holds at all eight nodes (exact).
-\item Evaluated with the three characters $(\sigma,\epsilon)\mapsto(\sqrt2,1),(-\sqrt2,1),(0,-1)$ (vacuum, $\epsilon$- and $\sigma$-sectors), they give the three constant solutions of the T-system.
-\end{itemize}
-
-\paragraph{[J] Masses (numerical).} The code computes the Perron--Frobenius eigenvector of the $E_8$ incidence matrix $I_{ab}$, normalised by $m_8=1$, since node 8 carries $m_1$.
-\begin{itemize}
-\item The eigenvalue is $2\cos\frac\pi{30}$ and is non-degenerate.
-\item The components agree with Zamolodchikov's closed forms to $10^{-12}$.
-\end{itemize}
-With $\D_{X_a}(\lambda)\sim\D_{\ir,a}e^{-Rf_a\lambda^{8/15}}$, a unit shift of $u$ multiplies $\lambda^{8/15}$ by $e^{i\pi/30}$. The product $\prod_bT_b(u)$ dominates the 1 in the T-system if and only if $\mathrm{Re}\big(2\cos\frac\pi{30}\,m_ae^{i\pi u/30}\big)>0$, i.e.\ $|u|<15$, i.e.\ $|\arg\lambda|<\frac{15\pi}{16}$. This is checked for $|u|\le14$, together with vanishing at $u=15$.
-
-\paragraph{[K] Fusing angles (numerical).} Each constructing relation has the form $T_a(u+s)T_b(u-r)=T_d(u+v)+T_c(u)$, with $T_0\equiv1$ for the vacuum. The code checks two things for each.
-\begin{itemize}
-\item \emph{First channel.} The mass triangle $m_ae^{i\pi s/30}+m_be^{-i\pi r/30}=m_c$, with fusing angle $U=(s+r)\pi/30$.
-\item \emph{Second channel.} Shifting the first argument by a full turn, $s\to s-32$, leaves the defect operator invariant but moves the asymptotic expansion to another sheet. The check is $m_ae^{i\pi(s-32)/30}+m_be^{-i\pi r/30}=m_de^{i\pi v/30}$, i.e.\ the second term at angle $(32-s-r)\pi/30$; the vacuum corresponds to angle $\pi$.
-\end{itemize}
-The parameters $(a,s,b,r,c,d,v)$ of the eight relations, including (Ising\_rel6), are listed in \code{part\_K}. Finally, a brute-force scan over all integer angles $S\le30$ finds every triangle $e^{i\pi s/30}+m_be^{-i\pi(S-s)/30}\in\{m_c\}$ for $b=1$ and $b=2$. It returns exactly
-\begin{itemize}
-\item the poles of $S_{11}$ at $U=2,12,20$ (into $m_3,m_2,m_1$);
-\item the poles of $S_{12}$ at $U=8,14,18,24$ (into $m_4,m_3,m_2,m_1$).
-\end{itemize}
-The latter correspond to $\nu/\mu=\zeta^{-4},\zeta^{-7},\zeta^{-9},\zeta^{-12}$.
-
-\paragraph{[L] Frieze (exact).} Table \code{TABLE\_TK} contains the multiplicities $t_k[n]$, $0\le n\le15$, of the table in \S6.3, extended by $t_k[31-n]=t_k[n]$.
-\begin{itemize}
-\item The mesh rule $t_k[n+1]t_k[n-1]=1+\prod_{l\sim k}t_l[n]$ holds for all $k$ and all 32 sectors (cyclically).
-\item The recursion $t_k[n+1]=(1+\prod_{l\sim k}t_l[n])/t_k[n-1]$ from the seed $t_k[-1]=t_k[0]=1$ is integral at every step.
-\item The frieze it generates is symmetric and reproduces the table.
-\end{itemize}
-
-%=====================================================================
-\section{Running the code}
-%=====================================================================
-\begin{verbatim}
-python3 ising_e8.py                 # all checks
-python3 ising_e8.py --skip-node4    # without the 928-dimensional direct check
-python3 ising_e8.py --export DIR    # also write the coupling matrices
-\end{verbatim}
-Each statement produces one \code{PASS}/\code{FAIL} line, and the exit status is non-zero if anything fails. All randomness is seeded (\code{numpy} generator seed 1 in the cyclic method, \code{random} seed 7 in [H]), and the prime lists are deterministic, so runs are reproducible. The full reference run took 504\,s, of which 490\,s at node 4 in [F]; without node 4 the run takes about 15\,s. \code{e8\_report.txt} is the output of a full run.
-
-\paragraph{Limitations.}
-\begin{itemize}
-\item \emph{Bad primes.} If a prime is ``bad'' at some root, the code raises an exception rather than discarding the prime. A bad prime is one that divides a denominator, or at which the Hom dimension jumps above 1, or at which the normalisation coordinate vanishes. This never happens for the fixed prime lists.
-\item \emph{Numerical checks.} The floating-point checks in Table~\ref{tab:status} compare algebraic numbers numerically. They could be made exact in $\Q(\omega)$, $\Q(\sqrt2)$ or $\Q(\cos\frac\pi{30})$ if desired.
+\item \emph{Reproducibility.} The prime lists are deterministic and the random generator of the cyclic method has a fixed seed, so runs are reproducible.
+\item \emph{Bad primes.} If a prime is ``bad'' at some root, the code raises an exception rather than discarding the prime. A bad prime is one that divides a denominator, or at which the Hom dimension jumps above 1, or at which the normalisation coordinate vanishes. This does not happen for the fixed prime lists.
+\item \emph{Numerical checks.} Some statements compare algebraic numbers in floating point, for instance the masses, the fusing angles and the loop spectra. Their cards on the website say so.
 \end{itemize}
 
 \end{document}

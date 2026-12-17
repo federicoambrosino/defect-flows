@@ -6,7 +6,6 @@ interval bounds for signs and numerical illustrations.
 """
 from collections import OrderedDict
 from fractions import Fraction as Fr
-import math
 import flint
 
 from . import deligne as DL

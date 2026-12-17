@@ -129,13 +129,3 @@ def mat_latex(M, max_rows=8, max_cols=8):
     if M.m == 1 and M.n == 1: return felem_latex(M.entry(0, 0))
     rows = [" & ".join(felem_latex(M.entry(i, j)) for j in range(M.n)) for i in range(M.m)]
     return r"{\def\arraystretch{1.45}\begin{pmatrix}" + r" \\ ".join(rows) + r"\end{pmatrix}}"
-
-def coupling_latex(u):
-    """the coupling e^{i pi u/20} lambda, u modulo 40"""
-    u = ((u + 19) % 40) - 19                     # (-20, 20]
-    if u == 0: return r"\lambda"
-    if u == 20: return r"-\lambda"
-    sg = ""
-    if u > 10: u, sg = u - 20, "-"
-    elif u <= -10: u, sg = u + 20, "-"
-    return sg + _phase(u) + r"\lambda"

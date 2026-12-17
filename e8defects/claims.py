@@ -15,11 +15,10 @@ import numpy as np
 import flint
 
 from .arith import QW, QMat, ONE, ZETA, SQRT2
-from .quiver import Rep, ARROWS, VNAME, fuse, fuse_all, fundamental, unit, channels_latex, content_latex
-from .morphisms import find_ses, find_iso, find_isomorphism, hom_dim, verify_identity, verify_iso
-from .pretty import qw_latex, mat_latex, defect_latex, coupling_latex
-from .e8 import (NBR, NBR_ORDER, CONTENT, MASS_INDEX, MASS_CLOSED, PARITY, E8_EDGES,
-                 masses, fusing_angle_ok)
+from .quiver import ARROWS, VNAME, fuse, fuse_all, fundamental, unit, channels_latex, content_latex
+from .morphisms import find_ses, find_iso, find_isomorphism, hom_dim, verify_iso
+from .pretty import qw_latex, mat_latex, defect_latex
+from .e8 import (NBR, NBR_ORDER, CONTENT, MASS_INDEX, MASS_CLOSED, PARITY, masses)
 from .report import Report
 
 if not __debug__:
@@ -669,7 +668,6 @@ def angles(ctx, out):
     rels = [(r"\eqref{eq:c7}", 8, 1, 8, 1, 7, 0, 0), (r"\eqref{eq:c6}", 8, 2, 7, 1, 6, 8, -2), (r"\eqref{eq:c5}", 8, 3, 6, 1, 5, 7, -2),
             (r"\eqref{eq:c4}", 8, 4, 5, 1, 4, 6, -2), (r"\eqref{eq:c1}", 8, 6, 8, 6, 1, 8, -16), (r"\eqref{eq:c3}", 1, 1, 1, 1, 3, 0, 0),
             (r"\eqref{eq:c2}", 8, 5, 1, 3, 2, 8, -9), (r"\eqref{Ising_rel6}", 8, 12, 1, 6, 1, 7, -11)]
-    rows = []
     for name, a, s, b, r, c, d, v in rels:
         z1 = m[a] * cmath.exp(1j * st * s) + m[b] * cmath.exp(-1j * st * r)
         z2 = m[a] * cmath.exp(1j * st * (s - 32)) + m[b] * cmath.exp(-1j * st * r)

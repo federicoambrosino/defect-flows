@@ -281,7 +281,6 @@ def scan(p, q, out):
 # ----------------------------------------------------------------------------------------------
 def generic(M, out):
     import math, flint
-    from .a22 import gen as GN
     from .a22.gen import Ring, unit, X3 as GX3, fuse as gfuse, hom_space, nm, Zp, normalize_embedding, sub_and_quotient, \
         normalize_with, mmul, mzeros, miszero, RF, _pivots_rows
     from .a22.recon import reconstruct, primes
@@ -504,7 +503,7 @@ def closed_block(p, q, out):
     out.text(r"<b>The chain</b> in this model, relation by relation:")
 
 def paper_cubic():
-    """(6.10): D(z^-6)D(1)D(z^6) + D(-1) + 1 = D(z^-6)D(z^-5) + D(z^5)D(z^6) + D(z^-3)D(z^3), z = e^{i pi/8}; M(3,4), 4q = 16"""
+    """Ising_rel_cubic: D(z^-6)D(1)D(z^6) + D(-1) + 1 = D(z^-6)D(z^-5) + D(z^5)D(z^6) + D(z^-3)D(z^3), z = e^{i pi/8}; M(3,4), 4q = 16"""
     n = 16
     def m(*ks, J=0):
         e = [0] * (n + 1)
@@ -514,7 +513,7 @@ def paper_cubic():
     return P
 
 def paper_quartic():
-    """(7.31) with d_j = x_{2j}: M(4,5), 4q = 20"""
+    """eq:TIMq2 with d_j = x_{2j}: M(4,5), 4q = 20"""
     n = 20
     def m(*js, J=0):
         e = [0] * (n + 1)

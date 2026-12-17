@@ -81,9 +81,9 @@ The paper snapshot has its own SHA-256. Auxiliary explorer and plot files are se
 | 4. The algebraic route | Gröbner basis of the cubic relation; $n_2,n_3\in I$; $g\,n_4\in I$; the invertibility of $g$; exceptional points; UV contents; generic T-system solutions |
 | 5. Masses and fusing angles | Perron–Frobenius masses and the wedge; both channels of every constructing relation; the eight Coxeter orbits of the roots, with a picture of the Coxeter plane and the two sums of roots behind each relation; the poles of $S_{11}$ and $S_{12}$ |
 | 6. Frieze | the table of subleading multiplicities: the mesh rule, and its regeneration from a seed of 1's |
-| Guide: using the code | a tutorial in nine steps with editable cells that run in the browser: defects and $\mathbb Q(w)$, fusion, exact sequences ((c7) and (c4) step by step), isomorphisms, certification, upper bounds and irreducibility, the explorer, the Gröbner route, working with the repository. The cells live in `guide/guide.md` and are run by the tests |
 | 7. Sub-leading towers in 3d | the exponents $b=b_1(i,n,k)$ of the sub-leading expansion (`Ising_sub_exp2` in `sec:E8_2`), i.e. the asymptotic towers in the 32 sectors, computed exactly as Laurent polynomials in the seed; the 170 towers of $\mathcal D_{1+\sigma}$ (blue, red and 168 sub-leading), their windows and the Stokes rule at every switching; an interactive 3d plot of $\theta\mapsto(\theta,\mathrm{Im}\,\mathcal E_b,\mathrm{Re}\,\mathcal E_b)$, $\mathcal E_b=\frac{f}{|f_k|}b\,e^{8i\theta/15}$ the free energy density of the term in units of $|f_k|$, for all eight defects (170 towers at node 8, 164,524 at node 4; the large sets are in `site/e8/towers/`, loaded when selected), with the projections onto the eye $(\theta,\mathrm{Im}\,\mathcal E)$, the suppression $(\theta,\mathrm{Re}\,\mathcal E)$ and the view along $\theta$ |
 | 8. Reducible products and the explorer | for a pair of nodes, the code scans $T_a(\Delta)T_b(0)$ over $\Delta\in\mathbb Z/32$ (details below) |
+| Guide: using the code | a tutorial in nine steps with editable cells that run in the browser: defects and $\mathbb Q(w)$, fusion, exact sequences ((c7) and (c4) step by step), isomorphisms, certification, upper bounds and irreducibility, the explorer, the Gröbner route, working with the repository. The cells live in `guide/guide.md` and are run by the tests |
 
 The explorer in section 8 works as follows:
 
@@ -160,15 +160,7 @@ dimensions, arrow equations and full rank at each vertex.
 - **Prime size.** Natively the primes have 62 bits. In WebAssembly python-flint only accepts moduli below
   $2^{32}$, so the browser uses 31-bit primes. The proofs are the same; only the number of primes changes.
 
-`docs/code-walkthrough.pdf` describes the algorithms in detail. It was written for the earlier
-ancillary scripts, which map onto this package as follows:
-
-| earlier script | this package |
-|---|---|
-| `e8core.py` | `arith.py` |
-| `e8quiver.py` | `quiver.py` |
-| `e8modular.py` | `morphisms.py` |
-| `ising_e8.py` [A]–[L] | `claims.py` |
+`docs/code-walkthrough.pdf` describes these algorithms in detail, with proofs.
 
 The outlook scan of $X(t\lambda)X(\lambda)$ uses the two middle loops $L=h_{10}h_{01}$ and
 $M=h_{12}h_{21}$ of the $(2,2,1)$ product. Over $\mathbb C$ reducibility is equivalent to
@@ -201,35 +193,40 @@ e8defects/           the E8 library
   guidefile.py, report.py, runner.py   guide parser, structured output, entry points for the CLI and the browser
 e7defects/           the E7 library
   cyclo.py           exact matrices over Q(zeta_40) (flint planes), multimodular reconstruction
-  gquiver.py         quiver representations, rotations, fusion (4.10) for a braided fusion category
+  gquiver.py         quiver representations, rotations, fusion (label `fusion_couplings`) for a braided fusion category
   tim.py             tricritical Ising = Ising_7 x Fib in a cyclotomic gauge; D_sigma, D_{1+eps}, J
   gmorph.py          Hom spaces mod p, certified exact sequences, dense and cyclic-vector isomorphisms
   e7.py              E7 Dynkin data, UV contents, twists, masses
   towers.py          the twisted T-system for the exponents and IR defects in the 20 sectors (Z[e^{i pi/18}], both sectors J = +-1)
   coxeter.py         the picture of the 126 roots in the Coxeter plane, on the card (orbits)
   claims.py, pretty.py, report.py, runner.py
-outlook/             the outlook page: deligne.py (exceptional series, D-series invariants, magic chart), cluster.py
+outlook/             the three outlook pages: deligne.py (exceptional series, D-series invariants, magic chart), cluster.py
                      (friezes, triangulations, cluster algebras with principal coefficients, F-polynomials), claims.py,
                      a22runs.py (the A2(2) checks) and a22/ (the (1,s) row of M(p,q) at A, quiver fusion, certified
                      exact sequences, MeatAxe, generic-A rational reconstruction)
 paper/               the link to the paper: labels.json (from the paper's .tex and .aux), extract_labels.py,
-                     refs.py (\eqref/\ref resolution), coverage.py and coverage.json (paper -> code)
-run_all.py           command-line runner for both packages
-build_site.py        builds site/ (landing page, e8/, e7/) from claims + recorded/ + web/
+                     refs.py (\eqref/\ref resolution), coverage.py and coverage.json (paper -> code),
+                     codechecks.py (the links from the paper to the website)
+run_all.py           command-line runner for the three packages
+build_site.py        builds site/ from the claims, recorded/, paper/labels.json and web/
 guide/guide.md       the E8 guide: text and runnable cells (parsed by e8defects/guidefile.py)
-web/                 shared page template, style, app script, Pyodide worker; landing page template
+web/                 shared page template, style, app script, Pyodide worker; landing page and cards of the outlook pages
 recorded/e8/         E8 recorded outputs (results.json), explorer scans (explorer.json), tower data (towers.json)
 recorded/e7/         E7 recorded outputs (results.json)
+recorded/outlook/    outlook recorded outputs (results.json)
 recorded/pages.json  claim counts shown on the landing page
 data/e8/, data/e7/   coupling matrices of the defects at lambda = 1 (JSON; E8 also Wolfram Language)
-site/                the built website: index.html, e8/ (+ data/, docs/), e7/ (+ data/)
-docs/                E8 code walkthrough (PDF and LaTeX)
-tests/               pytest wrapper around the fast checks of both packages, the guide and the explorer
+site/                the built website: one folder per page; e8/ and e7/ also hold copies of data/ and the large tower plots,
+                     e8/ also the walkthrough. Generated by build_site.py, do not edit by hand
+docs/                certificates.md (derivations, scope and limitations), code-walkthrough (the E8 algorithms, PDF and LaTeX)
+tests/               the fast checks of all packages, the guide and the explorer; independent tests of the fusion rules,
+                     the Laurent identities and the certificates; references to the paper
 .github/workflows/   CI: checks on every push; site deployment to GitHub Pages
 ```
 
-The two packages are independent (each page loads only its own package into the browser). `report.py`,
-`runner.py` and the morphism search are near-duplicates and could later move into a shared package.
+The three packages are independent, because each page loads only its own package into the browser. `report.py`,
+`runner.py` and the morphism search are therefore similar in each of them, and `gquiver.py` is the same file in
+`e7defects/` and `outlook/a22/`.
 
 ## Adding a statement
 
@@ -245,7 +242,7 @@ def myid(ctx, out):
 
 The page picks the new card up at the next `build_site.py`, with its statement, code and recorded output.
 
-The same works in `e7defects/claims.py`.
+The same works in `e7defects/claims.py` and `outlook/claims.py`.
 
 ## Publishing
 
@@ -254,4 +251,12 @@ The same works in `e7defects/claims.py`.
    `checks.yml` runs the fast checks on every push.
 3. The E8 node-4 check runs on demand (*Run workflow*) or weekly.
 
-Licence: to be agreed by the authors.
+## Citing
+
+See [CITATION.cff](CITATION.cff): please cite the paper, and the repository if you use the code or data.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The texts, figures and data are under
+[CC BY 4.0](LICENSE-CC-BY-4.0.md), which also lists what it covers. Equations quoted from the paper
+(`paper/labels.json`) remain under the terms of the paper.

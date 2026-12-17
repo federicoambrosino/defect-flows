@@ -2,7 +2,7 @@
 runner.py -- entry points used by the command line (run_all.py) and by the web page (Pyodide).
 """
 import json, sys, time, traceback, platform
-from .claims import CLAIMS, SECTIONS, Context
+from .claims import CLAIMS, Context
 from .report import Report
 from .arith import MODULUS_BITS
 
@@ -41,7 +41,7 @@ def run_claim_json(cid):
 
 def explore(a, b, delta=None, echo=True):
     """decompose T_a(delta) T_b(0), or scan all delta if delta is None."""
-    from .explore import decompose, scan, Decomposer
+    from .explore import decompose, scan
     ctx = context()
     def progress(r):
         if not echo: return

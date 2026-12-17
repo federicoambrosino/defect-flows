@@ -14,7 +14,7 @@ The size of the primes adapts to the platform: 62-bit primes where python-flint 
 moduli, 31-bit primes in WebAssembly (Pyodide), where C longs have 32 bits.
 """
 from fractions import Fraction
-import math, random
+import math
 import numpy as np
 import flint
 
@@ -222,10 +222,6 @@ class QMat:
     def to_json(self):
         return {"rows": self.m, "cols": self.n, "den": str(self.den),
                 "planes": [[str(int(x)) for x in P.entries()] for P in self.planes]}
-    @staticmethod
-    def from_json(d):
-        m, n = d["rows"], d["cols"]
-        return QMat([flint.fmpz_mat(m, n, [int(x) for x in pl]) for pl in d["planes"]], int(d["den"]))
 
 def qkron(A, B):
     """exact Kronecker product of QMats."""
@@ -344,7 +340,6 @@ def reconstruct_qmat(coeff_by_prime):
 # ----------------------------------------------------------------------------
 # modular linear algebra helpers (python-flint nmod_mat)
 # ----------------------------------------------------------------------------
-def nm_zeros(m, n, p): return flint.nmod_mat(m, n, p)
 def nm_eye(n, p): return flint.nmod_mat(n, n, [1 if i == j else 0 for i in range(n) for j in range(n)], p)
 
 def nm_kron(A, B, p):

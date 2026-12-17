@@ -17,7 +17,6 @@ import flint
 
 def _cyclotomic(n):
     """integer coefficients (low to high) of the n-th cyclotomic polynomial"""
-    x = flint.fmpz_poly([0, 1])
     return [int(c) for c in flint.fmpz_poly.cyclotomic(n).coeffs()]
 
 def _max_modulus_bits():

@@ -27,7 +27,7 @@ print("is real:", c.is_real(), "  inverse exists:", (c * c.inv()) == QW(1))
 
 ## Fusion
 
-`fuse(A, B)` is the representation of $\mathcal D_A\mathcal D_B$, eq. (4.10) in the unitary gauge. Its spaces are $V_u=\bigoplus_{(c,d):N_{cd}^u=1}V'_c\otimes V''_d$, with the product basis shown as labels $x\otimes y$. Below: $\mathcal D_{1+\sigma}(\zeta^{1/2}\lambda)\mathcal D_{1+\sigma}(\zeta^{-1/2}\lambda)$, the left-hand side of (c7).
+`fuse(A, B)` is the representation of $\mathcal D_A\mathcal D_B$, eq. \eqref{fusion_couplings} in the unitary gauge. Its spaces are $V_u=\bigoplus_{(c,d):N_{cd}^u=1}V'_c\otimes V''_d$, with the product basis shown as labels $x\otimes y$. Below: $\mathcal D_{1+\sigma}(\zeta^{1/2}\lambda)\mathcal D_{1+\sigma}(\zeta^{-1/2}\lambda)$, the left-hand side of (c7).
 
 ```python
 from e8defects.quiver import fundamental, fuse, channels_latex

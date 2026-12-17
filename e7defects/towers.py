@@ -1,8 +1,8 @@
 """
 towers.py -- sub-leading asymptotics of the seven defects: exact exponents and IR defects in the 20 sectors.
 
-Notation as in §7 (eq. E7-leading, where T_a ~ D_{IR,a} exp(f_a lambda^{10/9}) with f_a > 0), extended to the sub-leading
-terms in the way §6.3 does for E8.  A step u -> u+1 of T_a(u) rotates every coupling by e^{i pi/20}: it moves one sector
+Notation as in sec:E7 (eq:E7-leading, where T_a ~ D_{IR,a} exp(f_a lambda^{10/9}) with f_a > 0), extended to the sub-leading
+terms in the way sec:E8_2 does for E8.  A step u -> u+1 of T_a(u) rotates every coupling by e^{i pi/20}: it moves one sector
 n pi/20 < theta < (n+1) pi/20 of theta = arg lambda (lambda the coupling of D_sigma) and multiplies lambda^{10/9} by
 omega = e^{i pi/18}.  In sector n
 
@@ -60,7 +60,6 @@ def zmul(a, b):
     return zred(p)
 
 def zadd(a, b): return tuple(x + y for x, y in zip(a, b))
-def zsub(a, b): return tuple(x - y for x, y in zip(a, b))
 def wpow(k): k %= 2 * H; return zred([0] * k + [1])
 ZERO, ONE = (0,) * DEG, wpow(0)
 W = wpow(-NSECT)                                                   # w = e^{-10 pi i/9}: lambda -> e^{-i pi} lambda

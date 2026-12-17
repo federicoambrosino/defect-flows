@@ -1,6 +1,6 @@
 """
 gquiver.py -- quiver representations for a general multiplicity-free braided fusion category and
-perturbing label P, and their fusion (eq. (4.10) of the paper).
+perturbing label P, and their fusion (label fusion_couplings of the paper).
 
 A Category provides: labels (index 0 = unit), N(a,b,c), F(a,b,c,d,e,f) and Rratio(d2,c,u,d,v)
 = R^{d2 c}_u / R^{d c}_v (elements of a cyclotomic field), the perturbing label P and the field.

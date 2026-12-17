@@ -183,7 +183,6 @@ def belt(q, cls, nmax=None):
     x = {s: L.var(s - 1) for s in range(1, N + 1)}
     at = dict(nseed)                                                            # current n of node s
     X = {(s, nseed[s]): x[s] for s in range(1, N + 1)}
-    order = sorted(first) + sorted(set(nseed) - first)
     while min(at.values()) < nmax - 1:
         for group in (sorted(first), sorted(set(nseed) - first)):
             for k in group:
@@ -334,11 +333,6 @@ def rates(q, s):
 
 def rate(b, theta, q):
     return (b * cmath.exp(1j * q / (2 * (q - 2)) * theta)).real
-
-def leading(q, per, theta):
-    """the largest rate among the exponentials per[n] of the sector containing theta"""
-    n = min(int(theta / (2 * math.pi / q)), q - 1)
-    return max(rate(b, theta, q) for b in per[n])
 
 
 # the tower colours of the E8 and E7 pages (web/app.js): blue and red the two leading exponentials, a palette for the

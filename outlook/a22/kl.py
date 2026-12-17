@@ -1,7 +1,5 @@
 """Kauffman-Lins recoupling data for the (1,s) row: labels a = s-1 (twice the spin), parameter A.
 All quantities are rational functions of A; evaluated in any field supplied via `one` (scalar 1) and A."""
-from functools import lru_cache
-import itertools
 
 def _pow(x, n, one):
     r = one
@@ -12,7 +10,7 @@ class KL:
     def __init__(self, A, one, level=None):
         self.A, self.one, self.level = A, one, level
         self.Ainv = one / A
-        self._qi = {}; self._fact = {}; self._6j = {}; self._th = {}
+        self._qi = {}; self._fact = {}; self._6j = {}
     def qint(self, n):
         """[n] = (A^{2n} - A^{-2n})/(A^2 - A^{-2})"""
         if n not in self._qi:

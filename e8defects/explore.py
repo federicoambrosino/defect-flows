@@ -15,7 +15,7 @@ For Z = T_a(Delta) (x) T_b(0) the procedure is
 Every relation that is printed has been certified exactly; the search steps only propose candidates.
 """
 import itertools, time
-from .quiver import Rep, ARROWS, fuse, fuse_all, unit, eps_defect, content_latex
+from .quiver import ARROWS, fuse, fuse_all, unit, eps_defect, content_latex
 from .morphisms import (find_ses, find_onto, find_isomorphism, irreducible, hom_basis,
                         vec_to_maps, charpoly_sigma, shift_poly, roots, SEARCH_PRIMES)
 from .pretty import defect_latex, shift_rep

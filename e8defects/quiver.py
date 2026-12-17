@@ -10,7 +10,7 @@ stored as exact QMat with rows = target and columns = source.
 Fusion uses the unitary gauge of the Ising category,
     F^{sss}_s = (1/sqrt2)[[1,1],[1,-1]] (channels 1, eps),  F^{ese}_s = F^{ses}_e = -1, others 1,
     R^{ss}_1 = zeta^{-1}, R^{ss}_e = zeta^3, R^{se}_s = R^{es}_s = -i, R^{ee}_1 = -1,
-and the fusion rule (eq. (4.10) of the paper in this gauge)
+and the fusion rule (label fusion_couplings of the paper, in this gauge)
     f_{uv}|_{(c,d)->(c',d')} = delta_{dd'} F^{s c d}_u[c',v] h^A_{c'c} (x) 1
                               + delta_{cc'} R^{d'c}_u / R^{dc}_v  F^{s d c}_u[d',v] 1 (x) h^B_{d'd} .
 The paper's conventions differ from this gauge by h_{sigma eps} -> h_{sigma eps}/2 on every object
@@ -20,7 +20,7 @@ Every representation carries basis labels (LaTeX strings), so that one can alway
 of which fused space a basis vector of a defect comes from.
 """
 from fractions import Fraction
-from .arith import QW, QMat, qkron, qblock, ONE, ZETA, SQRT2, I_, NW
+from .arith import QW, QMat, qkron, qblock, ONE, SQRT2, I_
 
 ARROWS = [(0, 1), (1, 0), (1, 2), (2, 1)]
 VNAME = {0: "1", 1: r"\sigma", 2: r"\epsilon"}
@@ -93,9 +93,6 @@ class Rep:
     def to_paper_gauge(self):
         h = dict(self.h); h[(1, 2)] = self.h[(1, 2)].scale(Fraction(1, 2))
         return Rep(self.dims, h, self.name, self.labels)
-    def from_paper_gauge(self):
-        h = dict(self.h); h[(1, 2)] = self.h[(1, 2)].scale(2)
-        return Rep(self.dims, h, self.name, self.labels)
     def dual(self):
         """dual representation: V_v^*, with h*_{ba} = (h_{ab})^T.  Sub-objects of X* <-> quotients of X."""
         h = {(b, a): self.h[(a, b)].T() for (a, b) in ARROWS}
@@ -148,8 +145,8 @@ def fuse(A, B, name=None):
     arrows = {}
     for (u, v) in ARROWS:
         blocks = {}
-        for J, (c, d, szs) in enumerate(ch[v]):
-            for I, (c2, d2, szt) in enumerate(ch[u]):
+        for J, (c, d, _) in enumerate(ch[v]):
+            for I, (c2, d2, _) in enumerate(ch[u]):
                 terms = []
                 # first term: arrow on the first factor, d' = d
                 if d2 == d and (c2, c) in A.h and A.dims[c2] and A.dims[c]:

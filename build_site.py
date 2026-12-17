@@ -21,7 +21,7 @@ Each page is a single self-contained HTML file (plus data/ and docs/): the Pytho
 recorded outputs are embedded, and KaTeX, Pyodide and plotly are loaded from a CDN.  The pages work from a web server
 (e.g. GitHub Pages) and when opened directly from disk; they link to each other with relative links.
 """
-import argparse, re, datetime, html as _html, inspect, json, os, re, shutil, sys, textwrap, time
+import argparse, datetime, html as _html, inspect, json, os, re, shutil, sys, textwrap, time
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
@@ -454,9 +454,7 @@ def build_e8(args, out_dir):
           <a href="../paper/index.html">paper → code</a> page goes the other way.</p>
 ''' + method_box("Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra "
                  "modulo primes $p\\equiv1$ mod 32, at the 16 roots of $x^{16}+1$, and lifted to exact matrices over $\\mathbb Q(e^{i\\pi/16})$.", note) + '''
-        <p class="intro">The method is described in detail in <a href="docs/code-walkthrough.pdf">docs/code-walkthrough.pdf</a>. It was written for
-          earlier scripts, so its commands no longer apply: <code>e8core.py</code> is now <code>arith.py</code>, <code>e8quiver.py</code> is
-          <code>quiver.py</code>, <code>e8modular.py</code> is <code>morphisms.py</code> and <code>ising_e8.py</code> is <code>claims.py</code>. Nodes are labelled
+        <p class="intro">The method is described in detail in <a href="docs/code-walkthrough.pdf">docs/code-walkthrough.pdf</a>. Nodes are labelled
           as in Bourbaki: the fundamental defect $\\mathcal D_{1+\\sigma}$ sits at node 8 and carries the lightest mass $m_1$.</p>''',
         "guide_intro": '''      <h2>Guide: using the code</h2>
       <p class="intro">A tutorial through the library, following §\\ref{sec:E8_1}. Every cell is editable and runs in your browser
@@ -592,7 +590,7 @@ def build_e7(args, out_dir):
         <p class="intro">Nodes are labelled as in Bourbaki: $\\mathcal D_\\sigma$ sits at node 7 and carries the lightest mass $m_1$.
           Nodes $2,5,7$ (red) live on $\\{\\sigma,\\sigma'\\}$ and carry the twist $n_a=1$; nodes $1,3,4,6$ live on the chain
           $1-\\epsilon-\\epsilon'-\\epsilon''$. The method is the same as for $E_8$; see the
-          <a href="../e8/docs/code-walkthrough.pdf">code walkthrough</a> of the $E_8$ page, which was written for earlier scripts.</p>''',
+          <a href="../e8/docs/code-walkthrough.pdf">code walkthrough</a> of the $E_8$ page.</p>''',
         "build_info": (f"Built {data['meta']['built']} from e7defects; {nrec} of {len(claims)} checks recorded ({note}). "
                        "Python in the browser: Pyodide (WebAssembly) with numpy and python-flint; 3d plot: plotly.js."),
     }

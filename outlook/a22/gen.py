@@ -9,7 +9,6 @@ F^{abc}_d[e,f] = {a b f; c d e}_KL, R^{ab}_c = (-1)^{(a+b-c)/2} A^{(c(c+2)-a(a+2
 A representation is (dims, {(t, s): matrix}) on the arrows s -> t = s +- 1 of the (1,2) field; rotating
 lambda -> c lambda multiplies the up-arrows (t = s + 1) by c.
 """
-import sys, os, math, random
 import flint
 from .kl import KL
 
@@ -76,17 +75,8 @@ class RF:
     def ev(self, a):
         """value at a rational/integer point (fmpq)"""
         return self.n(a) / self.d(a)
-    def evp(self, a, p):
-        n = _modp(self.n, p); d = _modp(self.d, p)
-        dv = d(a)
-        if int(dv) == 0: raise ZeroDivisionError("pole")
-        return int(n(a)) * pow(int(dv), -1, p) % p
     def deg(self): return max(self.n.degree(), 0), self.d.degree()
     def __repr__(self): return f"({self.n})/({self.d})"
-
-def _modp(P, p):
-    c = P.coeffs()
-    return flint.nmod_poly([int(x.p) * pow(int(x.q), -1, p) % p for x in c] if c else [0], p)
 
 # ----------------------------------------------------------------------------------------------
 # matrices (lists of rows of scalars, or nmod_mat for Zp); generic helpers
@@ -312,7 +302,7 @@ def sub_and_quotient(Z, phin, I, J, R):
     qd = [Z.dims[v] - sd[v] for v in range(L)]
     Sh, Qh = {}, {}
     for (t, s), M in Z.h.items():
-        It, Jt, Is, Js = I.get(t, []), J.get(t, list(range(Z.dims[t]))), I.get(s, []), J.get(s, list(range(Z.dims[s])))
+        It, Jt, Js = I.get(t, []), J.get(t, list(range(Z.dims[t]))), J.get(s, list(range(Z.dims[s])))
         if sd[s]:
             ZP = mmul(M, phin[s], R)
             Sh[(t, s)] = [ZP[i] for i in It]

@@ -5,6 +5,3 @@ __pycache__/
 *.log
 .DS_Store
 *.zip
-.github-token
-site/_local.html
-Claude outputs/

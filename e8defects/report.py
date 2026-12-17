@@ -7,7 +7,7 @@ Text items may contain inline LaTeX between $...$; html items are figures.
 """
 import sys, time
 from .quiver import ARROWS, VNAME
-from .pretty import mat_latex, qw_latex
+from .pretty import mat_latex
 
 ARROW_LATEX = {(0, 1): r"h_{1\sigma}", (1, 0): r"h_{\sigma 1}", (1, 2): r"h_{\sigma\epsilon}", (2, 1): r"h_{\epsilon\sigma}"}
 

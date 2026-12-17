@@ -1,7 +1,7 @@
 """
 runner.py -- entry points used by the command line (run_all.py) and by the web page (Pyodide).
 """
-import json, sys, time, traceback, platform
+import json, sys, traceback, platform
 from .claims import CLAIMS, Context
 from .report import Report
 from .cyclo import MODULUS_BITS
