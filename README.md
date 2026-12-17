@@ -246,10 +246,9 @@ The same works in `e7defects/claims.py` and `outlook/claims.py`.
 
 ## Publishing
 
-1. Enable GitHub Pages with *GitHub Actions* as the source (Pages needs a public repository on GitHub Free).
-2. `.github/workflows/pages.yml` builds `site/` and deploys it (on demand while private; restore the push trigger at publication).
-   `checks.yml` runs the fast checks on every push.
-3. The E8 node-4 check runs on demand (*Run workflow*) or weekly.
+The website is <https://federicoambrosino.github.io/defect-flows/>. On every push to `main`,
+`.github/workflows/pages.yml` builds `site/` from the recorded outputs and publishes it, and `checks.yml` runs the
+fast checks. The E8 node-4 check runs on demand (*Run workflow*) or weekly.
 
 ## Citing
 

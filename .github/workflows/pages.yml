@@ -1,10 +1,8 @@
 name: pages
-# Publishes site/ to GitHub Pages.  Disabled while the repository is private (GitHub Free has no Pages for
-# private repositories).  At arXiv submission: make the repository public, enable Pages (Settings -> Pages ->
-# Source: GitHub Actions) and restore the push trigger below.
+# Builds site/ and publishes it to GitHub Pages on every push to main (Settings -> Pages -> Source: GitHub Actions).
 on:
-  # push:
-  #   branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
