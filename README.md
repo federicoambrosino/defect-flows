@@ -1,4 +1,4 @@
-# E-type T-systems from perturbed defects: interactive companion
+# Infrared fixed points of defect flows from fusion relations: interactive companion
 
 Interactive companion to
 
