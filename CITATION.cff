@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper and this repository."
-title: "E-type T-systems from perturbed defects: code and interactive companion"
+title: "Infrared fixed points of defect flows from fusion relations: code and interactive companion"
 type: software
 authors:
   - {family-names: Ambrosino, given-names: Federico}
