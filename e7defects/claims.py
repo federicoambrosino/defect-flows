@@ -189,7 +189,7 @@ def comm(ctx, out):
 # 2. construction
 # ----------------------------------------------------------------------------------------------
 section("construction", "Constructing the seven defects",
-    r"Starting from $T_7=\mathcal D_\sigma$, six fusing relations produce the other six nodes. In each, a known defect embeds "
+    r"Starting from $T_7=\mathcal D_\sigma$, six fusion relations produce the other six nodes. In each, a known defect embeds "
     r"in (or is a quotient of) the fused representation in exactly one way up to scale, and the other constituent is a new "
     r"perturbed defect, with couplings fixed up to a change of basis. Each new defect is indecomposable ($\mathrm{End}=\mathbb C$), "
     r"its UV content agrees with the TIM fusion ring, and the relative rotation is a fusing angle of the $E_7$ scattering theory: "
@@ -333,7 +333,7 @@ def period(ctx, out):
 # 4. the tricritical Ising relations (paper: sec:TCIM) inside the T-system
 # ----------------------------------------------------------------------------------------------
 section("paper", r"The tricritical Ising relations of §\ref{sec:TCIM} inside the T-system",
-    r"The fusing relations derived in the paper for $\mathcal D_\sigma$ and $\mathcal D_{1+\epsilon}$ are identities of the twisted "
+    r"The fusion relations derived in the paper for $\mathcal D_\sigma$ and $\mathcal D_{1+\epsilon}$ are identities of the twisted "
     r"$E_7$ T-system: \eqref{TIMrel1} is the constructing relation of node 1, \eqref{TIMrel3} is the node-7 relation, and \eqref{TIMrel5} is checked here. "
     r"In the dictionary $T_1(u)=\mathcal D_{1+\epsilon}(Ce^{i\pi u/10}\lambda^2)$, "
     r"$T_6(u)=\mathcal D_{1+\epsilon+\epsilon'}(d_1e^{i\pi u/10}\lambda^2,d_2e^{i\pi u/10}\lambda^2)$.")
@@ -452,7 +452,7 @@ def d2(ctx, out):
 section("masses", "Masses, bound states and coupling data",
     r"Inserting $T_a\sim\mathcal D_{\mathrm{IR},a}e^{(f_a/f_7)te^{10i\theta/9}}$ into the T-system gives "
     r"$2\cos\frac{\pi}{18}f_a=\sum_bI_{ab}f_b$: the IR free energies are the Perron-Frobenius vector of $E_7$, i.e. the masses "
-    r"of the $E_7$ scattering theory. The rotations in the fusing relations are its fusing angles, and the reducibility points "
+    r"of the $E_7$ scattering theory. The rotations in the fusion relations are its fusing angles, and the reducibility points "
     r"of the fused representations are the bound-state poles of its S-matrix.")
 
 @claim("masses", "masses", "Perron-Frobenius vector and constant solution",
@@ -504,7 +504,7 @@ def triangles(ctx, out):
        how=r"The $E_7$ analogue of \eqref{eq:E8-orbits}. The Coxeter element $w$ has order 18 and splits the 126 roots into seven orbits, "
            r"one for each node, with $\beta_{a,u+2}=w\,\beta_{a,u}$. The projection to the Coxeter plane is exact, in "
            r"$\mathbb Z[x]/\Phi_{36}(x)$ with $x=e^{i\pi/18}$. Sending $\lambda\to-\lambda$ is a shift of $u$ by 20 and gives "
-           r"$T_a(u+20)=J^{n_a}T_a(u)$, with $n_a=1$ for $a=2,5,7$. A fusing relation "
+           r"$T_a(u+20)=J^{n_a}T_a(u)$, with $n_a=1$ for $a=2,5,7$. A fusion relation "
            r"$T_a(u+s)\,T_b(u-r)=T_c(u)+J^{n_a}\,T_d(u+v)$ is then two sums of roots: $\beta_{a,u+s}+\beta_{b,u-r}=\beta_{c,u}$, and "
            r"$\beta_{a,u+s-20}+\beta_{b,u-r}=\beta_{d,u+v}$, which is zero when the second term is $1$ or $J$. The factor $J$ of the "
            r"second term is that of the first factor turned by 20 steps. The sums are checked as integer vectors at every "
@@ -553,7 +553,7 @@ def orbits(ctx, out):
             for ok in (plus(root(a, u + s), root(b, u - r)) == root(c1, u), plus(root(a, u + s - 20), root(b, u - r)) == root(d, u + v))]
     out.check("both terms of the seven relations are sums of roots, at every $u$ (252 identities)", len(sums) == 252 and all(sums))
     out.html(figure(table, proj, rel),
-             r"The 126 roots in the Coxeter plane. Each ring is the orbit of one node, with radius $f_a/f_7=m_i/m_1$. Choose a fusing relation: "
+             r"The 126 roots in the Coxeter plane. Each ring is the orbit of one node, with radius $f_a/f_7=m_i/m_1$. Choose a fusion relation: "
              r"the arrows are its roots at $u=\epsilon_c$. Blue: the sum of roots for the first term. Orange: the one for the second term. "
              r"Black: the root of the second factor, which both share.")
 

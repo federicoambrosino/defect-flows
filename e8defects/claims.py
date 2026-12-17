@@ -79,7 +79,7 @@ section("fusion", "Defects as quiver representations, and their fusion",
     r"depends on the couplings only through traces of closed paths, that is of words in "
     r"$t_1=h_{\sigma1}h_{1\sigma}$ and $t_\epsilon=h_{\sigma\epsilon}h_{\epsilon\sigma}$. "
     r"Fusion is the operation \eqref{fusion_couplings} on representations. If $0\to S\to Z\to Q\to0$ is exact, the arrows of $Z$ are block "
-    r"triangular in an adapted basis and $\mathcal D_Z=\mathcal D_S+\mathcal D_Q$: every fusing relation on this page is "
+    r"triangular in an adapted basis and $\mathcal D_Z=\mathcal D_S+\mathcal D_Q$: every fusion relation on this page is "
     r"established as an exact sequence. The map certificates use exact arithmetic over $K=\mathbb Q(w)$, $w=\zeta^{1/2}=e^{i\pi/16}$.")
 
 @claim("fund", "fusion", "The fundamental defect, rotations of the coupling, and homogeneity",
@@ -230,8 +230,8 @@ def commute(ctx, out):
 # ----------------------------------------------------------------------------------------------
 # 2. construction of the eight defects
 # ----------------------------------------------------------------------------------------------
-section("construction", "Eight defects from seven fusing relations",
-    r"Starting from $X_8=\mathcal D_{1+\sigma}$, seven fusing relations define the other seven defects "
+section("construction", "Eight defects from seven fusion relations",
+    r"Starting from $X_8=\mathcal D_{1+\sigma}$, seven fusion relations define the other seven defects "
     r"(Bourbaki labels). In each, the fused representation $Z$ contains a unique sub-defect $S$ "
     r"($\mathrm{Hom}(S,Z)\cong\mathbb C$), found modulo primes and lifted to $K$; the exact sequence "
     r"$0\to S\to Z\to Q\to 0$ is then certified by exact identities, and the quotient $Q$ <em>is</em> the new defect. "
@@ -683,7 +683,7 @@ def angles(ctx, out):
        paper=("eq:E8-orbits", "eq:triangle", "eq:triangle2", "eq:T-rel5"),
        how=r"The Coxeter element $w$ is the product of the reflections of the nodes $2,3,5,7$ and those of $1,4,6,8$. It acts on the "
            r"roots as integer vectors, and $\beta_{a,u+2}=w\,\beta_{a,u}$. The projection to the Coxeter plane is exact, in "
-           r"$\mathbb Z[x]/\Phi_{60}(x)$ with $x=e^{i\pi/30}$. A fusing relation $T_a(u+s)\,T_b(u-r)=T_c(u)+T_d(u+v)$ is then two sums of "
+           r"$\mathbb Z[x]/\Phi_{60}(x)$ with $x=e^{i\pi/30}$. A fusion relation $T_a(u+s)\,T_b(u-r)=T_c(u)+T_d(u+v)$ is then two sums of "
            r"roots, $\beta_{a,u+s}+\beta_{b,u-r}=\beta_{c,u}$ and $\beta_{a,u+s-32}+\beta_{b,u-r}=\beta_{d,u+v}$ (zero when the second "
            r"term is $1$). They are checked as integer vectors at every $u\equiv\epsilon_c$, for the seven constructing relations, "
            r"for \eqref{eq:T-rel5} and for its mirror image.")
@@ -734,7 +734,7 @@ def orbits(ctx, out):
     from .coxeter import figure
     names = ["eq:c7", "eq:c6", "eq:c5", "eq:c4", "eq:c1", "eq:c3", "eq:c2", "eq:T-rel5"]
     out.html(figure(table, proj, list(zip(names, rel))),
-             r"The 240 roots in the Coxeter plane. Each ring is one orbit $\Omega_a$, with radius $f_a/f=m_i/m_1$. Choose a fusing relation: "
+             r"The 240 roots in the Coxeter plane. Each ring is one orbit $\Omega_a$, with radius $f_a/f=m_i/m_1$. Choose a fusion relation: "
              r"the arrows are its roots at $u=\epsilon_c$. Blue: the sum of roots for the first term. Orange: the one for the second term. Black: the root "
              r"of the second factor, which both share.")
 
@@ -934,7 +934,7 @@ section("explorer", "Reducible products and bound states",
     r"Where the product is irreducible this is certified (the loops generate $\mathrm{End}(V_\sigma)$ and the arrows "
     r"at $\sigma$ are surjective/injective). Where it is reducible, the sub-defect or quotient is searched among "
     r"$\{\mathcal D_1,\mathcal D_\epsilon,T_c(s)\}$, the exact sequence is certified, and the other term is identified "
-    r"by a certified isomorphism. The fusing relation is <em>generated</em> by the code, and so is its bound-state "
+    r"by a certified isomorphism. The fusion relation is <em>generated</em> by the code, and so is its bound-state "
     r"reading: the term $T_c$ sits at fusing angle $U\in\{\Delta,32-\Delta\}$ (in units of $\pi/30$) with "
     r"$m_c^2=m_a^2+m_b^2+2m_am_b\cos\frac{U\pi}{30}$.")
 

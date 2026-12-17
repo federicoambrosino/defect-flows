@@ -180,11 +180,11 @@ print("n_4 in I:", n4.reduction_primitive_part(G) == 0, "   g n_4 in I:", (g * n
 Natively, `run_all.py` runs every statement and `build_site.py` writes this page. The 928-dimensional node-4 check runs only natively.
 
 ```bash
-pip install -r requirements.txt
-python run_all.py                          # all checks except node 4, about 20 s
-python run_all.py --node4                  # with node 4, about 8 minutes
-python run_all.py --record recorded/results.json [--node4]
-python build_site.py --aux paper.aux       # rebuild the page, with the paper's equation numbers
+pip install -r requirements.txt pytest
+python run_all.py --model e8               # the checks of this page except node 4, about 2 minutes
+python run_all.py --model e8 --node4       # with node 4, about 10 minutes
+python run_all.py --node4 --record         # every page, about 15 minutes; stores the outputs in recorded/
+python build_site.py                       # rebuild the website from the recorded outputs
 python -m pytest tests                     # the checks and these guide cells as tests
 ```
 

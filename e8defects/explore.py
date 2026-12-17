@@ -1,5 +1,5 @@
 """
-explore.py -- decompose a fused defect T_a(Delta) T_b(0) and generate the fusing relation.
+explore.py -- decompose a fused defect T_a(Delta) T_b(0) and generate the fusion relation.
 
 For Z = T_a(Delta) (x) T_b(0) the procedure is
   1. irreducibility certificate (morphisms.irreducible): if it succeeds, there is no relation;

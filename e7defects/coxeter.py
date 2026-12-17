@@ -2,7 +2,7 @@ r"""
 coxeter.py -- the picture of the card (orbits): the 126 roots of E7 projected to the Coxeter plane.
 
 The points are the exact projections computed by the check, elements of Z[x]/Phi_36(x), evaluated at x = e^{i pi/18}.
-For each fusing relation T_a(u+s) T_b(u-r) = T_c(u) + J^{n_a} T_d(u+v) two sums of roots are drawn, at u = eps_c:
+For each fusion relation T_a(u+s) T_b(u-r) = T_c(u) + J^{n_a} T_d(u+v) two sums of roots are drawn, at u = eps_c:
     alpha  + beta = gamma     the first term,
     alpha' + beta = delta     the second term; alpha' is alpha turned by -20 steps, lambda -> -lambda,
                               and T_a(u+s) = J^{n_a} T_a(u+s-20) gives the factor J^{n_a}.
@@ -65,7 +65,7 @@ def figure(table, proj, relations):
     pts = {k: value(proj(root)) for k, root in table.items()}
     point = lambda a, u: pts[a, u % 36]
     o = [f'<svg viewBox="0 0 {W} {H}" width="100%" style="max-width:{W}px" xmlns="http://www.w3.org/2000/svg" role="img" '
-         'aria-label="The 126 roots of E7 projected to the Coxeter plane, on eight rings, with the roots of one fusing relation" '
+         'aria-label="The 126 roots of E7 projected to the Coxeter plane, on eight rings, with the roots of one fusion relation" '
          'font-family="var(--sans), sans-serif" font-size="13"><defs>']
     for name, col in (("first", FIRST), ("second", SECOND), ("shared", SHARED)):
         o.append(f'<marker id="cox-{name}" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="9" markerHeight="9" '
@@ -106,5 +106,5 @@ def figure(table, proj, relations):
             second = f"For the second term, ${rhs}$, write {turned} (orange): the two roots cancel."
         notes.append(f'<p class="v v{i}">\\eqref{{{lab}}}: ${_tex(a, s)}\\,{_tex(b, -r)}={_tex(c, 0)}+{rhs}$. '
                      f'The first term (blue) is $T_{c}$. {second}</p>')
-    return ('<div class="cox">' + "".join(radios) + '<div class="chips" aria-label="fusing relation">' + "".join(chips) + "</div>"
+    return ('<div class="cox">' + "".join(radios) + '<div class="chips" aria-label="fusion relation">' + "".join(chips) + "</div>"
             + '<div class="plane">' + "".join(o) + '</div><div class="notes">' + "".join(notes) + "</div></div>")

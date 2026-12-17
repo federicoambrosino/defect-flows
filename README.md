@@ -3,7 +3,7 @@
 Interactive companion to
 
 > F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts,
-> *Infrared fixed points of defect flows from fusing relations*.
+> *Infrared fixed points of defect flows from fusion relations*.
 
 The code constructs defects at proposed coupling rotations and verifies the resulting node identities.
 The diagram can also be recovered from the constructed contents assuming a simple undirected graph and the stated constant terms.
@@ -23,7 +23,7 @@ The website has a landing page and the following pages.
 
 Each page lists every computational statement of its part of the paper. Each statement comes with the
 Python code that checks it and the output of that code, and can be re-run in the browser. The E8 page
-also has a guide to the code and an explorer that generates new fusing relations on demand. Both model pages
+also has a guide to the code and an explorer that generates new fusion relations on demand. Both model pages
 end with the sub-leading asymptotics: the frieze of multiplicities and an interactive 3d plot of the
 asymptotic towers.
 
@@ -44,7 +44,7 @@ cd site && python3 -m http.server     # then open http://localhost:8000
 **Run the checks natively.**
 
 ```
-pip install -r requirements.txt               # numpy, python-flint >= 0.9
+pip install -r requirements.txt pytest        # numpy, python-flint >= 0.9; pytest for the tests
 python run_all.py                             # all models except E8 node 4
 python run_all.py --model e7                  # choose e8, e7 or outlook
 python run_all.py --node4                     # including the 928-dimensional E8 node-4 fusion (about 8 min more)
@@ -76,7 +76,7 @@ The paper snapshot has its own SHA-256. Auxiliary explorer and plot files are se
 | section | content |
 |---|---|
 | 1. Quiver representations and fusion | the fundamental defect; rotations $\lambda\to\zeta^{u/2}\lambda$; homogeneity; the fusion of two fundamental defects; commutativity |
-| 2. Eight defects from seven fusing relations | relations (c7)–(c2), each a certified short exact sequence. Each card shows the embedding, the basis that the new defect inherits from the fused space, its coupling matrices, and its loop traces. Also: End = C for all eight; the paper's coupling data, including the closed form at node 2; the loop spectra |
+| 2. Eight defects from seven fusion relations | relations (c7)–(c2), each a certified short exact sequence. Each card shows the embedding, the basis that the new defect inherits from the fused space, its coupling matrices, and its loop traces. Also: End = C for all eight; the paper's coupling data, including the closed form at node 2; the loop spectra |
 | 3. The E8 T-system by direct fusion | all eight nodes. Node 5 takes about a minute in the browser. Node 4 runs natively only |
 | 4. The algebraic route | Gröbner basis of the cubic relation; $n_2,n_3\in I$; $g\,n_4\in I$; the invertibility of $g$; exceptional points; UV contents; generic T-system solutions |
 | 5. Masses and fusing angles | Perron–Frobenius masses and the wedge; both channels of every constructing relation; the eight Coxeter orbits of the roots, with a picture of the Coxeter plane and the two sums of roots behind each relation; the poles of $S_{11}$ and $S_{12}$ |
@@ -88,7 +88,7 @@ The paper snapshot has its own SHA-256. Auxiliary explorer and plot files are se
 The explorer in section 8 works as follows:
 
 - where the product is irreducible, it certifies this;
-- where it is reducible, it finds and certifies the constituents and prints the resulting fusing relation;
+- where it is reducible, it finds and certifies the constituents and prints the resulting fusion relation;
 - it reads each two-term relation as bound states at fusing angles $U\in\{\Delta,32-\Delta\}$.
 
 For example, the scans of $(8,8)$ and $(8,1)$ reproduce (c7), (c1), (c2), (Ising_rel4), (Ising_rel5)
@@ -195,7 +195,7 @@ e8defects/           the E8 library
   pretty.py          LaTeX for elements and matrices of Q(w)
   e8.py              E8 data: Dynkin diagram, UV contents, masses
   claims.py          the statements of the paper, each with the function that checks it
-  explore.py         decomposition of T_a(Delta) T_b(0): fusing relations generated on demand
+  explore.py         decomposition of T_a(Delta) T_b(0): fusion relations generated on demand
   towers.py          exact exponents of the asymptotic towers in the 32 sectors (Z[e^{i pi/30}], Laurent march)
   coxeter.py         the picture of the 240 roots in the Coxeter plane, on the card (orbits)
   guidefile.py, report.py, runner.py   guide parser, structured output, entry points for the CLI and the browser

@@ -32,7 +32,7 @@ FLINT = ["python-flint==0.9.0",
          "https://files.pythonhosted.org/packages/2f/6b/660e6982354b07080fc23459b0e30e02b84076dc7876c48de07e30e1da4b/"
          "python_flint-0.9.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"]
 PAPER = ("F. Ambrosino, A. Konechny, I. Runkel, G. M. T. Watts, "
-         "<em>Infrared fixed points of defect flows from fusing relations</em>")
+         "<em>Infrared fixed points of defect flows from fusion relations</em>")
 MODELS = ["e8", "e7", "outlook"]                     # packages; outlook is built as three pages, OUTLOOK below
 LABEL = {"e8": "E<sub>8</sub> · Ising", "e7": "E<sub>7</sub> · tricritical Ising", "outlook": "§8 · outlook",
          "outlook-series": "§8 · exceptional series", "outlook-m2q": "§8 · M(2,q)",
@@ -448,13 +448,15 @@ def build_e8(args, out_dir):
         "sub": f"Interactive companion to §\\ref{{sec:E8_1}} and §\\ref{{sec:E8_2}} of {PAPER}. Each card comes with "
                "the Python code that checks it, with links to related equations.",
         "intro": '''        <p class="lead intro">Section \\ref{sec:E8_1} of the paper builds eight defects of the $(1,2)$-perturbed Ising model from
-          $\\mathcal D_{1+\\sigma}(\\lambda)$ by seven fusing relations, shows that $T_a(u)=\\mathcal D_{X_a}(\\zeta^{u/2}\\lambda)$ satisfy the
+          $\\mathcal D_{1+\\sigma}(\\lambda)$ by seven fusion relations, shows that $T_a(u)=\\mathcal D_{X_a}(\\zeta^{u/2}\\lambda)$ satisfy the
           $E_8$ T-system, and reads off the masses of Zamolodchikov's $E_8$ theory; section \\ref{sec:E8_2} derives the sub-leading
           asymptotics from it. Each card shows a calculation, its scope and its output. The rotations are inputs to the construction. The numbers next to each check are related paper references. The
           <a href="../paper/index.html">paper → code</a> page goes the other way.</p>
 ''' + method_box("Morphisms of quiver representations (embeddings, quotients, isomorphisms) are found by linear algebra "
                  "modulo primes $p\\equiv1$ mod 32, at the 16 roots of $x^{16}+1$, and lifted to exact matrices over $\\mathbb Q(e^{i\\pi/16})$.", note) + '''
-        <p class="intro">The method is described in detail in <a href="docs/code-walkthrough.pdf">docs/code-walkthrough.pdf</a>. Nodes are labelled
+        <p class="intro">The method is described in detail in <a href="docs/code-walkthrough.pdf">docs/code-walkthrough.pdf</a>. It was written for
+          earlier scripts, so its commands no longer apply: <code>e8core.py</code> is now <code>arith.py</code>, <code>e8quiver.py</code> is
+          <code>quiver.py</code>, <code>e8modular.py</code> is <code>morphisms.py</code> and <code>ising_e8.py</code> is <code>claims.py</code>. Nodes are labelled
           as in Bourbaki: the fundamental defect $\\mathcal D_{1+\\sigma}$ sits at node 8 and carries the lightest mass $m_1$.</p>''',
         "guide_intro": '''      <h2>Guide: using the code</h2>
       <p class="intro">A tutorial through the library, following §\\ref{sec:E8_1}. Every cell is editable and runs in your browser
@@ -590,7 +592,7 @@ def build_e7(args, out_dir):
         <p class="intro">Nodes are labelled as in Bourbaki: $\\mathcal D_\\sigma$ sits at node 7 and carries the lightest mass $m_1$.
           Nodes $2,5,7$ (red) live on $\\{\\sigma,\\sigma'\\}$ and carry the twist $n_a=1$; nodes $1,3,4,6$ live on the chain
           $1-\\epsilon-\\epsilon'-\\epsilon''$. The method is the same as for $E_8$; see the
-          <a href="../e8/docs/code-walkthrough.pdf">code walkthrough</a> of the $E_8$ page.</p>''',
+          <a href="../e8/docs/code-walkthrough.pdf">code walkthrough</a> of the $E_8$ page, which was written for earlier scripts.</p>''',
         "build_info": (f"Built {data['meta']['built']} from e7defects; {nrec} of {len(claims)} checks recorded ({note}). "
                        "Python in the browser: Pyodide (WebAssembly) with numpy and python-flint; 3d plot: plotly.js."),
     }
@@ -982,7 +984,7 @@ def build_paper(out_dir, args):
   {f'<div class="open"><b>Not checked yet</b><ul>{open_items}</ul></div>' if open_items else ''}
   {''.join(parts)}
   <h2 id="other">Other places in the paper that the checks use</h2>
-  <p class="intro">The fusion rule, the fusing relations of the Ising and tricritical Ising models, and the appendix on Ising
+  <p class="intro">The fusion rule, the fusion relations of the Ising and tricritical Ising models, and the appendix on Ising
     fusion, as far as the checks cite them.</p>
   {''.join(orows)}
   {f'<p class="intro">Cited as whole sections:</p><ul class="plain">{sec_list}</ul>' if sec_list else ''}
