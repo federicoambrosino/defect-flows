@@ -1,12 +1,8 @@
 {
  "paper": {
   "file": "p1-phys-flows-v3.tex",
-  "sha256": "daa09422de846d3073095a9fbf6989380313f64bea50b6d5c48de9cd961581d7",
-  "commit": "c285024356b6aaa54b46a8818e2d0feecbefd916",
-  "date": "2026-12-16T14:32:07-05:00",
-  "author": "Federico Ambrosino",
-  "uncommitted_changes": false,
-  "generated": "2026-12-16T14:32:16-05:00"
+  "sha256": "5776febea197494c642085c65422446097755d5ace3ae06432a8a51e05923aac",
+  "generated": "2026-12-18T15:04:45-05:00"
  },
  "katex_macros": {
   "\\wt": "\\widetilde",
@@ -31,6 +27,7 @@
   "\\conda": "\\left[ \\R{xa}{a} - \\frac{1}{\\R{xa}{a} } \\right]\\, \\frac{\\F{axx}{a}{1a} } {1- \\F{xax}{a}{aa} }",
   "\\condy": "\\left[ R^{(x,y) y} - \\frac{1}{R^{(x,y) y}} \\right]\\, \\frac{F^{(yxx)y}_{1y}}{  F^{(xyx)y}_{yy}  - 1}",
   "\\cD": "\\mathcal{D}",
+  "\\codecheckcolor": "blue",
   "\\defop": "\\mathcal{D}",
   "\\plus": "+",
   "\\minussign": "-",
@@ -129,7 +126,7 @@
   },
   {
    "label": "sec:LY-subleading",
-   "title": "Solving for the sub-leading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}",
+   "title": "Solving for the subleading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}",
    "level": 2,
    "number": "3.3"
   },
@@ -189,7 +186,7 @@
   },
   {
    "label": null,
-   "title": "Leading asymptotic solution.",
+   "title": "Leading asymptotic solution",
    "level": 3,
    "number": null
   },
@@ -231,7 +228,7 @@
   },
   {
    "label": "sec:TCIM",
-   "title": "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+   "title": "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
    "level": 2,
    "number": "7.2"
   },
@@ -297,7 +294,7 @@
   },
   {
    "label": null,
-   "title": "Sub-leading terms.",
+   "title": "Subleading terms.",
    "level": 4,
    "number": null
   },
@@ -345,7 +342,7 @@
   },
   {
    "label": "app:f0",
-   "title": "\\boldmath Details of the calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} perturbation in non-unitary minimal models",
+   "title": "\\boldmath Calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} in non-unitary minimal models",
    "level": 1,
    "number": "D"
   },
@@ -377,7 +374,7 @@
   },
   "fig:defect-set-up:a": {
    "number": "1a",
-   "page": "4",
+   "page": "5",
    "kind": "figure",
    "env": "subfigure",
    "file": "fig-defect-set-up.tex",
@@ -394,7 +391,7 @@
   },
   "fig:defect-set-up:b": {
    "number": "1b",
-   "page": "4",
+   "page": "5",
    "kind": "figure",
    "env": "subfigure",
    "file": "fig-defect-set-up.tex",
@@ -411,7 +408,7 @@
   },
   "fig:defect-set-up:c": {
    "number": "1c",
-   "page": "4",
+   "page": "5",
    "kind": "figure",
    "env": "subfigure",
    "file": "fig-defect-set-up.tex",
@@ -428,7 +425,7 @@
   },
   "fig:defect-set-up": {
    "number": "1",
-   "page": "4",
+   "page": "5",
    "kind": "figure",
    "env": "figure",
    "file": "fig-defect-set-up.tex",
@@ -479,7 +476,7 @@
   },
   "eq:Zratio": {
    "number": "2.5",
-   "page": "5",
+   "page": "6",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
@@ -530,7 +527,7 @@
   },
   "eq:logZ2": {
    "number": "2.9",
-   "page": "6",
+   "page": "7",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
@@ -551,7 +548,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 482,
+   "line": 483,
    "sections": [
     "sec:physicalintro"
    ],
@@ -568,7 +565,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 489,
+   "line": 490,
    "sections": [
     "sec:physicalintro"
    ],
@@ -585,7 +582,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 496,
+   "line": 497,
    "sections": [
     "sec:physicalintro"
    ],
@@ -602,7 +599,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 510,
+   "line": 511,
    "sections": [
     "sec:physicalintro"
    ],
@@ -611,7 +608,7 @@
     "Asymptotic behaviour of perturbed defects"
    ],
    "appendix": false,
-   "tex": "\\big\\langle\n \\,\\defop(R,\\lambda) \\,\n \\big\\rangle\n \\sim d_0\\,e^{- f_0 R \\mu^{1/y}}\n = d_0\\,e^{- f_0 \\lambda^{1/y}}\n \\;."
+   "tex": "\\big\\langle\n \\,\\defop(R,\\lambda) \\,\n \\big\\rangle\n \\sim d_0\\,e^{- f_0 R \\mu^{1/y}}\n = d_0\\,e^{- f_0 \\lambda^{1/y}}\n \\;,"
   },
   "eq:f02": {
    "number": "2.16",
@@ -619,7 +616,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 544,
+   "line": 545,
    "sections": [
     "sec:physicalintro"
    ],
@@ -632,11 +629,11 @@
   },
   "eq:lambdaasympsublead": {
    "number": "2.17",
-   "page": "8",
+   "page": "9",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 588,
+   "line": 589,
    "sections": [
     "sec:physicalintro"
    ],
@@ -653,7 +650,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 607,
+   "line": 608,
    "sections": [
     "sec:physicalintro"
    ],
@@ -662,7 +659,7 @@
     "Asymptotic behaviour of perturbed defects"
    ],
    "appendix": false,
-   "tex": "\\defop(R,\\lambda) \\sim\n \\sum_i\n \\defop^i_{\\ir}\n \\,\n e^{-f_i\\,\\lambda^{1/y}}\\, \n \\GWadded{\\Big(1 + \\sum_n \\lambda^{-\\alpha_n/y} Q^i_n +\\ldots \\Big)}\\;,"
+   "tex": "\\defop(R,\\lambda) \\sim\n \\sum_i\n \\defop^i_{\\ir}\n \\,\n e^{-f_i\\,\\lambda^{1/y}}\\, \n \\Big(1 + \\sum_n \\lambda^{-\\alpha_n/y} Q^i_n +\\ldots \\Big)\\;,"
   },
   "eq:f0i": {
    "number": "2.19",
@@ -670,7 +667,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 630,
+   "line": 626,
    "sections": [
     "sec:physicalintro"
    ],
@@ -687,7 +684,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 636,
+   "line": 632,
    "sections": [
     "sec:physicalintro"
    ],
@@ -699,11 +696,11 @@
   },
   "eq:phi_ab_ij_pic": {
    "number": "2.20",
-   "page": "9",
+   "page": "10",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 642,
+   "line": 638,
    "sections": [
     "sec:physicalintro",
     "subsec:space_of_pert"
@@ -721,7 +718,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 670,
+   "line": 666,
    "sections": [
     "sec:physicalintro",
     "subsec:space_of_pert"
@@ -803,11 +800,11 @@
   },
   "sec:TCSA": {
    "number": "2.4",
-   "page": "11",
+   "page": "12",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 716,
+   "line": 694,
    "sections": [
     "sec:physicalintro"
    ],
@@ -823,7 +820,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 753,
+   "line": 730,
    "sections": [
     "sec:physicalintro",
     "sec:TCSA"
@@ -841,7 +838,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 787,
+   "line": 764,
    "sections": [
     "sec:physicalintro",
     "sec:TCSA"
@@ -859,7 +856,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 802,
+   "line": 779,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -871,7 +868,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 824,
+   "line": 801,
    "sections": [
     "sec:LY"
    ],
@@ -887,7 +884,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 829,
+   "line": 806,
    "sections": [
     "sec:LY"
    ],
@@ -899,11 +896,11 @@
   },
   "eq:LYcc-conventions": {
    "number": "3.4",
-   "page": "14",
+   "page": "15",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 866,
+   "line": 843,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -913,7 +910,7 @@
     "Properties of the Lee-Yang model from TCSA"
    ],
    "appendix": false,
-   "tex": "c_{\\phi\\phi}^\\mathbf{1} &= \n \\F{\\tau\\tau\\tau}{\\tau}{\\tau 1}\n = \n {\n \\tfrac{\\Gamma(4/5) \\Gamma(-1/5)}{\\Gamma(1/5)\\Gamma(2/5)}\n }\n= -0.6655..\n\\;,\\;\\;\\;\\;\n &c_{\\phi\\phi}^\\phi = \n \\F{\\tau\\tau\\tau}{\\tau}{\\tau\\tau}\n = \\tfrac{1 + \\sqrt 5}2\n = 1.618..\n\\;."
+   "tex": "c_{\\phi\\phi}^\\mathbf{1} &= \n \\F{\\tau\\tau\\tau}{\\tau}{\\tau 1}\n = \n {\n \\tfrac{\\Gamma(4/5) \\Gamma(-1/5)}{\\Gamma(1/5)\\Gamma(2/5)}\n }\n= -0.6655..\n\\;,\\;\\;\\;\\;\n &c_{\\phi\\phi}^\\phi = \n \\F{\\tau\\tau\\tau}{\\tau}{\\tau\\tau}\n = \\tfrac{1 + \\sqrt 5}2\n = 1.618..\n\\;,"
   },
   "fig:LYplot1a": {
    "number": "3a",
@@ -921,7 +918,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 914,
+   "line": 892,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -939,7 +936,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 921,
+   "line": 899,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -957,7 +954,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 924,
+   "line": 902,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -967,7 +964,7 @@
     "Properties of the Lee-Yang model from TCSA"
    ],
    "appendix": false,
-   "caption": "The real and imaginary parts of the first 77 eigenvalues of the Hamiltonian \\eqref {eq:strip-hamiltonian} on the strip with $(1,1)$ boundary conditions, plotted against $\\lambda \\pi ^{-6/5}$. The purely real eigenvalues shown in black, complex eigenvalues in red. TCSA truncated at level 26, 504 states"
+   "caption": "The real and imaginary parts of the first 77 eigenvalues of the Hamiltonian \\eqref {eq:strip-hamiltonian} on the strip with $(1,1)$ boundary conditions, plotted against $\\lambda $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 26, 504 states"
   },
   "fig:LYplot2a": {
    "number": "4a",
@@ -975,7 +972,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 948,
+   "line": 926,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -993,7 +990,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 955,
+   "line": 933,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1011,7 +1008,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 962,
+   "line": 940,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1021,7 +1018,7 @@
     "Properties of the Lee-Yang model from TCSA"
    ],
    "appendix": false,
-   "caption": "The real and imaginary parts of the first 97 eigenvalues of the Hamiltonian \\eqref {eq:strip-hamiltonian} in the strip with $(1,1)$ boundary conditions, plotted against arg($\\lambda )$ for $|\\lambda |=60 $. The purely real eigenvalues shown in black, complex eigenvalues in red. TCSA truncated at level 26, 504 states. Also shown in blue are the analytic expressions in \\eqref {eq:fasymp}, and the dashed lines are at $\\arg (\\lambda )=2n\\pi /5$ for $n=1,2,3,4$ indicating the locations of the Stokes rays at which the IR spectrum is discontinuous"
+   "caption": "The real and imaginary parts of the first 97 eigenvalues of the Hamiltonian \\eqref {eq:strip-hamiltonian} in the strip with $(1,1)$ boundary conditions, plotted against arg($\\lambda )$ for $|\\lambda |=60 $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 26, 504 states. Also shown in blue are the analytic expressions in \\eqref {eq:fasymp}, and the dashed lines are at $\\arg (\\lambda )=2n\\pi /5$ for $n=1,2,3,4$ indicating the locations of the Stokes rays at which the IR spectrum is discontinuous"
   },
   "fig:YLsummary": {
    "number": "5",
@@ -1029,7 +1026,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 975,
+   "line": 953,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1039,15 +1036,15 @@
     "Properties of the Lee-Yang model from TCSA"
    ],
    "appendix": false,
-   "caption": "Sketch of Lee-Yang leading and sub-leading asymptotic defect structure. The solid line indicates the anti-Stokes ray, the dashed lines the Stokes rays, the sectors between these rays are labelled 0 to 4 according to \\eqref {eq:LYasympansatz}. There are $1,2,3,2,1$ defects of type $D_\\mathbf {1}$ in the full asymptotic expansion of $D_\\tau (\\lambda )$ in the sectors labelled $0,1,2,3,4$ respectively. The absolute values of $f_i^n$ for the leading terms shown as blue lines, and for the sub-leading terms as red lines. There is one leading term for all $\\theta $ except the anti-Stokes ray, $\\theta =-\\pi $, where there are two (indicated by two blue dots). The places where the resulting spectrum is real are shown as black dots"
+   "caption": "Sketch of Lee-Yang leading and subleading asymptotic defect structure. The solid line indicates the anti-Stokes ray, the dashed lines the Stokes rays, the sectors between these rays are labelled 0 to 4 according to \\eqref {eq:LYasympansatz}. There are $1,2,3,2,1$ defects of type $D_\\mathbf {1}$ in the full asymptotic expansion of $D_\\tau (\\lambda )$ in the sectors labelled $0,1,2,3,4$ respectively. The absolute values of $f_i^n$ for the leading terms shown as blue lines, and for the subleading terms as red lines. There is one leading term for all $\\theta $ except the anti-Stokes ray, $\\theta =-\\pi $, where there are two (indicated by two blue dots). The places where the resulting spectrum is real are shown as black dots"
   },
   "eq:LY-fun-rel": {
-   "number": "3.8",
-   "page": "17",
+   "number": "3.7",
+   "page": "18",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 995,
+   "line": 973,
    "sections": [
     "sec:LY",
     "sec:LY_properties"
@@ -1061,11 +1058,11 @@
   },
   "sec:LY-leading": {
    "number": "3.2",
-   "page": "17",
+   "page": "18",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1000,
+   "line": 978,
    "sections": [
     "sec:LY"
    ],
@@ -1077,11 +1074,11 @@
   },
   "ass:LY1": {
    "number": "3.1",
-   "page": "17",
+   "page": "18",
    "kind": "other",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1003,
+   "line": 981,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1093,12 +1090,12 @@
    "appendix": false
   },
   "eq:LYf02b": {
-   "number": "3.9",
-   "page": "17",
+   "number": "3.8",
+   "page": "18",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1011,
+   "line": 989,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1111,12 +1108,12 @@
    "tex": "{\\cal D}_\\tau(r e^{i\\theta}) \\sim_{r\\to\\infty} \n \\exp({-f r^{5/6} e^{5i\\theta/6} })\\,{\\cal D}_{\\ir} \n \\;,\\;\\; -\\pi<\\theta<\\pi"
   },
   "eq:LY-fun-rel2": {
-   "number": "3.10",
-   "page": "18",
+   "number": "3.9",
+   "page": "19",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1032,
+   "line": 1010,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1129,12 +1126,12 @@
    "tex": "{\\cal D}_\\tau(\\,\\lambda e^{2\\pi i/5}\\,)\n{\\cal D}_\\tau(\\,\\lambda e^{-2\\pi i/5}\\,)\n\\sim\n\\begin{cases}\n 1 & 3\\pi/5<\\theta<\\pi\n \\\\\ne^{-f \\lambda^{5/6} } {\\cal D}_{\\ir}\n & -3\\pi/5 < \\theta< 3 \\pi/5\n \\\\\n 1 & -\\pi<\\theta<-3\\pi/5\n\\end{cases}\n\\;."
   },
   "eq:LY-fun-rel3": {
-   "number": "3.13",
+   "number": "3.12",
    "page": "19",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1061,
+   "line": 1039,
    "sections": [
     "sec:LY",
     "sec:LY-leading"
@@ -1148,11 +1145,11 @@
   },
   "sec:LY-subleading": {
    "number": "3.3",
-   "page": "19",
+   "page": "20",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1069,
+   "line": 1047,
    "sections": [
     "sec:LY"
    ],
@@ -1160,86 +1157,86 @@
     "The Lee-Yang model"
    ],
    "appendix": false,
-   "title": "Solving for the sub-leading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
+   "title": "Solving for the subleading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
   },
   "ass:LY2": {
    "number": "3.2",
-   "page": "19",
+   "page": "20",
    "kind": "other",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1095,
+   "line": 1052,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
    ],
    "section_titles": [
     "The Lee-Yang model",
-    "Solving for the sub-leading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
+    "Solving for the subleading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
    ],
    "appendix": false
   },
   "eq:LYasympansatz": {
-   "number": "3.15",
+   "number": "3.14",
    "page": "20",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1122,
+   "line": 1080,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
    ],
    "section_titles": [
     "The Lee-Yang model",
-    "Solving for the sub-leading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
+    "Solving for the subleading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_\\tau^{\\rm asymp}(\\lambda_n)\n =\n \\sum_{i=1}^{M_n} {\\cal D}_\\mathbf{1} \n \\exp(- f^n_i r^{5/6} e^{5 i\\theta_n/6})\n + \n \\sum_{j=1}^{N_n} {\\cal D}_\\tau \n \\exp(- g^n_j r^{5/6} e^{5 i\\theta_n/6})\n \\;,"
   },
   "eq:MNeqns": {
-   "number": "3.16",
+   "number": "3.15",
    "page": "20",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1130,
+   "line": 1088,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
    ],
    "section_titles": [
     "The Lee-Yang model",
-    "Solving for the sub-leading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
+    "Solving for the subleading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
    ],
    "appendix": false,
    "tex": "M_{n+1} M_{n-1} + N_{n+1}N_{n-1} = 1 + M_n\n \\;,\\;\\;\\;\\;\n M_{n+1} N_{n-1} + N_{n+1}M_{n-1} + N_{n+1}N_{n-1}= N_n\n \\;,"
   },
   "eq:fasymp": {
-   "number": "3.20",
+   "number": "3.19",
    "page": "21",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1219,
+   "line": 1177,
    "sections": [
     "sec:LY",
     "sec:LY-subleading"
    ],
    "section_titles": [
     "The Lee-Yang model",
-    "Solving for the sub-leading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
+    "Solving for the subleading asymptotic behaviour of \\texorpdfstring{$D_\\tau(\\lambda)$}{D\\_tau(lambda)}"
    ],
    "appendix": false,
    "tex": "\\begin{array}{l|l|c}\n F^{\\rm subleading} & \\text{range of $\\theta$} & \\text{sector}\\\\\\hline\n 0\n & (0,\\frac{2\\pi}5) \n & 0\n \\\\\n \\exp(-f r^{\\frac{5}{6}} e^{\\frac{5i(\\theta-2\\pi)}6} )\n & (\\frac{2\\pi}5,\\frac{4\\pi}5) \n & 1\n \\\\\n \\exp(-f r^{\\frac{5}{6}} e^{\\frac{5i(\\theta-2\\pi)}6} )\n +\n \\exp(\\sqrt 3f r^{\\frac{5}{6}} e^{\\frac{5i(\\theta-\\pi)}6} )\n & (\\frac{4\\pi}5,\\pi) \n & 2\n \\\\\n \\exp(-f r^{\\frac{5}{6}} e^{\\frac{5i(\\theta+2\\pi)}6} )\n +\n \\exp(\\sqrt 3f \n r^{\\frac{5}{6}} e^{\\frac{5i(\\theta+\\pi)}6} )\n & (-\\pi,-\\frac{4\\pi}5) \n & 2\n\\\\\n \\exp(-f r^{\\frac{5}{6}} e^{\\frac{5i(\\theta+2\\pi)}6} )\n & (-\\frac{4\\pi}5,-\\frac{2\\pi}5) \n & 3\n \\\\\n 0\n & (-\\frac{2\\pi}5,0) \n & 4\n \\\\\n \\end{array}"
   },
   "fig:YLfusion": {
    "number": "6",
-   "page": "22",
+   "page": "23",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1319,
+   "line": 1207,
    "sections": [
     "sec:LY"
    ],
@@ -1256,7 +1253,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1327,
+   "line": 1215,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -1268,7 +1265,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1338,
+   "line": 1226,
    "sections": [
     "sec:fusions"
    ],
@@ -1284,7 +1281,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1343,
+   "line": 1231,
    "sections": [
     "sec:fusions"
    ],
@@ -1296,11 +1293,11 @@
   },
   "defect_pert": {
    "number": "4.4",
-   "page": "23",
+   "page": "24",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1354,
+   "line": 1242,
    "sections": [
     "sec:fusions"
    ],
@@ -1308,15 +1305,15 @@
     "The fusion algebra of \\CPTD s"
    ],
    "appendix": false,
-   "tex": "{\\rm exp}\\left( L^{-y}\\sum_{a, b \\in {\\cal I}} \n \\sum_{i=1}^{n_{a}}\\sum_{j=1}^{n_{b}}h^{ij}_{ab} \n \\int\\!\\! ds\\, \\phi^{ a\\leftarrow b}_{ij}(s)\\right)"
+   "tex": "{\\rm exp}\\left( R^{-y}\\sum_{a, b \\in {\\cal I}} \n \\sum_{i=1}^{n_{a}}\\sum_{j=1}^{n_{b}}h^{ij}_{ab} \n \\int\\!\\! ds\\, \\phi^{ a\\leftarrow b}_{ij}(s)\\right)"
   },
   "hab": {
    "number": "4.5",
-   "page": "23",
+   "page": "24",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1388,
+   "line": 1276,
    "sections": [
     "sec:fusions"
    ],
@@ -1332,7 +1329,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1405,
+   "line": 1293,
    "sections": [
     "sec:fusions"
    ],
@@ -1344,11 +1341,11 @@
   },
   "internal_s_f": {
    "number": "4.7",
-   "page": "24",
+   "page": "25",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1444,
+   "line": 1332,
    "sections": [
     "sec:fusions"
    ],
@@ -1364,7 +1361,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1459,
+   "line": 1347,
    "sections": [
     "sec:fusions"
    ],
@@ -1376,11 +1373,11 @@
   },
   "2pt_norm": {
    "number": "4.11",
-   "page": "25",
+   "page": "26",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1467,
+   "line": 1355,
    "sections": [
     "sec:fusions"
    ],
@@ -1392,11 +1389,11 @@
   },
   "eq:4.12": {
    "number": "4.12",
-   "page": "25",
+   "page": "26",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1473,
+   "line": 1361,
    "sections": [
     "sec:fusions"
    ],
@@ -1404,7 +1401,7 @@
     "The fusion algebra of \\CPTD s"
    ],
    "appendix": false,
-   "tex": "\\delta_{l,i}\\, \\delta_{c,b}\\, \\delta_{k,j}F_{b 1}^{(xxa)a}\\, ."
+   "tex": "\\delta_{d,a}\\,\\delta_{\\ell,i}\\, \\delta_{c,b}\\, \\delta_{k,j}F_{b 1}^{(xxa)a}\\, ."
   },
   "fgh": {
    "number": "4.13",
@@ -1412,7 +1409,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1485,
+   "line": 1373,
    "sections": [
     "sec:fusions"
    ],
@@ -1424,11 +1421,11 @@
   },
   "sec:gen_asympt": {
    "number": "5",
-   "page": "26",
+   "page": "27",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1503,
+   "line": 1391,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -1440,7 +1437,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1521,
+   "line": 1409,
    "sections": [
     "sec:gen_asympt"
    ],
@@ -1456,7 +1453,7 @@
    "kind": "other",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1542,
+   "line": 1430,
    "sections": [
     "sec:gen_asympt"
    ],
@@ -1467,11 +1464,11 @@
   },
   "eq:defect-asymp": {
    "number": "5.4",
-   "page": "28",
+   "page": "29",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1557,
+   "line": 1445,
    "sections": [
     "sec:gen_asympt"
    ],
@@ -1483,11 +1480,11 @@
   },
   "sec:Ising": {
    "number": "6",
-   "page": "29",
+   "page": "30",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1596,
+   "line": 1484,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -1499,7 +1496,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1612,
+   "line": 1500,
    "sections": [
     "sec:Ising"
    ],
@@ -1511,11 +1508,11 @@
   },
   "Ising_rel_all": {
    "number": "6.3",
-   "page": "30",
+   "page": "31",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1643,
+   "line": 1531,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1529,11 +1526,11 @@
   },
   "Ising_rel1": {
    "number": "6.3a",
-   "page": "30",
+   "page": "31",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1646,
+   "line": 1534,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1547,11 +1544,11 @@
   },
   "Ising_rel4": {
    "number": "6.3b",
-   "page": "30",
+   "page": "31",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1666,
+   "line": 1554,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1565,11 +1562,11 @@
   },
   "Ising_rel4b": {
    "number": "6.3c",
-   "page": "30",
+   "page": "31",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1671,
+   "line": 1559,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1587,7 +1584,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1686,
+   "line": 1574,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1605,7 +1602,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1690,
+   "line": 1578,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1619,11 +1616,11 @@
   },
   "Ising_rel5": {
    "number": "6.9a",
-   "page": "31",
+   "page": "32",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1743,
+   "line": 1631,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1637,11 +1634,11 @@
   },
   "Ising_rel6": {
    "number": "6.9b",
-   "page": "31",
+   "page": "32",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1746,
+   "line": 1634,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1655,11 +1652,11 @@
   },
   "Ising_rel_cubic": {
    "number": "6.10",
-   "page": "31",
+   "page": "32",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1763,
+   "line": 1651,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1673,11 +1670,11 @@
   },
   "asympt_Ising1": {
    "number": "6.11",
-   "page": "31",
+   "page": "32",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1767,
+   "line": 1655,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1695,7 +1692,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1800,
+   "line": 1689,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1709,11 +1706,11 @@
   },
   "Ising_cpair": {
    "number": "6.18",
-   "page": "33",
+   "page": "34",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1818,
+   "line": 1707,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1727,11 +1724,11 @@
   },
   "fig:IsingD110plot13b": {
    "number": "8a",
-   "page": "34",
+   "page": "35",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1833,
+   "line": 1722,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1745,11 +1742,11 @@
   },
   "fig:IsingD110plot13a": {
    "number": "8b",
-   "page": "34",
+   "page": "35",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1842,
+   "line": 1731,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1763,11 +1760,11 @@
   },
   "fig:IsingD110plot13c": {
    "number": "8c",
-   "page": "34",
+   "page": "35",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1851,
+   "line": 1740,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1781,11 +1778,11 @@
   },
   "fig:IsingD110plot13": {
    "number": "8",
-   "page": "34",
+   "page": "35",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1855,
+   "line": 1744,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1795,15 +1792,15 @@
     "Fusion relations and the leading asymptotics"
    ],
    "appendix": false,
-   "caption": "The real and imaginary parts of the first 77 eigenvalues of the Hamiltonian for the defect $D_{1+\\sigma }(\\lambda )$ in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $. The purely real eigenvalues shown in black, complex eigenvalues in red. TCSA truncated at level 24, dimension 1296"
+   "caption": "The real and imaginary parts of the first 77 eigenvalues of the Hamiltonian for the defect $D_{1+\\sigma }(\\lambda )$ in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 24, dimension 1296"
   },
   "fig:IsingD121plot13b": {
    "number": "9a",
-   "page": "35",
+   "page": "36",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1896,
+   "line": 1785,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1817,11 +1814,11 @@
   },
   "fig:IsingD121plot13a": {
    "number": "9b",
-   "page": "35",
+   "page": "36",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1905,
+   "line": 1794,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1835,11 +1832,11 @@
   },
   "fig:IsingD121plot13c": {
    "number": "9c",
-   "page": "35",
+   "page": "36",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1914,
+   "line": 1803,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1853,11 +1850,11 @@
   },
   "fig:IsingD121plot14": {
    "number": "9",
-   "page": "35",
+   "page": "36",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1918,
+   "line": 1807,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1867,7 +1864,7 @@
     "Fusion relations and the leading asymptotics"
    ],
    "appendix": false,
-   "caption": "The real and imaginary parts of the first 82 eigenvalues of the Hamiltonian for the defect $D_{1+2\\sigma +\\epsilon }(\\lambda )$ in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $ The purely real eigenvalues shown in black, complex eigenvalues in red. TCSA truncated at level 20, dimension 1287"
+   "caption": "The real and imaginary parts of the first 82 eigenvalues of the Hamiltonian for the defect $D_{1+2\\sigma +\\epsilon }(\\lambda )$ in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 20, dimension 1287"
   },
   "fig:IsingD111plot13b": {
    "number": "10a",
@@ -1875,7 +1872,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1930,
+   "line": 1819,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1893,7 +1890,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1939,
+   "line": 1828,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1911,7 +1908,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1948,
+   "line": 1837,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1929,7 +1926,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1953,
+   "line": 1842,
    "sections": [
     "sec:Ising",
     "sec:ising"
@@ -1939,15 +1936,15 @@
     "Fusion relations and the leading asymptotics"
    ],
    "appendix": false,
-   "caption": "The real and imaginary parts of the first 82 eigenvalues of the Hamiltonian for the defect $D_{1+\\sigma +\\epsilon }(\\lambda )$ in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $ The purely real eigenvalues shown in black, complex eigenvalues in red. TCSA truncated at level 26, dimension 2631"
+   "caption": "The real and imaginary parts of the first 82 eigenvalues of the Hamiltonian for the defect $D_{1+\\sigma +\\epsilon }(\\lambda )$ in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 26, dimension 2631"
   },
   "sec:E8_1": {
    "number": "6.2",
-   "page": "35",
+   "page": "37",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 1958,
+   "line": 1847,
    "sections": [
     "sec:Ising"
    ],
@@ -1959,11 +1956,11 @@
   },
   "eq:Tdef": {
    "number": "6.22",
-   "page": "36",
+   "page": "37",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1969,
+   "line": 1858,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -1982,7 +1979,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1996,
+   "line": 1885,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2001,7 +1998,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 1999,
+   "line": 1888,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2016,11 +2013,11 @@
   },
   "eq:Tperiod": {
    "number": "6.24",
-   "page": "37",
+   "page": "38",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2005,
+   "line": 1894,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2035,11 +2032,11 @@
   },
   "eq:T-rel": {
    "number": "6.25",
-   "page": "37",
+   "page": "38",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2015,
+   "line": 1904,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2054,11 +2051,11 @@
   },
   "eq:T-rel1": {
    "number": "6.25a",
-   "page": "37",
+   "page": "38",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2019,
+   "line": 1908,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2073,11 +2070,11 @@
   },
   "eq:T-rel4": {
    "number": "6.25b",
-   "page": "37",
+   "page": "38",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2022,
+   "line": 1911,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2092,11 +2089,11 @@
   },
   "eq:T-rel5": {
    "number": "6.25c",
-   "page": "37",
+   "page": "38",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2025,
+   "line": 1914,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2111,11 +2108,11 @@
   },
   "eq:cubic-via-T": {
    "number": "6.26",
-   "page": "37",
+   "page": "38",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2035,
+   "line": 1924,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2130,11 +2127,11 @@
   },
   "eq:ses": {
    "number": "6.27",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2049,
+   "line": 1938,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2149,11 +2146,11 @@
   },
   "eq:E8-construction": {
    "number": "6.28",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2058,
+   "line": 1947,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2168,11 +2165,11 @@
   },
   "eq:c7": {
    "number": "6.28a",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2061,
+   "line": 1950,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2187,11 +2184,11 @@
   },
   "eq:c6": {
    "number": "6.28b",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2063,
+   "line": 1952,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2206,11 +2203,11 @@
   },
   "eq:c5": {
    "number": "6.28c",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2065,
+   "line": 1954,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2225,11 +2222,11 @@
   },
   "eq:c4": {
    "number": "6.28d",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2067,
+   "line": 1956,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2244,11 +2241,11 @@
   },
   "eq:c1": {
    "number": "6.28e",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2069,
+   "line": 1958,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2263,11 +2260,11 @@
   },
   "eq:c3": {
    "number": "6.28f",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2071,
+   "line": 1960,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2282,11 +2279,11 @@
   },
   "eq:c2": {
    "number": "6.28g",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2073,
+   "line": 1962,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2301,11 +2298,11 @@
   },
   "eq:E8-polys": {
    "number": "6.29",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2085,
+   "line": 1974,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2320,11 +2317,11 @@
   },
   "eq:E8-polys-8": {
    "number": "6.29a",
-   "page": "38",
+   "page": "39",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2087,
+   "line": 1976,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2343,7 +2340,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2090,
+   "line": 1979,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2358,11 +2355,11 @@
   },
   "eq:E8-Tsystem": {
    "number": "6.30",
-   "page": "39",
+   "page": "40",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2107,
+   "line": 1996,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2377,11 +2374,11 @@
   },
   "eq:E8-Tsystem-explicit": {
    "number": "6.31",
-   "page": "39",
+   "page": "40",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2111,
+   "line": 2000,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2396,11 +2393,11 @@
   },
   "eq:E8-leading": {
    "number": "6.32",
-   "page": "41",
+   "page": "42",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2163,
+   "line": 2052,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2408,7 +2405,7 @@
    "section_titles": [
     "The Ising model",
     "\\boldmath The $E_{8}$ T-system from perturbed defects\\codechecksection{sec:E8_1}",
-    "Leading asymptotic solution."
+    "Leading asymptotic solution"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{X_a}(\\lambda)\\sim{\\cal D}_{\\ir,a}\\,e^{-f_a\\lambda^{8/15}}\\,,\\qquad f_8=f\\,."
@@ -2419,7 +2416,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2168,
+   "line": 2057,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2427,7 +2424,7 @@
    "section_titles": [
     "The Ising model",
     "\\boldmath The $E_{8}$ T-system from perturbed defects\\codechecksection{sec:E8_1}",
-    "Leading asymptotic solution."
+    "Leading asymptotic solution"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{\\ir,a}^2&=\\prod_b{\\cal D}_{\\ir,b}^{I_{ab}}\\,,"
@@ -2438,7 +2435,7 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2170,
+   "line": 2059,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2446,7 +2443,7 @@
    "section_titles": [
     "The Ising model",
     "\\boldmath The $E_{8}$ T-system from perturbed defects\\codechecksection{sec:E8_1}",
-    "Leading asymptotic solution."
+    "Leading asymptotic solution"
    ],
    "appendix": false,
    "tex": "2\\cos(\\tfrac{\\pi}{30})f_a&=\\sum_bI_{ab}\\,f_b\\,."
@@ -2457,7 +2454,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2186,
+   "line": 2075,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2476,7 +2473,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2194,
+   "line": 2083,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2491,11 +2488,11 @@
   },
   "eq:triangle": {
    "number": "6.36",
-   "page": "43",
+   "page": "44",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2198,
+   "line": 2087,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2510,11 +2507,11 @@
   },
   "eq:triangle2": {
    "number": "6.37",
-   "page": "43",
+   "page": "44",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2202,
+   "line": 2091,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2529,11 +2526,11 @@
   },
   "sssec:ZamE8": {
    "number": "6.2.6",
-   "page": "43",
+   "page": "44",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2210,
+   "line": 2099,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2551,7 +2548,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2217,
+   "line": 2106,
    "sections": [
     "sec:Ising",
     "sec:E8_1",
@@ -2567,11 +2564,11 @@
   },
   "eq:E8-Ysystem": {
    "number": "6.41",
-   "page": "44",
+   "page": "45",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2224,
+   "line": 2113,
    "sections": [
     "sec:Ising",
     "sec:E8_1",
@@ -2587,11 +2584,11 @@
   },
   "tab:E8nodes": {
    "number": "1",
-   "page": "45",
+   "page": "46",
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2266,
+   "line": 2155,
    "sections": [
     "sec:Ising",
     "sec:E8_1",
@@ -2607,11 +2604,11 @@
   },
   "sssec:Dorey-Lishman": {
    "number": "6.2.7",
-   "page": "45",
+   "page": "46",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2327,
+   "line": 2162,
    "sections": [
     "sec:Ising",
     "sec:E8_1"
@@ -2629,7 +2626,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2369,
+   "line": 2205,
    "sections": [
     "sec:Ising"
    ],
@@ -2641,11 +2638,11 @@
   },
   "Ising_sectors": {
    "number": "6.47",
-   "page": "47",
+   "page": "48",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2374,
+   "line": 2210,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2659,11 +2656,11 @@
   },
   "Ising_sub_exp2": {
    "number": "6.48",
-   "page": "47",
+   "page": "48",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2390,
+   "line": 2226,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2677,11 +2674,11 @@
   },
   "bconj2": {
    "number": "6.49",
-   "page": "47",
+   "page": "48",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2395,
+   "line": 2231,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2699,7 +2696,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2432,
+   "line": 2268,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2709,33 +2706,15 @@
     "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
    ],
    "appendix": false,
-   "caption": "Multiplicities of the subleading defects in the Ising model defects T-system. Only the values over the half-period given, the conjugation symmetry fixes the rest by $t_{k}[31-n]=t_{k}[n]$"
-  },
-  "T-mult": {
-   "number": "6.51",
-   "page": "49",
-   "kind": "equation",
-   "env": "equation",
-   "file": "p1-phys-flows-v3.tex",
-   "line": 2442,
-   "sections": [
-    "sec:Ising",
-    "sec:E8_2"
-   ],
-   "section_titles": [
-    "The Ising model",
-    "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
-   ],
-   "appendix": false,
-   "tex": "t_{k}[n+1]\\,t_{k}[n-1] \\;=\\; 1+\\prod_{l\\sim k} t_{l}[n]"
+   "caption": "Multiplicities of the subleading defects in the Ising model defects T-system. Only the values over the half-period are given; the conjugation symmetry fixes the rest by $t_{k}[31-n]=t_{k}[n]$"
   },
   "fig:complete_Sauron": {
    "number": "12",
-   "page": "51",
+   "page": "50",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2483,
+   "line": 2286,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2747,13 +2726,49 @@
    "appendix": false,
    "caption": "The free energy density for the subleading asymptotic defects of $D_{1+\\sigma }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$. The plot shows all of the 168 subleading defects (170 including the two leading ones) with the ones identified using TCSA data shown in colour, cf.\\ Figure \\ref {fig:Ising_sub1}. \\\\ (a) Real part: the White Tower \\minastirith . (b) Imaginary part: the Eye of Sauron \\sauroneye"
   },
+  "T-mult": {
+   "number": "6.51",
+   "page": "51",
+   "kind": "equation",
+   "env": "equation",
+   "file": "p1-phys-flows-v3.tex",
+   "line": 2296,
+   "sections": [
+    "sec:Ising",
+    "sec:E8_2"
+   ],
+   "section_titles": [
+    "The Ising model",
+    "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
+   ],
+   "appendix": false,
+   "tex": "t_{k}[n+1]\\,t_{k}[n-1] \\;=\\; 1+\\prod_{l\\sim k} t_{l}[n]"
+  },
   "fig:Ising_sub1": {
    "number": "13",
+   "page": "51",
+   "kind": "figure",
+   "env": "figure",
+   "file": "p1-phys-flows-v3.tex",
+   "line": 2355,
+   "sections": [
+    "sec:Ising",
+    "sec:E8_2"
+   ],
+   "section_titles": [
+    "The Ising model",
+    "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
+   ],
+   "appendix": false,
+   "caption": "Real (left) and imaginary (right) parts of the first 400 eigenvalues of $D_{1+\\sigma }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$ with subleading lines fitted; $l=14.2$, truncation level 31, dimension 4037"
+  },
+  "fig:Ising_sub2": {
+   "number": "14",
    "page": "52",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2568,
+   "line": 2434,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2763,15 +2778,15 @@
     "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
    ],
    "appendix": false,
-   "caption": "Real (left) and imaginary (right) parts of the first 400 eigenstates of $D_{1+\\sigma }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$ with subleading lines fitted; $l=14.2$, truncation level 31, dimension 4037"
+   "caption": "Real (left) and imaginary (right) parts of the first 200 eigenvalues of $D_{1+\\sigma +\\epsilon }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$ with subleading lines fitted; $l=12$, truncation level 30, dimension 5001"
   },
-  "fig:Ising_sub2": {
-   "number": "14",
+  "fig:Ising_sub3": {
+   "number": "15",
    "page": "53",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2626,
+   "line": 2493,
    "sections": [
     "sec:Ising",
     "sec:E8_2"
@@ -2781,25 +2796,7 @@
     "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
    ],
    "appendix": false,
-   "caption": "Real (left) and imaginary (right) parts of the first 200 eigenstates of $D_{1+\\sigma +\\epsilon }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$ with subleading lines fitted; $l=12$, truncation level 30, dimension 5001"
-  },
-  "fig:Ising_sub3": {
-   "number": "15",
-   "page": "54",
-   "kind": "figure",
-   "env": "figure",
-   "file": "p1-phys-flows-v3.tex",
-   "line": 2674,
-   "sections": [
-    "sec:Ising",
-    "sec:E8_2"
-   ],
-   "section_titles": [
-    "The Ising model",
-    "Subleading asymptotic defects\\codechecksection{sec:E8_2}"
-   ],
-   "appendix": false,
-   "caption": "Real (left) and imaginary (right) parts of the first 400 eigenstates of $D_{1+2\\sigma +\\epsilon }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$ with subleading lines fitted; $l=10$, truncation level 24, dimension 2639"
+   "caption": "Real (left) and imaginary (right) parts of the first 400 eigenvalues of $D_{1+2\\sigma +\\epsilon }(\\lambda )$ in the Ising model plotted on the interval $\\theta \\in (0,2\\pi )$ with subleading lines fitted; $l=12$, truncation level 24, dimension 2639"
   },
   "sec:examples": {
    "number": "7",
@@ -2807,7 +2804,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2828,
+   "line": 2505,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -2819,7 +2816,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2831,
+   "line": 2508,
    "sections": [
     "sec:examples"
    ],
@@ -2831,11 +2828,11 @@
   },
   "fig:LYplot3a": {
    "number": "16a",
-   "page": "56",
+   "page": "55",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2881,
+   "line": 2558,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2849,11 +2846,11 @@
   },
   "fig:LYplot3b": {
    "number": "16b",
-   "page": "56",
+   "page": "55",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2888,
+   "line": 2565,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2867,11 +2864,11 @@
   },
   "fig:LYplot3c": {
    "number": "16c",
-   "page": "56",
+   "page": "55",
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2896,
+   "line": 2573,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2885,11 +2882,11 @@
   },
   "fig:YLplots3": {
    "number": "16",
-   "page": "56",
+   "page": "55",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2901,
+   "line": 2578,
    "sections": [
     "sec:examples",
     "sec:LY-2par"
@@ -2899,7 +2896,7 @@
     "Two coupling flows in Lee-Yang model"
    ],
    "appendix": false,
-   "caption": "The first 30 eigenvalues (with ground state subtracted) of the $D_\\tau (\\lambda )\\cdot D_\\tau (\\lambda ')$ on a strip with boundary conditions $(1,1)$ plotted against $\\log (\\lambda )$. TCSA truncated to level 24 with 611 states"
+   "caption": "The first 30 eigenvalues (with ground state subtracted) of the Hamiltonian for $D_\\tau (\\lambda )\\cdot D_\\tau (\\lambda ')$ on a strip with boundary conditions $(1,1)$ plotted against $\\log (\\lambda )$. TCSA truncated to level 24 with 611 states"
   },
   "sec:TCIM": {
    "number": "7.2",
@@ -2907,7 +2904,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 2907,
+   "line": 2584,
    "sections": [
     "sec:examples"
    ],
@@ -2915,7 +2912,7 @@
     "Further examples"
    ],
    "appendix": false,
-   "title": "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+   "title": "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
   },
   "table:TIM": {
    "number": "3",
@@ -2923,32 +2920,32 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2919,
+   "line": 2596,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "caption": "Primary field labels in tricritical Ising model"
   },
   "TIM_reflection1": {
    "number": "7.7",
-   "page": "57",
+   "page": "56",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 2994,
+   "line": 2671,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{\\epsilon''} {\\cal D}_{\\sigma}(\\lambda) = {\\cal D}_{\\sigma}(-\\lambda) \\ ,\n\\quad\n {\\cal D}_{\\epsilon''} {\\cal D}_{1+\\epsilon}(\\lambda') = {\\cal D}_{\\epsilon'' + \\epsilon'}\\left(\\tfrac{3}{7}\\lambda'\\right) \\ ,"
@@ -2959,14 +2956,14 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3005,
+   "line": 2682,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{\\sigma}(\\lambda) {\\cal D}_{\\sigma}(\\pm i\\lambda) \n&= {\\cal D}_{1+\\epsilon}(\\pm iC\\lambda^2) + {\\cal D}_{\\epsilon''}{\\cal D}_{1+\\epsilon}(\\mp iC\\lambda^2) \\, ,\n\\\\\n{\\cal D}_{\\sigma}(\\lambda) {\\cal D}_{\\sigma}(e^{\\mp i\\frac{9\\pi}{10}}\\lambda) \n&= \n{\\cal D}_{1} + {\\cal D}_{\\epsilon''}{\\cal D}_{1+\\epsilon+\\epsilon'}(d_1 e^{\\pm i\\frac{\\pi}{10}}\\lambda^2, d_2 e^{\\pm i\\frac{\\pi}{10}}\\lambda^2)\\, , \n\\\\\n {\\cal D}_{1+\\epsilon}(\\lambda') {\\cal D}_{1+\\epsilon}(e^{\\pm i\\frac{4\\pi}{5}}\\lambda') \n&= \n{\\cal D}_{1+\\epsilon}(e^{\\mp i\\frac{3\\pi}{5}}\\lambda') + \n {\\cal D}_{1+\\epsilon+\\epsilon'}(2e^{\\pm i\\frac{2\\pi}{5}}\\lambda', Be^{\\pm i\\frac{2\\pi}{5}}\\lambda') \\, ,"
@@ -2977,14 +2974,14 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3009,
+   "line": 2686,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{\\sigma}(\\lambda) {\\cal D}_{\\sigma}(\\pm i\\lambda) \n&= {\\cal D}_{1+\\epsilon}(\\pm iC\\lambda^2) + {\\cal D}_{\\epsilon''}{\\cal D}_{1+\\epsilon}(\\mp iC\\lambda^2) \\, ,"
@@ -2995,14 +2992,14 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3014,
+   "line": 2691,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{\\sigma}(\\lambda) {\\cal D}_{\\sigma}(e^{\\mp i\\frac{9\\pi}{10}}\\lambda) \n&= \n{\\cal D}_{1} + {\\cal D}_{\\epsilon''}{\\cal D}_{1+\\epsilon+\\epsilon'}(d_1 e^{\\pm i\\frac{\\pi}{10}}\\lambda^2, d_2 e^{\\pm i\\frac{\\pi}{10}}\\lambda^2)\\, ,"
@@ -3013,14 +3010,14 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3020,
+   "line": 2697,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{1+\\epsilon}(\\lambda') {\\cal D}_{1+\\epsilon}(e^{\\pm i\\frac{4\\pi}{5}}\\lambda') \n&= \n{\\cal D}_{1+\\epsilon}(e^{\\mp i\\frac{3\\pi}{5}}\\lambda') + \n {\\cal D}_{1+\\epsilon+\\epsilon'}(2e^{\\pm i\\frac{2\\pi}{5}}\\lambda', Be^{\\pm i\\frac{2\\pi}{5}}\\lambda') \\, ,"
@@ -3031,32 +3028,32 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3072,
+   "line": 2749,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{\\sigma}(\\lambda) {\\cal D}_{\\sigma}(\\lambda e^{-i\\frac{9\\pi}{10}}) +{\\cal D}_{\\epsilon''}{\\cal D}_{1+\\epsilon}( e^{-i\\frac{9\\pi}{10}} C\\lambda^2) = {\\cal D}_{1} + {\\cal D}_{\\epsilon''}{\\cal D}_{1+\\epsilon}( e^{-i\\frac{3\\pi }{10}} C\\lambda^2)\n{\\cal D}_{1+\\epsilon}( i C\\lambda^2) \\, ."
   },
   "TIM_ansatz1": {
    "number": "7.11",
-   "page": "58",
+   "page": "57",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3080,
+   "line": 2757,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{1+\\epsilon}(r e^{i\\theta})\\sim {\\cal D}^{1+\\epsilon}_{\\ir} e^{\\tau e^{i\\frac{5[\\theta]}{9}}} \\, , \\quad \\tau = b r^{5/9} \\to \\infty"
@@ -3067,17 +3064,17 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3084,
+   "line": 2761,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
-   "tex": "{\\cal D}_{\\sigma}(r e^{i\\theta}) \\sim \n \\begin{cases} \n {\\cal D}_{\\ir}^{+}e^{te^{i\\frac{10\\theta}{9}}} & \\theta \\in \\left(-\\frac{\\pi}{2},\\frac{\\pi}{2}\\right) \\\\\n {\\cal D}_{\\ir}^{-}e^{te^{i\\frac{10(\\theta-\\pi)}{9}}} & \\theta \\in \\left(\\frac{\\pi}{2},\\pi\\right) \\\\\n {\\cal D}_{\\ir}^{-}e^{te^{i\\frac{10(\\theta+\\pi)}{9}}} & \\theta \\in \\left(-\\pi,-\\frac{\\pi}{2}\\right)\n \\end{cases}\n \\, , \\quad t=ar^{10/9} \\to \\infty"
+   "tex": "{\\cal D}_{\\sigma}(r e^{i\\theta}) \\sim \n \\begin{cases} \n {\\cal D}_{\\ir}^{+}\\exp\\big(te^{i\\frac{10\\theta}{9}}\\big) & \\theta \\in \\left(-\\frac{\\pi}{2},\\frac{\\pi}{2}\\right) \\\\\n {\\cal D}_{\\ir}^{-}\\exp\\big(te^{i\\frac{10(\\theta-\\pi)}{9}}\\big) & \\theta \\in \\left(\\frac{\\pi}{2},\\pi\\right) \\\\\n {\\cal D}_{\\ir}^{-}\\exp\\big(te^{i\\frac{10(\\theta+\\pi)}{9}}\\big) & \\theta \\in \\left(-\\pi,-\\frac{\\pi}{2}\\right)\n \\end{cases}\n \\, , \\quad t=ar^{10/9} \\to \\infty"
   },
   "mat_cond": {
    "number": "7.14",
@@ -3085,14 +3082,14 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3102,
+   "line": 2779,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "bC^{5/9}=2\\cos\\left(\\tfrac{5\\pi}{18}\\right)a \\, ."
@@ -3103,14 +3100,14 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3117,
+   "line": 2794,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "caption": "Real parts of the exponentials for the terms in the TIM relation (\\ref {TIMrel1}) plotted on the interval $\\theta \\in (-\\pi ,\\pi )$. The blue line corresponds to the exponential on the left hand side and the two red lines (solid and dashed) to the two terms on the right hand side. The top line is a double line with red/blue colouring that demonstrates that the leading exponents are always the same on both sides of the equation"
@@ -3121,71 +3118,71 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3135,
+   "line": 2812,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "caption": "Real parts of the exponentials for the terms in the TIM relation (\\ref {TIM_rel_combo}) plotted on the interval $\\theta \\in (-\\pi ,\\pi )$. The blue lines correspond to the terms on the left hand side and the red -- to the right hand side. The top line being a double colour demonstrates that the leading exponentials on both sides are the same"
   },
   "TIMD1eps": {
-   "number": "7.20",
-   "page": "60",
+   "number": "7.19",
+   "page": "59",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3158,
+   "line": 2849,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}^{1+\\epsilon}_{\\ir} = {\\cal D}_{1}"
   },
   "TIM_sig_asymp": {
-   "number": "7.21",
+   "number": "7.20",
    "page": "60",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3163,
+   "line": 2854,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "tex": "{\\cal D}_{\\ir}^{+} = {\\cal D}_{1}\\, , \\enspace {\\cal D}_{\\ir}^{-}= {\\cal D}_{\\epsilon''} \\quad \\mbox{ or } \\quad\n{\\cal D}_{\\ir}^{-} = {\\cal D}_{1}\\, , \\enspace {\\cal D}_{\\ir}^{+}= {\\cal D}_{\\epsilon''} \\, ."
   },
   "TIM_except": {
-   "number": "7.22",
+   "number": "7.21",
    "page": "60",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3170,
+   "line": 2861,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
-   "tex": "\\theta\\in \\{0,\\pm \\frac{\\pi}{2},\\pi \\}\\cup\\{-\\frac{15\\pi}{20}, -\\frac{7\\pi}{20},\\frac{\\pi}{4}, \\frac{13\\pi}{20}\\}"
+   "tex": "\\theta\\in \\big\\{0,\\pm \\tfrac{\\pi}{2},\\pi \\big\\}\\cup \\big\\{-\\tfrac{15\\pi}{20}, -\\tfrac{7\\pi}{20},\\tfrac{\\pi}{4}, \\tfrac{13\\pi}{20} \\big\\}"
   },
   "sec:E7": {
    "number": "7.2.1",
@@ -3193,14 +3190,14 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3191,
+   "line": 2884,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "title": "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
@@ -3211,7 +3208,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3215,
+   "line": 2908,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3219,19 +3216,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "caption": "The $E_7$ Dynkin diagram with the topological defect $X_a$ underlying the perturbed defect $T_a$ of each node (below) and the corresponding particle of the $E_7$ scattering theory (above). The three shaded nodes are the defects ${\\cal D}_\\sigma $, ${\\cal D}_{1+\\epsilon }$ and ${\\cal D}_{1+\\epsilon +\\epsilon '}$ of section~\\ref {sec:TCIM}. The double circles mark the nodes with $n_a=1$ in \\eqref {eq:E7-Tsystem}, whose defects are odd under $\\lambda \\to -\\lambda $"
   },
   "eq:E7-Tdef": {
-   "number": "7.24",
-   "page": "62",
+   "number": "7.23",
+   "page": "61",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3231,
+   "line": 2924,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3239,19 +3236,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "T_7(u):={\\cal D}_\\sigma\\big(e^{i\\pi u/20}\\lambda\\big)\\,,\\qquad J:={\\cal D}_{\\epsilon''}\\,,"
   },
   "eq:E7-T16": {
-   "number": "7.25",
+   "number": "7.24",
    "page": "62",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3236,
+   "line": 2929,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3259,19 +3256,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "T_1(u)={\\cal D}_{1+\\epsilon}\\big(Ce^{i\\pi u/10}\\lambda^2\\big)\\,,\\qquad\nT_6(u)={\\cal D}_{1+\\epsilon+\\epsilon'}\\big(d_1e^{i\\pi u/10}\\lambda^2,\\,d_2e^{i\\pi u/10}\\lambda^2\\big)\\,."
   },
   "eq:E7-construction": {
-   "number": "7.26",
+   "number": "7.25",
    "page": "62",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3241,
+   "line": 2934,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3279,19 +3276,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&T_6(u):&\nT_7(u+1)\\,T_7(u-1)&=J+T_6(u)\\,,\\\\\n&T_1(u):&\nT_7(u+5)\\,T_7(u-5)&=T_1(u)+J\\,T_1(u+10)\\,,\\\\\n&T_5(u):&\nT_7(u+2)\\,T_6(u-1)&=J\\,T_7(u-2)+T_5(u)\\,,\\\\\n&T_4(u):&\nT_7(u+3)\\,T_5(u-1)&=J\\,T_6(u-2)+T_4(u)\\,,\\\\\n&T_3(u):&\nT_1(u+1)\\,T_1(u-1)&=1+T_3(u)\\,,\\\\\n&T_2(u):&\nT_7(u+4)\\,T_1(u-3)&=J\\,T_7(u-8)+T_2(u)\\,,"
   },
   "eq:E7c6": {
-   "number": "7.26a",
+   "number": "7.25a",
    "page": "62",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3244,
+   "line": 2937,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3299,19 +3296,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&T_6(u):&\nT_7(u+1)\\,T_7(u-1)&=J+T_6(u)\\,,"
   },
   "eq:E7c1": {
-   "number": "7.26b",
+   "number": "7.25b",
    "page": "62",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3246,
+   "line": 2939,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3319,19 +3316,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&T_1(u):&\nT_7(u+5)\\,T_7(u-5)&=T_1(u)+J\\,T_1(u+10)\\,,"
   },
   "eq:E7c5": {
-   "number": "7.26c",
+   "number": "7.25c",
    "page": "62",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3248,
+   "line": 2941,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3339,19 +3336,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&T_5(u):&\nT_7(u+2)\\,T_6(u-1)&=J\\,T_7(u-2)+T_5(u)\\,,"
   },
   "eq:E7c4": {
-   "number": "7.26d",
+   "number": "7.25d",
    "page": "62",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3250,
+   "line": 2943,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3359,19 +3356,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&T_4(u):&\nT_7(u+3)\\,T_5(u-1)&=J\\,T_6(u-2)+T_4(u)\\,,"
   },
   "eq:E7c3": {
-   "number": "7.26e",
+   "number": "7.25e",
    "page": "62",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3252,
+   "line": 2945,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3379,19 +3376,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&T_3(u):&\nT_1(u+1)\\,T_1(u-1)&=1+T_3(u)\\,,"
   },
   "eq:E7c2": {
-   "number": "7.26f",
+   "number": "7.25f",
    "page": "62",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3254,
+   "line": 2947,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3399,19 +3396,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&T_2(u):&\nT_7(u+4)\\,T_1(u-3)&=J\\,T_7(u-8)+T_2(u)\\,,"
   },
   "eq:E7-Tsystem": {
-   "number": "7.27",
+   "number": "7.26",
    "page": "62",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3260,
+   "line": 2954,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3419,19 +3416,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "T_a(u+1)\\,T_a(u-1)=J^{\\,n_a}+\\prod_{b=1}^7T_b(u)^{I_{ab}}\\,,\\qquad n_a=\\begin{cases}1\\,,&a=2,5,7\\,,\\\\0\\,,&a=1,3,4,6\\,,\\end{cases}"
   },
   "eq:E7-Tsystem-explicit": {
-   "number": "7.28",
+   "number": "7.27",
    "page": "63",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3264,
+   "line": 2958,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3439,19 +3436,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "T_7^+T_7^-&=J+T_6\\,, & T_6^+T_6^-&=1+T_5T_7\\,, & T_5^+T_5^-&=J+T_4T_6\\,, & T_4^+T_4^-&=1+T_2T_3T_5\\,,\\\\\nT_3^+T_3^-&=1+T_1T_4\\,, & T_2^+T_2^-&=J+T_4\\,, & T_1^+T_1^-&=1+T_3\\,. &&"
   },
   "eq:E7-period": {
-   "number": "7.29",
+   "number": "7.28",
    "page": "63",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3270,
+   "line": 2964,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3459,19 +3456,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "T_a(u+20)=J^{\\,n_a}\\,T_a(u)"
   },
   "eq:E7-TIMrel5": {
-   "number": "7.30",
+   "number": "7.29",
    "page": "63",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3275,
+   "line": 2969,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3479,19 +3476,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
-   "tex": "T_1(u-4)\\,T_1(u+4)=T_1(u+10)+T_6(u)\\,,"
+   "tex": "T_1(u-4)\\,T_1(u+4)=T_1(u+10)+T_6(u)\\,."
   },
   "eq:TIMq2": {
-   "number": "7.31",
+   "number": "7.30",
    "page": "63",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3279,
+   "line": 2973,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3499,19 +3496,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "&X_{-4}X_{-2}X_2X_4+X_{-4}+X_4+X_{-1}X_1+J\\,(X_{-2}X_{-1}+X_1X_2)\\\\\n&\\qquad=J+J\\,X_{-1}X_1X_5+X_{-2}X_{-1}X_4+X_{-4}X_1X_2+X_{-4}X_4X_5\\,."
   },
   "eq:E7-leading": {
-   "number": "7.32",
+   "number": "7.31",
    "page": "63",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3285,
+   "line": 2979,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3519,19 +3516,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "T_a(0)\\sim{\\cal D}_{\\ir,a}\\,\\exp\\!\\Big(\\frac{f_a}{f_7}\\,t\\,e^{i\\tfrac{10}{9}\\theta}\\Big)={\\cal D}_{\\ir,a}\\,\\exp\\big(f_a\\,\\lambda^{10/9}\\big)\\,,"
   },
   "eq:E7-masses": {
-   "number": "7.33",
+   "number": "7.32",
    "page": "64",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3289,
+   "line": 2983,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3539,19 +3536,19 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
    "tex": "\\frac{f_a}{f_7}=\\frac{m_{i(a)}}{m_1}\\,,"
   },
   "eq:E7-IR": {
-   "number": "7.34",
+   "number": "7.33",
    "page": "64",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3294,
+   "line": 2988,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3559,7 +3556,7 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
@@ -3571,7 +3568,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3319,
+   "line": 3013,
    "sections": [
     "sec:examples",
     "sec:TCIM",
@@ -3579,7 +3576,7 @@
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}",
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}",
     "The \\boldmath $E_7$ T-system\\codechecksection{sec:E7}"
    ],
    "appendix": false,
@@ -3591,14 +3588,14 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3326,
+   "line": 3020,
    "sections": [
     "sec:examples",
     "sec:TCIM"
    ],
    "section_titles": [
     "Further examples",
-    "The tri-critical Ising model and \\texorpdfstring{$E_7$}{E7}"
+    "The tricritical Ising model and \\texorpdfstring{$E_7$}{E7}"
    ],
    "appendix": false,
    "title": "\\boldmath Relation to the $E_7$ TBA"
@@ -3609,7 +3606,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3338,
+   "line": 3032,
    "sections": [
     "sec:examples"
    ],
@@ -3620,12 +3617,12 @@
    "title": "\\texorpdfstring{$M(p,q)$}{M(p,q)} minimal models perturbed by \\texorpdfstring{$\\phi_{1,3}$}{phi(1,3)}"
   },
   "eq:lead13": {
-   "number": "7.37",
+   "number": "7.36",
    "page": "65",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3369,
+   "line": 3063,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3638,12 +3635,12 @@
    "tex": "D_{1,s}(\\lambda)\\simeq\n \\begin{cases}\n D_{r_s^+,1}\\,\\exp\\!\\big(a_s^+\\,\\lambda^{\\alpha}\\big)\\,, & |\\theta|<\\theta_s\\,,\\\\[3pt]\n D_{r_s^-,1}\\,\\exp\\!\\big(a_s^-\\,(-\\lambda)^{\\alpha}\\big)\\,, & \\theta_s<|\\theta|\\le\\pi\\,,\n \\end{cases}"
   },
   "eq:lead13amp": {
-   "number": "7.38",
+   "number": "7.37",
    "page": "66",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3375,
+   "line": 3069,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3661,7 +3658,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3466,
+   "line": 3112,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3679,7 +3676,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3490,
+   "line": 3133,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3699,7 +3696,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3497,
+   "line": 3140,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3719,7 +3716,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3504,
+   "line": 3147,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3739,7 +3736,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3511,
+   "line": 3154,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3759,7 +3756,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3518,
+   "line": 3161,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3779,7 +3776,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3525,
+   "line": 3168,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3799,7 +3796,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3532,
+   "line": 3175,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3819,7 +3816,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3597,
+   "line": 3240,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3831,7 +3828,7 @@
     "\\boldmath $M(4,9)$ minimal model"
    ],
    "appendix": false,
-   "caption": "The TCSA results for the IR behaviour of the defects $D_{1,s}(\\lambda )$ in the model $M(4,9)$"
+   "caption": "The TCSA results for the IR behaviour of the defects $D_{1,s}(\\lambda )$ in the model $M(4,9)$. In the column headings, $\\theta _s$ denotes the position of the anti-Stokes ray"
   },
   "sec:M59": {
    "number": "7.3.2",
@@ -3839,7 +3836,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3607,
+   "line": 3250,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)"
@@ -3857,7 +3854,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3641,
+   "line": 3281,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3877,7 +3874,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3648,
+   "line": 3288,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3897,7 +3894,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3655,
+   "line": 3295,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3917,7 +3914,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3662,
+   "line": 3302,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3937,7 +3934,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3669,
+   "line": 3309,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3957,7 +3954,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3676,
+   "line": 3316,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3977,7 +3974,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3683,
+   "line": 3323,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -3989,7 +3986,7 @@
     "\\boldmath $M(5,9)$ minimal model"
    ],
    "appendix": false,
-   "caption": "The real and imaginary parts of the first 200 eigenvalues of the Hamiltonians for the defect $D_{1,s}(\\lambda )$ in the model $M(5,9)$ in the strip with $(1,1)$ boundary conditions, plotted against $\\theta =\\arg (\\lambda )$ with $\\theta \\in [-10\\pi /9,10\\pi /9]$ The purely real eigenvalues are shown in black, complex eigenvalues in red. The predicted locations of anti-Stokes rays are shown as dashed lines. The TCSA data are all calculated with truncation level 18 and $|\\lambda | \\pi ^{-y} = 10$"
+   "caption": "The real and imaginary parts of the first 200 eigenvalues of the Hamiltonians for the defect $D_{1,s}(\\lambda )$ in the model $M(5,9)$ in the strip with $(1,1)$ boundary conditions, plotted against $\\theta =\\arg (\\lambda )$ with $\\theta \\in [-10\\pi /9,10\\pi /9]$. The purely real eigenvalues are shown in black, complex eigenvalues in red. The predicted locations of anti-Stokes rays are shown as dashed lines. The TCSA data are all calculated with truncation level 18 and $|\\lambda | \\pi ^{-y} = 10$"
   },
   "tab:m59results": {
    "number": "6",
@@ -3997,7 +3994,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3755,
+   "line": 3395,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -4009,7 +4006,7 @@
     "\\boldmath $M(5,9)$ minimal model"
    ],
    "appendix": false,
-   "caption": "The TCSA results for the IR behaviour of the defects $D_{1,s}(\\lambda )$ in the model $M(5,9)$, truncated to level 18 with $|\\lambda | \\pi ^{-y} = 10$ (with $\\lambda \\to -\\lambda $ in \\eqref {eq:lead13})"
+   "caption": "The TCSA results for the IR behaviour of the defects $D_{1,s}(\\lambda )$ in the model $M(5,9)$, truncated to level 18 with $|\\lambda | \\pi ^{-y} = 10$ (with $\\lambda \\to -\\lambda $ in \\eqref {eq:lead13}). In the column headings, $\\theta _s$ denotes the position of the anti-Stokes ray"
   },
   "sec:tsystems": {
    "number": "7.3.2",
@@ -4017,7 +4014,7 @@
    "kind": "table",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3765,
+   "line": 3405,
    "sections": [
     "sec:examples",
     "ssec:M(p,q)",
@@ -4037,7 +4034,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3804,
+   "line": 3413,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4049,7 +4046,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3838,
+   "line": 3447,
    "sections": [
     "sec:conclusions"
    ],
@@ -4063,11 +4060,11 @@
   },
   "eq:concl-A22": {
    "number": "8.2",
-   "page": "71",
+   "page": "72",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3851,
+   "line": 3461,
    "sections": [
     "sec:conclusions"
    ],
@@ -4085,7 +4082,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3872,
+   "line": 3482,
    "sections": [
     "sec:conclusions"
    ],
@@ -4103,7 +4100,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3873,
+   "line": 3483,
    "sections": [
     "sec:conclusions"
    ],
@@ -4117,11 +4114,11 @@
   },
   "eq:cfixed": {
    "number": "8.6",
-   "page": "72",
+   "page": "73",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3877,
+   "line": 3487,
    "sections": [
     "sec:conclusions"
    ],
@@ -4139,7 +4136,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3878,
+   "line": 3488,
    "sections": [
     "sec:conclusions"
    ],
@@ -4157,7 +4154,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3902,
+   "line": 3513,
    "sections": [
     "sec:conclusions"
    ],
@@ -4167,7 +4164,7 @@
     "T-systems."
    ],
    "appendix": false,
-   "caption": "The Deligne exceptional series: the model realised by the coset \\eqref {eq:delignecoset}, the adjoint field $\\phi _{\\rm adj}$ and its weight, and the central charge \\eqref {eq:concl-coset}. The four-state Potts model is the $\\mathbb Z_2$ orbifold of the compact boson at radius $r=\\sqrt 2$ \\cite {Ginsparg:1988ui}. The last two rows are the cases studied in this paper"
+   "caption": "The Deligne exceptional series: the model realised by the coset \\eqref {eq:delignecoset}, the adjoint field $\\phi _{\\rm adj}$ and its weight, and the central charge \\eqref {eq:concl-coset}. The four-state Potts model is the $\\mathbb Z_2$ orbifold of the compact boson at radius $r=\\sqrt 2$ \\cite {Ginsparg:1987eb}. The last two rows are the cases studied in this paper"
   },
   "eq:concl-Fib": {
    "number": "8.8",
@@ -4175,25 +4172,25 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3920,
+   "line": 3531,
    "sections": [
     "sec:conclusions"
    ],
    "section_titles": [
     "Discussion and Outlook\\codechecksection{sec:conclusions}",
     "Outlook",
-    "Sub-leading terms."
+    "Subleading terms."
    ],
    "appendix": false,
    "tex": "M_s(n)=F_{\\min(2r,\\,2m+1)}\\,,\\qquad r=\\min(s,q-s)\\,,\\quad m=\\min(n,q-1-n)\\,,"
   },
   "app:sol": {
    "number": "A",
-   "page": "76",
+   "page": "77",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 3970,
+   "line": 3582,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4201,11 +4198,11 @@
   },
   "eq:nm0": {
    "number": "A.1",
-   "page": "76",
+   "page": "77",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3976,
+   "line": 3588,
    "sections": [
     "app:sol"
    ],
@@ -4217,11 +4214,11 @@
   },
   "eq:nm1": {
    "number": "A.2",
-   "page": "76",
+   "page": "77",
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3980,
+   "line": 3592,
    "sections": [
     "app:sol"
    ],
@@ -4237,7 +4234,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 3990,
+   "line": 3602,
    "sections": [
     "app:sol"
    ],
@@ -4249,11 +4246,11 @@
   },
   "sec_Appendix_Ising": {
    "number": "B",
-   "page": "77",
+   "page": "78",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4019,
+   "line": 3630,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4261,11 +4258,11 @@
   },
   "gen_fus_I": {
    "number": "B.1",
-   "page": "77",
+   "page": "78",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4023,
+   "line": 3634,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4281,7 +4278,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4045,
+   "line": 3656,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4297,7 +4294,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4048,
+   "line": 3659,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4313,7 +4310,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4065,
+   "line": 3676,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4325,11 +4322,11 @@
   },
   "sim_tr2": {
    "number": "B.9",
-   "page": "78",
+   "page": "79",
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4074,
+   "line": 3685,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4345,7 +4342,7 @@
    "kind": "equation",
    "env": "equation",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4100,
+   "line": 3710,
    "sections": [
     "sec_Appendix_Ising"
    ],
@@ -4361,7 +4358,7 @@
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4156,
+   "line": 3766,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4369,11 +4366,11 @@
   },
   "eq:csystem": {
    "number": "C.5",
-   "page": "81",
+   "page": "82",
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4240,
+   "line": 3879,
    "sections": [
     "app:conventions"
    ],
@@ -4386,15 +4383,15 @@
   },
   "app:f0": {
    "number": "D",
-   "page": "82",
+   "page": "83",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4329,
+   "line": 3959,
    "sections": [],
    "section_titles": [],
    "appendix": false,
-   "title": "\\boldmath Details of the calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} perturbation in non-unitary minimal models"
+   "title": "\\boldmath Calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} in non-unitary minimal models"
   },
   "eq:d5": {
    "number": "D.5",
@@ -4402,12 +4399,12 @@
    "kind": "equation",
    "env": "subequations",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4371,
+   "line": 4001,
    "sections": [
     "app:f0"
    ],
    "section_titles": [
-    "\\boldmath Details of the calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} perturbation in non-unitary minimal models"
+    "\\boldmath Calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} in non-unitary minimal models"
    ],
    "appendix": true,
    "tex": "- f_0 \\lambda^{1/y} &=\n m \\,(\\lambda_{\\BLZ})^{2/y}\n \\;,\n \\\\\n m &= \\frac{2\\sqrt\\pi \\Gamma(1-1/y)}{\\Gamma(3/2-1/y)}\\left[ \\Gamma(1-t)\\right]^{2/y}\\;,\n \\\\\n f_0 &= -\\frac{\\Gamma(1 - 1/y)}{\\sqrt{\\pi} \\Gamma(3/2 - 1/y)}\n \\left[\n \\frac{\\Gamma(2-3t)\\Gamma(1-t)}{\\Gamma(1-2t)}\n \\right]^{1/y}"
@@ -4418,12 +4415,12 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4376,
+   "line": 4006,
    "sections": [
     "app:f0"
    ],
    "section_titles": [
-    "\\boldmath Details of the calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} perturbation in non-unitary minimal models"
+    "\\boldmath Calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} in non-unitary minimal models"
    ],
    "appendix": true,
    "tex": "- f_0 \\lambda^{1/y} &=\n m \\,(\\lambda_{\\BLZ})^{2/y}\n \\;,"
@@ -4434,12 +4431,12 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4378,
+   "line": 4008,
    "sections": [
     "app:f0"
    ],
    "section_titles": [
-    "\\boldmath Details of the calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} perturbation in non-unitary minimal models"
+    "\\boldmath Calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} in non-unitary minimal models"
    ],
    "appendix": true,
    "tex": "m &= \\frac{2\\sqrt\\pi \\Gamma(1-1/y)}{\\Gamma(3/2-1/y)}\\left[ \\Gamma(1-t)\\right]^{2/y}\\;,"
@@ -4450,12 +4447,12 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4383,
+   "line": 4013,
    "sections": [
     "app:f0"
    ],
    "section_titles": [
-    "\\boldmath Details of the calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} perturbation in non-unitary minimal models"
+    "\\boldmath Calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} in non-unitary minimal models"
    ],
    "appendix": true,
    "tex": "f_0 &= -\\frac{\\Gamma(1 - 1/y)}{\\sqrt{\\pi} \\Gamma(3/2 - 1/y)}\n \\left[\n \\frac{\\Gamma(2-3t)\\Gamma(1-t)}{\\Gamma(1-2t)}\n \\right]^{1/y}"
@@ -4466,23 +4463,23 @@
    "kind": "equation",
    "env": "align",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4399,
+   "line": 4029,
    "sections": [
     "app:f0"
    ],
    "section_titles": [
-    "\\boldmath Details of the calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} perturbation in non-unitary minimal models"
+    "\\boldmath Calculation of \\texorpdfstring{$f_0$}{f0} for \\texorpdfstring{$D_{1,2}(\\lambda)$}{D(1,2)(lambda)} in non-unitary minimal models"
    ],
    "appendix": true,
    "tex": "-\\hat f_0\\,|\\lambda|^{1/y}\n \\;,\\;\\;\\;\\;\n \\hat f_0 = -\\frac{\\Gamma(1 - 1/y)}{\\sqrt{\\pi}\\, \\Gamma(3/2 - 1/y)}\n \\left[\n \\frac{\\Gamma(2-3t)\\Gamma(1-t)}{|\\Gamma(1-2t)|}\n \\right]^{1/y} >0\\;."
   },
   "appendix:TIM": {
    "number": "E",
-   "page": "84",
+   "page": "85",
    "kind": "section",
    "env": null,
    "file": "p1-phys-flows-v3.tex",
-   "line": 4412,
+   "line": 4044,
    "sections": [],
    "section_titles": [],
    "appendix": false,
@@ -4494,7 +4491,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4480,
+   "line": 4069,
    "sections": [
     "appendix:TIM"
    ],
@@ -4502,7 +4499,7 @@
     "TCSA plots for the defects in the tricritical Ising model"
    ],
    "appendix": true,
-   "caption": "Real and imaginary parts of the first 200 eigenstates of $D_{\\sigma }(\\lambda )$ in TIM, plotted on the interval $\\theta \\in (0,2\\pi )$ with theoretical positions of the anti-Stokes rays shown at $\\theta =\\pi /2$, $\\theta =3\\pi /2$; $l=16$, truncation level 20, dimension 1295"
+   "caption": "Real and imaginary parts of the first 200 eigenvalues of $D_{\\sigma }(\\lambda )$ in TIM, plotted on the interval $\\theta \\in (0,2\\pi )$ with theoretical positions of the anti-Stokes rays shown at $\\theta =\\pi /2$, $\\theta =3\\pi /2$; $l=16$, truncation level 20, dimension 1295"
   },
   "aStokesTIM:table": {
    "number": "8",
@@ -4510,7 +4507,7 @@
    "kind": "table",
    "env": "table",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4531,
+   "line": 4113,
    "sections": [
     "appendix:TIM"
    ],
@@ -4526,7 +4523,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4561,
+   "line": 4143,
    "sections": [
     "appendix:TIM"
    ],
@@ -4534,7 +4531,7 @@
     "TCSA plots for the defects in the tricritical Ising model"
    ],
    "appendix": true,
-   "caption": "Real and imaginary parts of the first 200 eigenstates of $D_{1+\\epsilon }(\\lambda )$ plotted on the interval $\\theta \\in (0,2\\pi )$; $l=16$, truncation level 20, dimension 1491"
+   "caption": "Real and imaginary parts of the first 200 eigenvalues of $D_{1+\\epsilon }(\\lambda )$ plotted on the interval $\\theta \\in (0,2\\pi )$; $l=16$, truncation level 20, dimension 1491"
   },
   "fig:TIM_spectrum:b": {
    "number": "24a",
@@ -4542,7 +4539,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4577,
+   "line": 4159,
    "sections": [
     "appendix:TIM"
    ],
@@ -4558,7 +4555,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4586,
+   "line": 4168,
    "sections": [
     "appendix:TIM"
    ],
@@ -4574,7 +4571,7 @@
    "kind": "figure",
    "env": "subfigure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4595,
+   "line": 4177,
    "sections": [
     "appendix:TIM"
    ],
@@ -4590,7 +4587,7 @@
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4599,
+   "line": 4181,
    "sections": [
     "appendix:TIM"
    ],
@@ -4598,7 +4595,7 @@
     "TCSA plots for the defects in the tricritical Ising model"
    ],
    "appendix": true,
-   "caption": "The real and imaginary parts of the first 80 eigenvalues of the Hamiltonian for the defect $D_{1+\\epsilon }(\\lambda )$ of TIM in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $. The purely real eigenvalues shown in black, complex eigenvalues in red. TCSA truncated at level 20, dimension 1491"
+   "caption": "The real and imaginary parts of the first 80 eigenvalues of the Hamiltonian for the defect $D_{1+\\epsilon }(\\lambda )$ of TIM in the strip with $(1,1)$ boundary conditions, plotted against $\\ell $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 20, dimension 1491"
   }
  }
 }
