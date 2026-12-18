@@ -254,6 +254,8 @@ fast checks. The E8 node-4 check runs on demand (*Run workflow*) or weekly.
 
 See [CITATION.cff](CITATION.cff): please cite the paper, and the repository if you use the code or data.
 
+Version 1.0.0, the one cited in the paper, is archived on Zenodo: [doi:10.5281/zenodo.25397676](https://doi.org/10.5281/zenodo.25397676).
+
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The texts, figures and data are under

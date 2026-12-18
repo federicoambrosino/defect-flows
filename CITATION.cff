@@ -4,6 +4,7 @@ title: "Infrared fixed points of defect flows from fusion relations: code and in
 type: software
 version: "1.0.0"
 date-released: "2026-12-18"
+doi: "10.5281/zenodo.25397676"
 authors:
   - {family-names: Ambrosino, given-names: Federico}
   - {family-names: Konechny, given-names: Anatoly}
