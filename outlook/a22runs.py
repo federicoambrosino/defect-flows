@@ -369,7 +369,7 @@ def generic(M, out):
         J = {v: [i for i in range(Z.dims[v]) if i not in I[v]] for v in range(Z.nv())}
         idrows = all(all(phin[v][I[v][i]][j] == (1 if i == j else 0) for i in range(len(I[v])) for j in range(len(I[v]))) for v in phin)
         S, Q = sub_and_quotient(Z, phin, I, J, R)
-        out.check(rf"fusion procedure $m={m}$: $T^{{({m})}}(A\lambda)X(A^{{-{m}}}\lambda)$ has an invariant sub {_d(S.dims)}",
+        out.check(rf"fusion procedure $m={m}$: $T^{{({m})}}(A\lambda)X(A^{{-{m}}}\lambda)$ has an invariant sub with dimension vector {_d(S.dims)}",
                   idrows and is_morphism(phin, S, Z))
         T[m + 1] = Q.trim()
         rows.append([str(m + 1), _d(T[m + 1].dims)])
@@ -385,7 +385,7 @@ def generic(M, out):
         psi = mor[f"P{m}"]
         ok2 = P.dims == Q.dims and is_morphism(psi, P, Q) and invertible(psi)
         out.check(rf"$(C)_{m}$: $T^{{({m})}}(-\lambda)\hookrightarrow T^{{({m})}}(A\lambda)T^{{({m})}}(A^{{-1}}\lambda)$ with quotient "
-                  rf"$\cong T^{{({m + 1})}}(\lambda)T^{{({m - 1})}}(\lambda)$ {_d(P.dims)}, over $\mathbb Q(A)$", ok1 and ok2)
+                  rf"$\cong T^{{({m + 1})}}(\lambda)T^{{({m - 1})}}(\lambda)$, dimension vector {_d(P.dims)}, over $\mathbb Q(A)$", ok1 and ok2)
     out.table(["$m$", r"$\dim T^{(m)}$ over $(1,1),(1,2),\dots$"], rows)
 
     def cyc_index(f):

@@ -463,13 +463,17 @@ section("a22ex", "The A₂⁽²⁾ chain in M(p,q): examples",
     r"$T^{(m_0+1)}$, and shows that $(C)_{m_0+1}$, although true for the operators, does not come from a single exact sequence of the "
     r"representations built here."
     r"<br><br><b>Reducible products</b> (11 models). The ratios $\mu/\lambda$ at which $X(\mu)X(\lambda)$ is reducible."
+    r"<br><br>Lists such as $(1,2,1)$ are dimension vectors: the multiplicities of $(1,1),(1,2),(1,3),\dots$ in the topological defect."
     r"<br><br>All of these are calculations in the diagonal $(1,s)$ row. For $p=2$ the labels are unfolded, before the Kac "
     r"identification; the $D$-series models are not tested.")
+
+DIMVEC = (r"A list such as $(1,2,1)$ is a dimension vector: the multiplicities of $(1,1),(1,2),(1,3),\dots$ in the underlying "
+          r"topological defect, here $(1,1)+2\,(1,2)+(1,3)$. ")
 
 @claim("gen5", "a22", r"$(C)_1,\dots,(C)_4$ in every model with $q\ge9$ ($q\ge11$ for $p\equiv2$ mod 4)",
        r"(C)_m\ \text{for}\ m=1,\dots,4\quad\text{over}\ \mathbb Q(A)",
        paper=("eq:concl-A22",),
-       how=r"Maps found modulo primes at random $A$, rebuilt as rational functions of $A$, then every identity checked exactly. "
+       how=DIMVEC + r"Maps found modulo primes at random $A$, rebuilt as rational functions of $A$, then every identity checked exactly. "
            r"The last check lists the orders $n$ of the roots of unity $A$ where a denominator vanishes; for $M(p,q)$, $A$ has "
            r"order $4q$, $q$ or $2q$ ($p$ odd, $p\equiv0$, $p\equiv2$ mod 4), hence the range $q\ge9$ ($q\ge11$).", live=False)
 def gen5(ctx, out):
@@ -477,7 +481,7 @@ def gen5(ctx, out):
 
 @claim("gen4", "a22", r"The same for $(C)_1,\dots,(C)_3$, in the browser",
        r"(C)_m\ \text{for}\ m=1,\dots,3\quad\text{over}\ \mathbb Q(A)",
-       paper=("eq:concl-A22",), how=r"As above, one step less (about 4 s natively).")
+       paper=("eq:concl-A22",), how=DIMVEC + r"As above, one step less (about 4 s natively).")
 def gen4(ctx, out):
     A22.generic(4, out)
 
