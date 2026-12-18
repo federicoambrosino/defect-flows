@@ -1,8 +1,8 @@
 {
  "paper": {
   "file": "p1-phys-flows-v3.tex",
-  "sha256": "5776febea197494c642085c65422446097755d5ace3ae06432a8a51e05923aac",
-  "generated": "2026-12-18T15:04:45-05:00"
+  "sha256": "32d4d1de279eb9597435337daca1f6841d3a6e01e694688ffe8c4e9b6cb54210",
+  "generated": "2026-12-18T15:35:57-05:00"
  },
  "katex_macros": {
   "\\wt": "\\widetilde",
@@ -608,7 +608,7 @@
     "Asymptotic behaviour of perturbed defects"
    ],
    "appendix": false,
-   "tex": "\\big\\langle\n \\,\\defop(R,\\lambda) \\,\n \\big\\rangle\n \\sim d_0\\,e^{- f_0 R \\mu^{1/y}}\n = d_0\\,e^{- f_0 \\lambda^{1/y}}\n \\;,"
+   "tex": "\\big\\langle\n \\,\\defop(R,\\lambda) \\,\n \\big\\rangle\n \\sim d_0\\,e^{- f_0 R \\mu^{1/y}}\n = d_0\\,e^{- f_0 \\lambda^{1/y}}\n \\;,\\qquad \\lambda=\\mu R^y\\,,"
   },
   "eq:f02": {
    "number": "2.16",
@@ -1018,7 +1018,7 @@
     "Properties of the Lee-Yang model from TCSA"
    ],
    "appendix": false,
-   "caption": "The real and imaginary parts of the first 97 eigenvalues of the Hamiltonian \\eqref {eq:strip-hamiltonian} in the strip with $(1,1)$ boundary conditions, plotted against arg($\\lambda )$ for $|\\lambda |=60 $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 26, 504 states. Also shown in blue are the analytic expressions in \\eqref {eq:fasymp}, and the dashed lines are at $\\arg (\\lambda )=2n\\pi /5$ for $n=1,2,3,4$ indicating the locations of the Stokes rays at which the IR spectrum is discontinuous"
+   "caption": "The real and imaginary parts of the first 97 eigenvalues of the Hamiltonian \\eqref {eq:strip-hamiltonian} in the strip with $(1,1)$ boundary conditions, plotted against arg($\\lambda )$ for $|\\lambda |=60 $. The purely real eigenvalues are shown in black, complex eigenvalues in red. TCSA truncated at level 26, 504 states. Also shown in blue in (b) are the imaginary parts of the exponents in $F^{\\rm leading}$ and \\eqref {eq:fasymp}, and the dashed lines are at $\\arg (\\lambda )=2n\\pi /5$ for $n=1,2,3,4$ indicating the locations of the Stokes rays at which the IR spectrum is discontinuous"
   },
   "fig:YLsummary": {
    "number": "5",
@@ -2313,7 +2313,7 @@
     "Constructing the 8 defects"
    ],
    "appendix": false,
-   "tex": "\\allowdisplaybreaks\nT_7(u)&=T_8(u+1)T_8(u-1)-1\\,, \\\\ \nT_6(u)&=T_8(u+2)T_7(u-1)-T_8(u-2)\\,, \\\\ T_5(u)&=T_8(u+3)T_6(u-1)-T_7(u-2)\\,, \\\\ T_4(u)&=T_8(u+4)T_5(u-1)-T_6(u-2)\\,. \\\\\nT_1(u)&=T_8(u+6)T_8(u-6)-T_8(u+16)\\,,\\\\\nT_3(u)&=T_1(u+1)T_1(u-1)-1\\,, \\\\\nT_2(u)&=T_8(u+5)T_1(u-3)-T_8(u-9)\\,."
+   "tex": "\\allowdisplaybreaks\nT_7(u)&=T_8(u+1)T_8(u-1)-1\\,, \\\\ \nT_6(u)&=T_8(u+2)T_7(u-1)-T_8(u-2)\\,, \\\\ T_5(u)&=T_8(u+3)T_6(u-1)-T_7(u-2)\\,, \\\\ T_4(u)&=T_8(u+4)T_5(u-1)-T_6(u-2)\\,, \\\\\nT_1(u)&=T_8(u+6)T_8(u-6)-T_8(u+16)\\,,\\\\\nT_3(u)&=T_1(u+1)T_1(u-1)-1\\,, \\\\\nT_2(u)&=T_8(u+5)T_1(u-3)-T_8(u-9)\\,."
   },
   "eq:E8-polys-8": {
    "number": "6.29a",
@@ -4487,11 +4487,11 @@
   },
   "fig:TIM_sigma_ReIm": {
    "number": "22",
-   "page": "85",
+   "page": "86",
    "kind": "figure",
    "env": "figure",
    "file": "p1-phys-flows-v3.tex",
-   "line": 4069,
+   "line": 4082,
    "sections": [
     "appendix:TIM"
    ],
